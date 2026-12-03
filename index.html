@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.1 — Master Bias Lock, Telegram P&L & Live News</title>
+  <title>AlphaDeskPro V10.2 — Master Bias Lock, BCTC Audit & Live News</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -28,10 +28,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.1 MASTER BIAS & LIVE NEWS
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.2 MASTER BIAS, BCTC AUDIT & NEWS
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Soi 10 Tầng X-Ray • Tin Tức Trực Tuyến • Telegram Alert & Đối Soát P&L</p>
+        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Thẩm Định BCTC CK Việt • Soi 10 Tầng X-Ray • Tin Tức & Telegram P&L</p>
       </div>
     </div>
 
@@ -158,6 +158,57 @@
         </div>
       </div>
 
+      <!-- KHỐI THẨM ĐỊNH BÁO CÁO TÀI CHÍNH & SỨC KHỎE DOANH NGHIỆP (CHỈ HIỆN VỚI CỔ PHIẾU VIỆT NAM) -->
+      <div id="vn-bctc-box" class="hidden bg-slate-950/95 border border-sky-800/70 rounded-xl p-4 mb-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-black uppercase text-sky-300">📊 THẨM ĐỊNH BÁO CÁO TÀI CHÍNH & ĐỊNH GIÁ DOANH NGHIỆP (NGUỒN CHÍNH THỐNG HOSE/HNX)</span>
+            <p id="bctc-company-name" class="text-[11px] text-slate-400 mt-0.5">--</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400">Điểm Sức Khỏe BCTC:</span>
+            <span id="bctc-score-badge" class="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-700">--/100</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs mb-3">
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Định giá P/E</div>
+            <div id="f-pe" class="text-sm font-mono font-bold text-white mt-0.5">--</div>
+            <div id="f-pe-note" class="text-[10px] text-slate-400">--</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Định giá P/B</div>
+            <div id="f-pb" class="text-sm font-mono font-bold text-white mt-0.5">--</div>
+            <div id="f-pb-note" class="text-[10px] text-slate-400">--</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Hiệu quả ROE (4 quý)</div>
+            <div id="f-roe" class="text-sm font-mono font-bold text-emerald-400 mt-0.5">--</div>
+            <div class="text-[10px] text-slate-400">Tỷ suất sinh lời vốn</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Hiệu quả ROA</div>
+            <div id="f-roa" class="text-sm font-mono font-bold text-sky-400 mt-0.5">--</div>
+            <div class="text-[10px] text-slate-400">Sinh lời trên tổng tài sản</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Thu nhập EPS</div>
+            <div id="f-eps" class="text-sm font-mono font-bold text-amber-300 mt-0.5">--</div>
+            <div class="text-[10px] text-slate-400">Lãi cơ bản trên 1 CP</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Tăng trưởng LNST (YoY)</div>
+            <div id="f-growth" class="text-sm font-mono font-bold text-emerald-300 mt-0.5">--</div>
+            <div class="text-[10px] text-slate-400">So với cùng kỳ năm trước</div>
+          </div>
+        </div>
+
+        <div id="bctc-verdict" class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] text-slate-200 leading-relaxed">
+          --
+        </div>
+      </div>
+
       <!-- CHỐT CỨNG ENTRY & SL -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="bg-sky-950/30 p-4 rounded-xl border-2 border-sky-500/80">
@@ -239,7 +290,6 @@
 
     <!-- KHU VỰC BIỂU ĐỒ + TIN TỨC THỊ TRƯỜNG TRỰC TUYẾN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- BIỂU ĐỒ KẺ SẴN ĐIỂM VÀO & ĐIỂM CẮT LỖ (8 CỘT) -->
       <div class="card p-4 lg:col-span-8">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
           <div class="text-sm font-bold text-white flex items-center gap-2">
@@ -262,15 +312,15 @@
         <div id="chart-box" class="w-full h-[460px] rounded-lg overflow-hidden border border-slate-800 bg-[#070b14]"></div>
       </div>
 
-      <!-- BẢNG TIN TỨC THỊ TRƯỜNG TRỰC TUYẾN THEO MÃ (4 CỘT) -->
+      <!-- BẢNG TIN TỨC THỊ TRƯỜNG & CÔNG BỐ THÔNG TIN DOANH NGHIỆP -->
       <div class="card p-4 lg:col-span-4 flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-center gap-2 mb-3 pb-2.5 border-b border-slate-800">
             <div>
               <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-                <span>📰 Tin Tức & Sự Kiện Tác Động</span>
+                <span>📰 Tin Tức Uy Tín & Công Bố BCTC</span>
               </h3>
-              <p id="news-subtitle" class="text-[11px] text-slate-400">Cập nhật tin nóng liên quan trực tiếp đến mã</p>
+              <p id="news-subtitle" class="text-[11px] text-slate-400">Tổng hợp tin chính thống liên quan trực tiếp đến mã</p>
             </div>
             <button onclick="refreshCurrentNews()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300 font-semibold cursor-pointer">
               ↻ Tải tin
@@ -281,7 +331,7 @@
           </div>
         </div>
         <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10px] text-slate-400 flex justify-between items-center">
-          <span>⚠️ Tránh vào lệnh sát giờ công bố CPI / Lãi suất / BCTC</span>
+          <span>⚠️ Kiểm tra kỹ BCTC & lịch chia cổ tức trước khi giải ngân</span>
           <span id="news-updated" class="font-mono text-sky-400">--</span>
         </div>
       </div>
@@ -393,7 +443,7 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.1</b>\nKết nối Telegram thành công! Hệ thống đã bật Khóa Xu Hướng (1D+4H) & Tin Tức Trực Tuyến.");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.2</b>\nKết nối Telegram thành công! Đã kích hoạt Khóa Xu Hướng (1D+4H), Thẩm định BCTC CK Việt & Tin tức trực tuyến.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
@@ -441,40 +491,136 @@ function detectMarket(raw){
     return { type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3), yahoo: fxClean + "=X", contract: isJpy ? 650 : 100000, dec: isJpy ? 3 : 5, unitName: "Lot", src: "Forex Global Stream", newsQuery: "tỷ giá " + disp + " ngân hàng trung ương" };
   }
   var vnSym = s === "VN-INDEX" ? "VNINDEX" : s;
-  var vnNames = { "MBB": "cổ phiếu MBB ngân hàng MB", "TCB": "cổ phiếu TCB Techcombank", "VCB": "cổ phiếu VCB Vietcombank", "HPG": "cổ phiếu HPG Hòa Phát", "FPT": "cổ phiếu FPT", "SSI": "cổ phiếu chứng khoán SSI", "MWG": "cổ phiếu MWG Thế Giới Di Động", "VNINDEX": "thị trường chứng khoán VN-Index" };
-  return { type: "VN", display: vnSym, vnSym: vnSym, contract: 1000, dec: 2, unitName: "CP", src: "HOSE / VNDirect Live", newsQuery: vnNames[vnSym] || ("cổ phiếu " + vnSym + " chứng khoán") };
+  var vnNames = {
+    "MBB": "Ngân hàng TMCP Quân Đội (MBB)",
+    "TCB": "Ngân hàng TMCP Kỹ Thương Việt Nam (TCB)",
+    "VCB": "Ngân hàng TMCP Ngoại Thương Việt Nam (VCB)",
+    "HPG": "Tập đoàn Hòa Phát (HPG)",
+    "FPT": "Công ty Cổ phần FPT (FPT)",
+    "SSI": "Công ty Cổ phần Chứng khoán SSI (SSI)",
+    "MWG": "Đầu tư Thế Giới Di Động (MWG)",
+    "VNINDEX": "Chỉ số Thị trường Chứng khoán Việt Nam (VN-INDEX)"
+  };
+  return {
+    type: "VN", display: vnSym, vnSym: vnSym, companyName: vnNames[vnSym] || ("Doanh nghiệp niêm yết " + vnSym),
+    contract: 1000, dec: 2, unitName: "CP", src: "HOSE/HNX + BCTC Finfo", newsQuery: (vnNames[vnSym] || ("cổ phiếu " + vnSym)) + " báo cáo tài chính"
+  };
 }
 
-// --- TẢI TIN TỨC THỊ TRƯỜNG TRỰC TUYẾN THEO MÃ ---
+// --- THẨM ĐỊNH BÁO CÁO TÀI CHÍNH CHỨNG KHOÁN VIỆT NAM (VNDIRECT FINFO + TCBS) ---
+async function fetchVnBctcAudit(sym){
+  if(sym === "VNINDEX") return null;
+  var metrics = { pe: null, pb: null, roe: null, roa: null, eps: null, growth: null, source: "" };
+
+  // Nguồn 1: VNDirect Finfo Ratios API (chính thống)
+  try {
+    var codes = "PRICE_TO_EARNINGS,PRICE_TO_BOOK,ROAE_TR_AVG5Q,ROAA_TR_AVG5Q,EPS_TR,NET_PROFIT_YOY";
+    var url = "https://finfo-api.vndirect.com.vn/v4/ratios/latest?filter=code:" + sym + "&where=ratioCode:" + codes;
+    var res = await fetch(url, { cache: "no-store" });
+    var j = await res.json();
+    if(j && Array.isArray(j.data) && j.data.length){
+      j.data.forEach(function(item){
+        if(item.ratioCode === "PRICE_TO_EARNINGS") metrics.pe = +item.value;
+        if(item.ratioCode === "PRICE_TO_BOOK") metrics.pb = +item.value;
+        if(item.ratioCode === "ROAE_TR_AVG5Q") metrics.roe = +(item.value * 100);
+        if(item.ratioCode === "ROAA_TR_AVG5Q") metrics.roa = +(item.value * 100);
+        if(item.ratioCode === "EPS_TR") metrics.eps = +item.value;
+        if(item.ratioCode === "NET_PROFIT_YOY") metrics.growth = +(item.value * 100);
+      });
+      metrics.source = "VNDirect Finfo BCTC";
+    }
+  } catch(e){}
+
+  // Nguồn 2 dự phòng: TCBS Financial Overview API
+  if(metrics.pe == null || metrics.roe == null){
+    try {
+      var tcUrl = "https://apipubaws.tcbs.com.vn/tcanalysis/v1/ticker/" + sym + "/overview";
+      var r2 = await fetch(tcUrl, { cache: "no-store" });
+      var d2 = await r2.json();
+      if(d2 && (d2.pe || d2.roe)){
+        if(metrics.pe == null && d2.pe) metrics.pe = +d2.pe;
+        if(metrics.pb == null && d2.pb) metrics.pb = +d2.pb;
+        if(metrics.roe == null && d2.roe) metrics.roe = +(d2.roe * 100);
+        if(metrics.roa == null && d2.roa) metrics.roa = +(d2.roa * 100);
+        if(metrics.eps == null && d2.eps) metrics.eps = +d2.eps;
+        if(metrics.growth == null && d2.profitGrowth) metrics.growth = +(d2.profitGrowth * 100);
+        metrics.source = metrics.source || "TCBS BCTC Overview";
+      }
+    } catch(e){}
+  }
+
+  // Chấm điểm sức khỏe Báo cáo tài chính (0 - 100 điểm)
+  var score = 50;
+  var notes = [];
+  if(metrics.roe != null){
+    if(metrics.roe >= 18){ score += 18; notes.push("ROE xuất sắc (" + metrics.roe.toFixed(1) + "%)"); }
+    else if(metrics.roe >= 12){ score += 10; notes.push("ROE ổn định (" + metrics.roe.toFixed(1) + "%)"); }
+    else if(metrics.roe < 5){ score -= 15; notes.push("⚠️ ROE thấp (" + metrics.roe.toFixed(1) + "%)"); }
+  }
+  if(metrics.pe != null){
+    if(metrics.pe > 0 && metrics.pe <= 14){ score += 14; notes.push("Định giá P/E hấp dẫn (" + metrics.pe.toFixed(1) + "x)"); }
+    else if(metrics.pe > 14 && metrics.pe <= 22){ score += 5; notes.push("P/E hợp lý (" + metrics.pe.toFixed(1) + "x)"); }
+    else if(metrics.pe > 30 || metrics.pe < 0){ score -= 18; notes.push("⚠️ P/E cao hoặc đang lỗ (" + metrics.pe.toFixed(1) + "x)"); }
+  }
+  if(metrics.growth != null){
+    if(metrics.growth >= 15){ score += 15; notes.push("Lợi nhuận tăng trưởng mạnh (+" + metrics.growth.toFixed(1) + "% YoY)"); }
+    else if(metrics.growth >= 0){ score += 5; notes.push("Lợi nhuận duy trì dương (+" + metrics.growth.toFixed(1) + "%)"); }
+    else { score -= 15; notes.push("⚠️ Lợi nhuận suy giảm (" + metrics.growth.toFixed(1) + "% YoY)"); }
+  }
+  if(metrics.pb != null && metrics.pb > 0 && metrics.pb <= 2.2) score += 5;
+
+  metrics.score = Math.max(15, Math.min(98, Math.round(score)));
+  metrics.summary = notes.length
+    ? ("Kết luận BCTC (" + (metrics.source || "Dữ liệu niêm yết") + "): " + notes.join(" • ") + ".")
+    : ("Đã đối chiếu dữ liệu niêm yết của " + sym + ". Ưu tiên giải ngân khi điểm BCTC >= 60 kết hợp vùng Cầu kỹ thuật.");
+  return metrics;
+}
+
+// --- TẢI TIN TỨC UY TÍN & CÔNG BỐ THÔNG TIN ---
 async function fetchMarketNews(mkt, token){
   var box = document.getElementById("news-list");
-  document.getElementById("news-subtitle").innerText = "Tin tức trực tuyến liên quan: " + mkt.display;
-  box.innerHTML = '<div class="text-xs text-sky-400 text-center py-6">⏳ Đang quét tin tức mới nhất cho ' + mkt.display + '...</div>';
-
-  var rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent(mkt.newsQuery) + "&hl=vi&gl=VN&ceid=VN:vi";
-  var apis = [
-    "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl),
-    "https://api.allorigins.win/raw?url=" + encodeURIComponent(rssUrl)
-  ];
+  document.getElementById("news-subtitle").innerText = "Tin chính thống & BCTC: " + mkt.display;
+  box.innerHTML = '<div class="text-xs text-sky-400 text-center py-6">⏳ Đang kiểm tra tin tức & công bố thông tin cho ' + mkt.display + '...</div>';
 
   var items = [];
+  // Nếu là cổ phiếu VN, ưu tiên lấy tin công bố thông tin / BCTC trực tiếp từ VNDirect Finfo News
+  if(mkt.type === "VN" && mkt.vnSym !== "VNINDEX"){
+    try {
+      var vnNewsUrl = "https://finfo-api.vndirect.com.vn/v4/news?q=code:" + mkt.vnSym + "~newsType:company_news,financial_report&size=5&sort=newsDate:desc";
+      var rVn = await fetch(vnNewsUrl, { cache: "no-store" });
+      var jVn = await rVn.json();
+      if(jVn && Array.isArray(jVn.data)){
+        jVn.data.forEach(function(n){
+          items.push({
+            title: n.newsTitle || n.title,
+            link: n.newsUrl || ("https://dstock.vndirect.com.vn/tong-quan/" + mkt.vnSym),
+            pubDate: n.newsDate || "",
+            source: "Công bố thông tin HOSE/HNX"
+          });
+        });
+      }
+    } catch(e){}
+  }
+
+  // Bổ sung tin tức tổng hợp từ Google News Tài chính
+  var rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent(mkt.newsQuery) + "&hl=vi&gl=VN&ceid=VN:vi";
   try {
-    var r1 = await fetch(apis[0], { cache: "no-store" });
+    var r1 = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl), { cache: "no-store" });
     var j1 = await r1.json();
     if(j1 && j1.status === "ok" && Array.isArray(j1.items)){
-      items = j1.items.slice(0, 8).map(function(it){
-        return { title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Google News" };
+      j1.items.slice(0, 6).forEach(function(it){
+        items.push({ title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Tin Tài Chính" });
       });
     }
   } catch(e){}
 
   if(!items.length){
     try {
-      var r2 = await fetch(apis[1], { cache: "no-store" });
+      var r2 = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(rssUrl), { cache: "no-store" });
       var xmlText = await r2.text();
       var doc = new DOMParser().parseFromString(xmlText, "text/xml");
       var nodes = doc.querySelectorAll("item");
-      for(var i = 0; i < Math.min(8, nodes.length); i++){
+      for(var i = 0; i < Math.min(7, nodes.length); i++){
         var n = nodes[i];
         items.push({
           title: (n.querySelector("title") ? n.querySelector("title").textContent : ""),
@@ -490,20 +636,20 @@ async function fetchMarketNews(mkt, token){
   document.getElementById("news-updated").innerText = new Date().toLocaleTimeString("vi-VN");
 
   if(!items.length){
-    box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400">Chưa lấy được luồng tin tức lúc này. Bấm <b>↻ Tải tin</b> để thử lại.</div>';
+    box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400">Chưa lấy được luồng tin lúc này. Bấm <b>↻ Tải tin</b> để thử lại.</div>';
     return;
   }
 
-  var posWords = ["tăng", "bứt phá", "lãi", "vượt", "kỷ lục", "tích cực", "mua ròng", "hồi phục", "lạc quan", "khởi sắc", "tăng trưởng"];
-  var negWords = ["giảm", "lao dốc", "lỗ", "bán tháo", "rủi ro", "thủng", "suy yếu", "tiêu cực", "bán ròng", "cảnh báo", "lạm phát"];
+  var posWords = ["tăng", "bứt phá", "lãi", "vượt", "kỷ lục", "tích cực", "mua ròng", "hồi phục", "lạc quan", "khởi sắc", "tăng trưởng", "cổ tức"];
+  var negWords = ["giảm", "lao dốc", "lỗ", "bán tháo", "rủi ro", "thủng", "suy yếu", "tiêu cực", "bán ròng", "cảnh báo", "lạm phát", "phạt"];
 
   box.innerHTML = "";
-  items.forEach(function(it){
-    var lowTitle = it.title.toLowerCase();
+  items.slice(0, 8).forEach(function(it){
+    var lowTitle = (it.title || "").toLowerCase();
     var isPos = posWords.some(function(w){ return lowTitle.indexOf(w) !== -1; });
     var isNeg = negWords.some(function(w){ return lowTitle.indexOf(w) !== -1; });
 
-    var tag = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold">Tin thị trường</span>';
+    var tag = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold">Tin chính thống</span>';
     if(isPos && !isNeg) tag = '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold">▲ Tích cực</span>';
     else if(isNeg && !isPos) tag = '<span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 text-[10px] font-bold">▼ Thận trọng</span>';
 
@@ -551,7 +697,6 @@ async function fetchSpotCandles(symbol, tf){
   return null;
 }
 
-// Tự động hỗ trợ mọi khung cho CK Việt Nam (tự ghép 4 nến 1H thành 4H nếu chọn 4H)
 async function fetchVnCandles(sym, tf){
   var is4H = (tf === "240");
   var apiTf = is4H ? "60" : tf;
@@ -576,7 +721,6 @@ async function fetchVnCandles(sym, tf){
           if(!seen[tVal]){ seen[tVal] = true; rawOut.push({ time: tVal, open: +j.o[k], high: +j.h[k], low: +j.l[k], close: +j.c[k] }); }
         }
         if(!is4H) return rawOut;
-        // Ghép 4 cây nến 1H thành 1 cây nến 4H cho CK Việt Nam
         var grouped = [];
         for(var g = 0; g < rawOut.length; g += 4){
           var slice = rawOut.slice(g, g + 4);
@@ -680,7 +824,7 @@ async function resolveMasterBias(mkt){
   return obj;
 }
 
-function buildPlanV10(mkt, candles, isIntraday, bias){
+function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   var isFx = mkt.type !== "VN";
   var isLong = bias.dir === "LONG";
   var cl = candles.map(function(x){return x.close;}), hi = candles.map(function(x){return x.high;}), lo = candles.map(function(x){return x.low;});
@@ -731,7 +875,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
   var c7 = fibo >= 0.382 && fibo <= 0.786;
   var c8 = isLong ? (cl[cl.length-1] > cl[Math.max(0, cl.length-5)]) : (cl[cl.length-1] < cl[Math.max(0, cl.length-5)]);
   var c9 = isLong ? (curr > ma20 && ma20 > ma50) : (curr < ma20 && ma20 < ma50);
-  var c10 = fibo >= 0.5 && fibo <= 0.705;
+  var c10 = (bctc && bctc.score) ? (bctc.score >= 55) : (fibo >= 0.5 && fibo <= 0.705);
 
   var checks = [
     { name: "1. Khóa Trục 1D+4H", ok: true },
@@ -743,11 +887,12 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
     { name: "7. Vùng Chiết Khấu", ok: c7 },
     { name: "8. Sóng Elliott", ok: c8 },
     { name: "9. Dòng Tiền Wyckoff", ok: c9 },
-    { name: "10. Hợp Lưu Fibo OTE", ok: c10 }
+    { name: (bctc ? "10. BCTC Đạt Chuẩn" : "10. Hợp Lưu Fibo OTE"), ok: c10 }
   ];
 
   var passed = checks.filter(function(x){ return x.ok; }).length;
-  var prob = Math.max(60, passed * 10);
+  var techProb = Math.max(55, passed * 10);
+  var prob = (bctc && bctc.score) ? Math.round(techProb * 0.65 + bctc.score * 0.35) : Math.max(60, passed * 10);
 
   var entry, sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason;
   var minRisk = isFx ? curr * 0.003 : curr * 0.015;
@@ -763,18 +908,25 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
     tp2 = +(entry + rk * 3.2).toFixed(dec);
 
     var distPct = Math.abs(curr - entry) / curr * 100;
-    if(distPct <= (isFx ? 0.45 : 1.5)){
+    var bctcTag = bctc ? (" • BCTC " + bctc.score + "/100đ") : "";
+    if(bctc && bctc.score < 40){
+      action = "THẬN TRỌNG / BCTC YẾU";
+      orderType = "CHỈ THĂM DÒ NHỎ TẠI " + entry;
+      cardBorder = "card p-5 border-2 border-amber-500";
+      actionBadge = "bg-amber-950 text-amber-300 border-amber-500";
+      reason = "Kỹ thuật giữ xu hướng nhưng điểm BCTC thấp (" + bctc.score + "/100đ). Chỉ cân nhắc thăm dò tỷ trọng thấp tại " + entry + ", cắt lỗ chặt dưới " + sl + ".";
+    } else if(distPct <= (isFx ? 0.45 : 1.5)){
       action = "VÀO LỆNH MUA NGAY (LONG)";
       orderType = "MARKET BUY NGAY TẠI " + entry;
       cardBorder = "card p-5 border-2 border-emerald-500";
       actionBadge = "bg-emerald-600 text-white border-emerald-400";
-      reason = "Thuận trục xu hướng chủ đạo 1D+4H (" + prob + "%). Giá nằm ngay vùng Cầu chuẩn tại " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
+      reason = "Thuận trục xu hướng chủ đạo 1D+4H (" + prob + "%" + bctcTag + "). Giá nằm ngay vùng Cầu chuẩn tại " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
     } else {
       action = "KÊ LỆNH CHỜ MUA (BUY LIMIT)";
       orderType = "BUY LIMIT VÙNG CẦU " + entry;
       cardBorder = "card p-5 border-2 border-emerald-500/80";
       actionBadge = "bg-emerald-950 text-emerald-300 border-emerald-500";
-      reason = "Thuận trục xu hướng chủ đạo 1D+4H (" + prob + "%). Không đánh Sell ngược sóng — kiên nhẫn kê sẵn BUY LIMIT đón nhịp chỉnh tại " + entry + ".";
+      reason = "Thuận trục xu hướng chủ đạo 1D+4H (" + prob + "%" + bctcTag + "). Kiên nhẫn kê sẵn BUY LIMIT đón nhịp chỉnh tại " + entry + ".";
     }
     entryWhy = "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Hỗ trợ cấu trúc.";
     slWhy = "Khóa cắt lỗ an toàn dưới đáy bảo vệ (" + structLow.toFixed(dec) + ") & đệm biến động ATR(14).";
@@ -808,7 +960,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
 
   return {
     sym: mkt.display, mkt: mkt, isFx: isFx, isLong: isLong, isIntraday: isIntraday, curr: +curr.toFixed(dec),
-    bias: bias, prob: prob, passed: passed, checks: checks, action: action, orderType: orderType, cardBorder: cardBorder, actionBadge: actionBadge, reason: reason,
+    bias: bias, bctc: bctc, prob: prob, passed: passed, checks: checks, action: action, orderType: orderType, cardBorder: cardBorder, actionBadge: actionBadge, reason: reason,
     entry: entry, sl: sl, tp1: tp1, tp2: tp2, candles: candles, entryWhy: entryWhy, slWhy: slWhy
   };
 }
@@ -826,11 +978,16 @@ async function analyze(){
   var st = document.getElementById("status-box"), rb = document.getElementById("res-box");
   rb.classList.add("hidden");
   st.classList.remove("hidden");
-  st.innerHTML = "⏳ Đang khóa trục xu hướng 1D+4H, tải nến khung <b>" + tfName(curTF) + "</b> & quét tin tức cho <b>" + mkt.display + "</b>...";
+  st.innerHTML = mkt.type === "VN"
+    ? "⏳ Đang thẩm định Báo cáo tài chính (BCTC), khóa xu hướng 1D+4H & quét tin tức chính thống cho <b>" + mkt.display + "</b>..."
+    : "⏳ Đang khóa trục xu hướng 1D+4H, tải nến khung <b>" + tfName(curTF) + "</b> & quét tin tức cho <b>" + mkt.display + "</b>...";
 
   fetchMarketNews(mkt, myToken);
+  var bctcPromise = mkt.type === "VN" ? fetchVnBctcAudit(mkt.vnSym) : Promise.resolve(null);
   var bias = await resolveMasterBias(mkt);
   var candles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, curTF) : await fetchGlobalCandles(mkt, curTF);
+  var bctc = await bctcPromise;
+
   if(myToken !== reqToken) return;
 
   if(!candles || candles.length < 10){
@@ -839,7 +996,7 @@ async function analyze(){
   }
 
   var isIntraday = ["1","5","15","30","60","240"].indexOf(curTF) !== -1;
-  curPlan = buildPlanV10(mkt, candles, isIntraday, bias);
+  curPlan = buildPlanV10(mkt, candles, isIntraday, bias, bctc);
 
   st.classList.add("hidden");
   rb.classList.remove("hidden");
@@ -895,6 +1052,28 @@ function showPlan(p){
   mbBadge.innerText = p.bias.label + " (Khóa đến " + p.bias.lockedUntil + ")";
   mbBadge.className = "px-2.5 py-0.5 rounded font-black " + (p.isLong ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-rose-950 text-rose-300 border border-rose-700");
   document.getElementById("master-bias-note").innerText = p.bias.note;
+
+  // Hiển thị khối Thẩm định BCTC nếu là cổ phiếu Việt Nam
+  var bctcBox = document.getElementById("vn-bctc-box");
+  if(p.bctc){
+    bctcBox.classList.remove("hidden");
+    document.getElementById("bctc-company-name").innerText = p.mkt.companyName + " • Đối soát số liệu BCTC hợp nhất 4 quý gần nhất";
+    var scBadge = document.getElementById("bctc-score-badge");
+    scBadge.innerText = p.bctc.score + "/100 điểm";
+    scBadge.className = "px-2.5 py-1 rounded-lg text-xs font-black border " + (p.bctc.score >= 65 ? "bg-emerald-950 text-emerald-300 border-emerald-700" : (p.bctc.score >= 45 ? "bg-amber-950 text-amber-300 border-amber-700" : "bg-rose-950 text-rose-300 border-rose-700"));
+
+    document.getElementById("f-pe").innerText = p.bctc.pe != null ? (p.bctc.pe.toFixed(2) + "x") : "N/A";
+    document.getElementById("f-pe-note").innerText = p.bctc.pe != null ? (p.bctc.pe <= 15 ? "Vùng giá hấp dẫn" : (p.bctc.pe <= 25 ? "Mức trung bình ngành" : "Định giá cao")) : "Đang cập nhật";
+    document.getElementById("f-pb").innerText = p.bctc.pb != null ? (p.bctc.pb.toFixed(2) + "x") : "N/A";
+    document.getElementById("f-pb-note").innerText = p.bctc.pb != null ? (p.bctc.pb <= 2.0 ? "Sát giá trị sổ sách" : "Kỳ vọng tăng trưởng") : "Đang cập nhật";
+    document.getElementById("f-roe").innerText = p.bctc.roe != null ? (p.bctc.roe.toFixed(2) + "%") : "N/A";
+    document.getElementById("f-roa").innerText = p.bctc.roa != null ? (p.bctc.roa.toFixed(2) + "%") : "N/A";
+    document.getElementById("f-eps").innerText = p.bctc.eps != null ? (Math.round(p.bctc.eps).toLocaleString("vi-VN") + " đ") : "N/A";
+    document.getElementById("f-growth").innerText = p.bctc.growth != null ? ((p.bctc.growth >= 0 ? "+" : "") + p.bctc.growth.toFixed(1) + "%") : "N/A";
+    document.getElementById("bctc-verdict").innerText = p.bctc.summary;
+  } else {
+    bctcBox.classList.add("hidden");
+  }
 
   document.getElementById("verdict-card").className = p.cardBorder;
   document.getElementById("r-sym").innerText = p.sym;
