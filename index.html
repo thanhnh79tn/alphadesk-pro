@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.2 — Master Bias Lock, BCTC Audit & Live News</title>
+  <title>AlphaDeskPro V10.3 — Killzone Guard, Auto-Breakeven & BCTC Audit</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -21,23 +21,26 @@
 <body class="p-3 md:p-5 max-w-[1440px] mx-auto">
 
   <!-- TOP BAR -->
-  <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-800/80">
+  <div class="flex flex-wrap justify-between items-center gap-3 mb-3 pb-3 border-b border-slate-800/80">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-black text-white text-base">A</div>
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.2 MASTER BIAS, BCTC AUDIT & NEWS
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.3 KILLZONE, BCTC & AUTO-BE
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Thẩm Định BCTC CK Việt • Soi 10 Tầng X-Ray • Tin Tức & Telegram P&L</p>
+        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Lọc Phiên & Tin Đỏ • Thẩm Định BCTC CK Việt • Auto-Breakeven & Telegram P&L</p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span id="session-badge" class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 border border-amber-700/60 font-bold">
+        🌐 Đang kiểm tra phiên...
+      </span>
       <span id="data-source-badge" class="px-3 py-1.5 rounded-lg bg-slate-900 text-emerald-400 border border-slate-700 font-semibold">
-        ● Nguồn: Binance Spot Realtime
+        ● Nguồn: Binance Spot
       </span>
       <button onclick="toggleTgModal()" id="btn-tg-status" class="px-3 py-1.5 rounded-lg bg-sky-950 text-sky-300 border border-sky-700 font-bold cursor-pointer">
         ✈️ Cài Đặt Telegram
@@ -52,12 +55,21 @@
     </div>
   </div>
 
+  <!-- THANH CẢNH BÁO SPREAD & TIN ĐỎ KINH TẾ TRONG NGÀY -->
+  <div id="market-guard-bar" class="mb-4 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs">
+    <div class="flex items-center gap-2">
+      <span class="font-bold text-amber-400">📅 LỊCH TIN ĐỎ (HIGH-IMPACT):</span>
+      <span id="red-news-status" class="text-slate-300">Đang đồng bộ lịch kinh tế quốc tế trong ngày...</span>
+    </div>
+    <span id="spread-warning" class="font-semibold text-emerald-400">✓ Điều kiện Spread & Thanh khoản bình thường</span>
+  </div>
+
   <!-- CẤU HÌNH TELEGRAM -->
   <div id="tg-panel" class="hidden card p-4 mb-4 border-sky-700/70 bg-sky-950/20">
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
-        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu Vào & Thoát Lệnh Tự Động</h3>
-        <p class="text-[11px] text-slate-400">Lưu cục bộ trên trình duyệt của bạn. Tự động báo tin khi Khớp lệnh và khi giá chạm TP1 / TP2 / SL.</p>
+        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu Vào, Dời SL Hòa Vốn & Thoát Lệnh Tự Động</h3>
+        <p class="text-[11px] text-slate-400">Lưu cục bộ trên trình duyệt của bạn. Tự động báo tin khi Khớp lệnh, khi chạm TP1 (tự dời SL về hòa vốn) và khi chạm TP2 / SL.</p>
       </div>
       <button onclick="toggleTgModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
     </div>
@@ -234,7 +246,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="bg-slate-950 p-3 rounded-xl border border-emerald-900/60 flex justify-between items-center">
           <div>
-            <div class="text-[10px] text-emerald-400 font-bold">CHỐT LỜI 1 (TP1 - AN TOÀN)</div>
+            <div class="text-[10px] text-emerald-400 font-bold">CHỐT LỜI 1 (TP1 - AN TOÀN • TỰ DỜI SL HÒA VỐN)</div>
             <div id="r-tp1" class="text-lg font-mono font-bold text-emerald-400">--</div>
           </div>
           <span id="r-rr1" class="text-[11px] font-mono text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded">--</span>
@@ -312,13 +324,13 @@
         <div id="chart-box" class="w-full h-[460px] rounded-lg overflow-hidden border border-slate-800 bg-[#070b14]"></div>
       </div>
 
-      <!-- BẢNG TIN TỨC THỊ TRƯỜNG & CÔNG BỐ THÔNG TIN DOANH NGHIỆP -->
+      <!-- BẢNG TIN TỨC THỊ TRƯỜNG, LỊCH TIN ĐỎ & CÔNG BỐ BCTC -->
       <div class="card p-4 lg:col-span-4 flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-center gap-2 mb-3 pb-2.5 border-b border-slate-800">
             <div>
               <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-                <span>📰 Tin Tức Uy Tín & Công Bố BCTC</span>
+                <span>📰 Tin Tức, Lịch Tin Đỏ & BCTC</span>
               </h3>
               <p id="news-subtitle" class="text-[11px] text-slate-400">Tổng hợp tin chính thống liên quan trực tiếp đến mã</p>
             </div>
@@ -327,11 +339,11 @@
             </button>
           </div>
           <div id="news-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-            <div class="text-xs text-slate-500 text-center py-8">Đang tải tin tức thị trường...</div>
+            <div class="text-xs text-slate-500 text-center py-8">Đang tải tin tức & lịch kinh tế...</div>
           </div>
         </div>
         <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10px] text-slate-400 flex justify-between items-center">
-          <span>⚠️ Kiểm tra kỹ BCTC & lịch chia cổ tức trước khi giải ngân</span>
+          <span>⚠️ Hạn chế vào lệnh ±30p quanh giờ Tin Đỏ</span>
           <span id="news-updated" class="font-mono text-sky-400">--</span>
         </div>
       </div>
@@ -342,8 +354,8 @@
   <div class="card p-5 mt-5 overflow-x-auto border-indigo-900/60">
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
-        <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Tế & Tự Động Cảnh Báo Thoát Lệnh (Telegram)</h2>
-        <p class="text-xs text-slate-400">Hỗ trợ cả lệnh MUA (LONG) và lệnh BÁN (SHORT) theo đúng trục xu hướng chủ đạo. Tự động chốt & báo Telegram khi chạm TP1, TP2 hoặc SL.</p>
+        <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Tế, Auto-Breakeven & Cảnh Báo Thoát Lệnh (Telegram)</h2>
+        <p class="text-xs text-slate-400">Khi giá chạm TP1, hệ thống tự động dời SL về hòa vốn (Entry) và báo Telegram. Tự động chốt lệnh khi chạm TP2 hoặc SL.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button onclick="syncFromSupabase()" class="px-3 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 font-semibold cursor-pointer">☁️ Tải Báo Cáo Từ Supabase</button>
@@ -391,11 +403,48 @@
   </div>
 
 <script>
-setInterval(function(){ document.getElementById("clock").innerText = new Date().toLocaleTimeString("vi-VN"); }, 1000);
+// --- ĐỒNG HỒ & BỘ LỌC PHIÊN GIAO DỊCH / CẢNH BÁO SPREAD ---
+function updateClockAndSession(){
+  var now = new Date();
+  document.getElementById("clock").innerText = now.toLocaleTimeString("vi-VN");
+  var h = now.getHours() + now.getMinutes() / 60;
+
+  var sessBadge = document.getElementById("session-badge");
+  var spreadWarn = document.getElementById("spread-warning");
+
+  if(h >= 4.0 && h < 5.5){
+    sessBadge.innerText = "🛑 Giao Phiên Sáng Sớm";
+    sessBadge.className = "px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 border border-rose-700 font-bold";
+    spreadWarn.innerText = "🛑 CẢNH BÁO GIÃN SPREAD MẠNH (04:00–05:30 VN) — Không nên vào lệnh thị trường!";
+    spreadWarn.className = "font-bold text-rose-400";
+  } else if(h >= 19.5 && h <= 23.5){
+    sessBadge.innerText = "🔥 Killzone Phiên Mỹ (Thanh Khoản Mạnh)";
+    sessBadge.className = "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
+    spreadWarn.innerText = "✓ Phiên Mỹ: Thanh khoản cao nhất ngày, Spread thấp, chuẩn cấu trúc SMC";
+    spreadWarn.className = "font-semibold text-emerald-400";
+  } else if(h >= 14.0 && h < 17.5){
+    sessBadge.innerText = "⚡ Killzone Phiên Âu (Mở Cửa London)";
+    sessBadge.className = "px-3 py-1.5 rounded-lg bg-sky-950 text-sky-300 border border-sky-700 font-bold";
+    spreadWarn.innerText = "✓ Phiên Âu: Dòng tiền lớn nhập cuộc, thích hợp săn điểm quét thanh khoản SCOB";
+    spreadWarn.className = "font-semibold text-sky-400";
+  } else if(h >= 9.0 && h < 15.0){
+    sessBadge.innerText = "🇻🇳 Phiên HOSE/HNX & Phiên Á";
+    sessBadge.className = "px-3 py-1.5 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold";
+    spreadWarn.innerText = "✓ CK Việt Nam đang trong phiên giao dịch • Forex phiên Á biên độ vừa phải";
+    spreadWarn.className = "font-semibold text-slate-300";
+  } else {
+    sessBadge.innerText = "🌙 Phiên Chuyển Tiếp / Đêm Muộn";
+    sessBadge.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700 font-bold";
+    spreadWarn.innerText = "✓ Điều kiện Spread & Thanh khoản ổn định";
+    spreadWarn.className = "font-semibold text-emerald-400";
+  }
+}
+setInterval(updateClockAndSession, 1000);
+updateClockAndSession();
 
 var curPlan = null, curTF = "240", liveEnabled = true, liveTimer = null;
 var activeChart = null, activeSeries = null, reqToken = 0;
-var masterBiasCache = {};
+var masterBiasCache = {}, highImpactEvents = [];
 
 var db = null;
 try {
@@ -403,6 +452,57 @@ try {
     db = window.supabase.createClient("https://yljsxlclrnmmmrigzdbq.supabase.co", "sb_publishable_gHr54uypgztdftgZ8YeoiQ_i8cjujV3");
   }
 } catch(e){}
+
+// --- LỊCH KINH TẾ TIN ĐỎ (HIGH-IMPACT ECONOMIC CALENDAR) ---
+async function loadHighImpactCalendar(){
+  var statusEl = document.getElementById("red-news-status");
+  try {
+    var url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
+    var proxies = [
+      "https://corsproxy.io/?" + encodeURIComponent(url),
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+    ];
+    var data = null;
+    for(var i = 0; i < proxies.length; i++){
+      try {
+        var r = await fetch(proxies[i], { cache: "no-store" });
+        var j = await r.json();
+        if(Array.isArray(j) && j.length){ data = j; break; }
+      } catch(e){}
+    }
+    if(data){
+      var now = Date.now();
+      var todayStr = new Date().toISOString().slice(0,10);
+      highImpactEvents = data.filter(function(ev){
+        return ev.impact === "High" && ["USD","EUR","GBP","JPY","AUD","CAD"].indexOf(ev.country) !== -1;
+      }).map(function(ev){
+        var ts = new Date(ev.date).getTime();
+        return { title: ev.title, country: ev.country, ts: ts, dateStr: new Date(ts).toISOString().slice(0,10), timeVn: new Date(ts).toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}) };
+      });
+
+      var upcoming = highImpactEvents.filter(function(ev){ return ev.ts >= now - 30*60000 && ev.ts <= now + 12*3600000; })
+                                       .sort(function(a,b){ return a.ts - b.ts; });
+
+      if(upcoming.length){
+        var nextEv = upcoming[0];
+        var diffMin = Math.round((nextEv.ts - now) / 60000);
+        if(Math.abs(diffMin) <= 30){
+          statusEl.innerHTML = '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-600 font-black">🚨 ĐANG / SẮP RA TIN ĐỎ (' + nextEv.country + '): ' + nextEv.title + ' lúc ' + nextEv.timeVn + ' — HẠN CHẾ VÀO LỆNH MỚI!</span>';
+        } else {
+          statusEl.innerHTML = '<span class="text-amber-300 font-bold">[' + nextEv.country + '] ' + nextEv.title + '</span> lúc <b class="text-white">' + nextEv.timeVn + '</b> (còn ' + diffMin + ' phút)';
+        }
+      } else {
+        statusEl.innerText = "Không có tin đỏ khẩn cấp trong 12 giờ tới — Thị trường vận hành thuần kỹ thuật.";
+      }
+    } else {
+      statusEl.innerText = "Theo dõi các khung giờ công bố tin Mỹ (19:30 & 21:00 VN) và tin Âu (14:00 & 16:00 VN).";
+    }
+  } catch(e){
+    statusEl.innerText = "Lưu ý khung giờ ra tin Mỹ (19:30 & 21:00 giờ VN).";
+  }
+}
+loadHighImpactCalendar();
+setInterval(loadHighImpactCalendar, 300000);
 
 // --- TELEGRAM ---
 function loadTgConfig(){
@@ -443,7 +543,7 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.2</b>\nKết nối Telegram thành công! Đã kích hoạt Khóa Xu Hướng (1D+4H), Thẩm định BCTC CK Việt & Tin tức trực tuyến.");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.3</b>\nKết nối Telegram thành công! Đã kích hoạt Lọc Phiên Killzone, Cảnh báo Tin Đỏ, Thẩm định BCTC & Auto-Breakeven.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
@@ -479,16 +579,16 @@ function detectMarket(raw){
   if(s === "TECHCOMBANK" || s === "TCBANK") s = "TCB";
   if(s === "VIETCOMBANK" || s === "VCBANK") s = "VCB";
 
-  if(s.indexOf("XAU") !== -1 || s === "GOLD") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", contract: 100, dec: 2, unitName: "Lot", src: "Binance Spot Realtime", newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất" };
-  if(s === "USOIL" || s === "WTI" || s === "OIL") return { type: "OIL", display: "USOIL", yahoo: "CL=F", contract: 1000, dec: 2, unitName: "Lot", src: "Global Commodities", newsQuery: "giá dầu thô WTI OPEC" };
-  if(s.indexOf("BTC") !== -1 || s === "BITCOIN") return { type: "CRYPTO", display: "BTC/USD", binance: "BTCUSDT", yahoo: "BTC-USD", contract: 1, dec: 1, unitName: "BTC", src: "Binance Spot Realtime", newsQuery: "Bitcoin BTC tiền điện tử ETF" };
+  if(s.indexOf("XAU") !== -1 || s === "GOLD") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", contract: 100, dec: 2, unitName: "Lot", src: "Binance Spot Realtime", newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất", enNewsQuery: "XAUUSD gold price Federal Reserve" };
+  if(s === "USOIL" || s === "WTI" || s === "OIL") return { type: "OIL", display: "USOIL", yahoo: "CL=F", contract: 1000, dec: 2, unitName: "Lot", src: "Global Commodities", newsQuery: "giá dầu thô WTI OPEC", enNewsQuery: "WTI crude oil price OPEC" };
+  if(s.indexOf("BTC") !== -1 || s === "BITCOIN") return { type: "CRYPTO", display: "BTC/USD", binance: "BTCUSDT", yahoo: "BTC-USD", contract: 1, dec: 1, unitName: "BTC", src: "Binance Spot Realtime", newsQuery: "Bitcoin BTC tiền điện tử ETF", enNewsQuery: "Bitcoin BTC crypto market news" };
 
   var fxClean = s.replace("/", "");
   var fxPairs = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD"];
   if(fxPairs.indexOf(fxClean) !== -1 || s.indexOf("/") !== -1){
     var disp = fxClean.length === 6 ? (fxClean.slice(0,3) + "/" + fxClean.slice(3)) : s;
     var isJpy = fxClean.indexOf("JPY") !== -1;
-    return { type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3), yahoo: fxClean + "=X", contract: isJpy ? 650 : 100000, dec: isJpy ? 3 : 5, unitName: "Lot", src: "Forex Global Stream", newsQuery: "tỷ giá " + disp + " ngân hàng trung ương" };
+    return { type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3), yahoo: fxClean + "=X", contract: isJpy ? 650 : 100000, dec: isJpy ? 3 : 5, unitName: "Lot", src: "Forex Global Stream", newsQuery: "tỷ giá " + disp + " ngân hàng trung ương", enNewsQuery: fxClean + " forex central bank news" };
   }
   var vnSym = s === "VN-INDEX" ? "VNINDEX" : s;
   var vnNames = {
@@ -507,12 +607,11 @@ function detectMarket(raw){
   };
 }
 
-// --- THẨM ĐỊNH BÁO CÁO TÀI CHÍNH CHỨNG KHOÁN VIỆT NAM (VNDIRECT FINFO + TCBS) ---
+// --- THẨM ĐỊNH BÁO CÁO TÀI CHÍNH CHỨNG KHOÁN VIỆT NAM ---
 async function fetchVnBctcAudit(sym){
   if(sym === "VNINDEX") return null;
   var metrics = { pe: null, pb: null, roe: null, roa: null, eps: null, growth: null, source: "" };
 
-  // Nguồn 1: VNDirect Finfo Ratios API (chính thống)
   try {
     var codes = "PRICE_TO_EARNINGS,PRICE_TO_BOOK,ROAE_TR_AVG5Q,ROAA_TR_AVG5Q,EPS_TR,NET_PROFIT_YOY";
     var url = "https://finfo-api.vndirect.com.vn/v4/ratios/latest?filter=code:" + sym + "&where=ratioCode:" + codes;
@@ -531,7 +630,6 @@ async function fetchVnBctcAudit(sym){
     }
   } catch(e){}
 
-  // Nguồn 2 dự phòng: TCBS Financial Overview API
   if(metrics.pe == null || metrics.roe == null){
     try {
       var tcUrl = "https://apipubaws.tcbs.com.vn/tcanalysis/v1/ticker/" + sym + "/overview";
@@ -549,9 +647,7 @@ async function fetchVnBctcAudit(sym){
     } catch(e){}
   }
 
-  // Chấm điểm sức khỏe Báo cáo tài chính (0 - 100 điểm)
-  var score = 50;
-  var notes = [];
+  var score = 50, notes = [];
   if(metrics.roe != null){
     if(metrics.roe >= 18){ score += 18; notes.push("ROE xuất sắc (" + metrics.roe.toFixed(1) + "%)"); }
     else if(metrics.roe >= 12){ score += 10; notes.push("ROE ổn định (" + metrics.roe.toFixed(1) + "%)"); }
@@ -576,17 +672,35 @@ async function fetchVnBctcAudit(sym){
   return metrics;
 }
 
-// --- TẢI TIN TỨC UY TÍN & CÔNG BỐ THÔNG TIN ---
+// --- TẢI TIN TỨC ĐA NGUỒN (VIỆT NAM + QUỐC TẾ + LỊCH TIN ĐỎ) ---
 async function fetchMarketNews(mkt, token){
   var box = document.getElementById("news-list");
-  document.getElementById("news-subtitle").innerText = "Tin chính thống & BCTC: " + mkt.display;
-  box.innerHTML = '<div class="text-xs text-sky-400 text-center py-6">⏳ Đang kiểm tra tin tức & công bố thông tin cho ' + mkt.display + '...</div>';
+  document.getElementById("news-subtitle").innerText = "Tin chính thống & Lịch sự kiện: " + mkt.display;
+  box.innerHTML = '<div class="text-xs text-sky-400 text-center py-6">⏳ Đang quét tin tức & sự kiện cho ' + mkt.display + '...</div>';
 
   var items = [];
-  // Nếu là cổ phiếu VN, ưu tiên lấy tin công bố thông tin / BCTC trực tiếp từ VNDirect Finfo News
+
+  // 1. Chèn các sự kiện Tin Đỏ liên quan trực tiếp (nếu là Forex / Vàng)
+  if(mkt.type !== "VN" && highImpactEvents.length){
+    var relCurrencies = mkt.type === "FOREX" ? [mkt.fxBase, mkt.fxQuote] : ["USD"];
+    var relEvents = highImpactEvents.filter(function(ev){
+      return relCurrencies.indexOf(ev.country) !== -1 && ev.ts >= Date.now() - 3600000;
+    }).slice(0, 2);
+    relEvents.forEach(function(ev){
+      items.push({
+        title: "🚨 [TIN ĐỎ " + ev.country + " • " + ev.timeVn + "] " + ev.title,
+        link: "https://www.forexfactory.com/calendar",
+        pubDate: new Date(ev.ts).toISOString(),
+        source: "Forex Factory High-Impact",
+        isRedEvent: true
+      });
+    });
+  }
+
+  // 2. Nếu là cổ phiếu VN -> lấy tin công bố thông tin HOSE/HNX
   if(mkt.type === "VN" && mkt.vnSym !== "VNINDEX"){
     try {
-      var vnNewsUrl = "https://finfo-api.vndirect.com.vn/v4/news?q=code:" + mkt.vnSym + "~newsType:company_news,financial_report&size=5&sort=newsDate:desc";
+      var vnNewsUrl = "https://finfo-api.vndirect.com.vn/v4/news?q=code:" + mkt.vnSym + "~newsType:company_news,financial_report&size=4&sort=newsDate:desc";
       var rVn = await fetch(vnNewsUrl, { cache: "no-store" });
       var jVn = await rVn.json();
       if(jVn && Array.isArray(jVn.data)){
@@ -602,31 +716,27 @@ async function fetchMarketNews(mkt, token){
     } catch(e){}
   }
 
-  // Bổ sung tin tức tổng hợp từ Google News Tài chính
-  var rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent(mkt.newsQuery) + "&hl=vi&gl=VN&ceid=VN:vi";
+  // 3. Tin tức tiếng Việt (Google News VN)
+  var rssVn = "https://news.google.com/rss/search?q=" + encodeURIComponent(mkt.newsQuery) + "&hl=vi&gl=VN&ceid=VN:vi";
   try {
-    var r1 = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl), { cache: "no-store" });
+    var r1 = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssVn), { cache: "no-store" });
     var j1 = await r1.json();
     if(j1 && j1.status === "ok" && Array.isArray(j1.items)){
-      j1.items.slice(0, 6).forEach(function(it){
-        items.push({ title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Tin Tài Chính" });
+      j1.items.slice(0, 4).forEach(function(it){
+        items.push({ title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Tin Tài Chính VN" });
       });
     }
   } catch(e){}
 
-  if(!items.length){
+  // 4. Nếu là Forex / Vàng / Crypto -> bổ sung thêm tin nóng quốc tế (FXStreet / Reuters / MarketWatch)
+  if(mkt.type !== "VN" && mkt.enNewsQuery){
+    var rssEn = "https://news.google.com/rss/search?q=" + encodeURIComponent(mkt.enNewsQuery) + "&hl=en-US&gl=US&ceid=US:en";
     try {
-      var r2 = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(rssUrl), { cache: "no-store" });
-      var xmlText = await r2.text();
-      var doc = new DOMParser().parseFromString(xmlText, "text/xml");
-      var nodes = doc.querySelectorAll("item");
-      for(var i = 0; i < Math.min(7, nodes.length); i++){
-        var n = nodes[i];
-        items.push({
-          title: (n.querySelector("title") ? n.querySelector("title").textContent : ""),
-          link: (n.querySelector("link") ? n.querySelector("link").textContent : "#"),
-          pubDate: (n.querySelector("pubDate") ? n.querySelector("pubDate").textContent : ""),
-          source: (n.querySelector("source") ? n.querySelector("source").textContent : "Tin Thị Trường")
+      var rEn = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssEn), { cache: "no-store" });
+      var jEn = await rEn.json();
+      if(jEn && jEn.status === "ok" && Array.isArray(jEn.items)){
+        jEn.items.slice(0, 4).forEach(function(it){
+          items.push({ title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Global FX Wire" });
         });
       }
     } catch(e){}
@@ -640,17 +750,18 @@ async function fetchMarketNews(mkt, token){
     return;
   }
 
-  var posWords = ["tăng", "bứt phá", "lãi", "vượt", "kỷ lục", "tích cực", "mua ròng", "hồi phục", "lạc quan", "khởi sắc", "tăng trưởng", "cổ tức"];
-  var negWords = ["giảm", "lao dốc", "lỗ", "bán tháo", "rủi ro", "thủng", "suy yếu", "tiêu cực", "bán ròng", "cảnh báo", "lạm phát", "phạt"];
+  var posWords = ["tăng", "bứt phá", "lãi", "vượt", "kỷ lục", "tích cực", "mua ròng", "hồi phục", "surge", "rally", "gain", "bullish", "rise"];
+  var negWords = ["giảm", "lao dốc", "lỗ", "bán tháo", "rủi ro", "thủng", "suy yếu", "tiêu cực", "drop", "fall", "slump", "bearish", "inflation"];
 
   box.innerHTML = "";
-  items.slice(0, 8).forEach(function(it){
+  items.slice(0, 9).forEach(function(it){
     var lowTitle = (it.title || "").toLowerCase();
     var isPos = posWords.some(function(w){ return lowTitle.indexOf(w) !== -1; });
     var isNeg = negWords.some(function(w){ return lowTitle.indexOf(w) !== -1; });
 
     var tag = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold">Tin chính thống</span>';
-    if(isPos && !isNeg) tag = '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold">▲ Tích cực</span>';
+    if(it.isRedEvent) tag = '<span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-600 text-[10px] font-black">🚨 LỊCH TIN ĐỎ</span>';
+    else if(isPos && !isNeg) tag = '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold">▲ Tích cực</span>';
     else if(isNeg && !isPos) tag = '<span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 text-[10px] font-bold">▼ Thận trọng</span>';
 
     var timeStr = "";
@@ -659,7 +770,8 @@ async function fetchMarketNews(mkt, token){
       if(!isNaN(d.getTime())) timeStr = d.toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}) + " " + d.toLocaleDateString("vi-VN");
     }
 
-    box.innerHTML += '<a href="' + it.link + '" target="_blank" rel="noopener" class="block p-3 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-slate-800/90 hover:border-sky-700/70 transition">' +
+    var cardBorder = it.isRedEvent ? "border-rose-700/80 bg-rose-950/20" : "border-slate-800/90 bg-slate-950/90";
+    box.innerHTML += '<a href="' + it.link + '" target="_blank" rel="noopener" class="block p-3 rounded-xl hover:bg-slate-900 border hover:border-sky-700/70 transition ' + cardBorder + '">' +
       '<div class="flex justify-between items-center gap-2 mb-1">' + tag + '<span class="text-[10px] text-slate-500 font-mono">' + timeStr + '</span></div>' +
       '<div class="text-xs font-semibold text-slate-200 leading-snug line-clamp-2">' + it.title + '</div>' +
       '<div class="text-[10px] text-sky-400/80 mt-1">' + it.source + ' ↗</div>' +
@@ -980,7 +1092,7 @@ async function analyze(){
   st.classList.remove("hidden");
   st.innerHTML = mkt.type === "VN"
     ? "⏳ Đang thẩm định Báo cáo tài chính (BCTC), khóa xu hướng 1D+4H & quét tin tức chính thống cho <b>" + mkt.display + "</b>..."
-    : "⏳ Đang khóa trục xu hướng 1D+4H, tải nến khung <b>" + tfName(curTF) + "</b> & quét tin tức cho <b>" + mkt.display + "</b>...";
+    : "⏳ Đang khóa trục xu hướng 1D+4H, tải nến khung <b>" + tfName(curTF) + "</b> & quét tin tức/lịch tin đỏ cho <b>" + mkt.display + "</b>...";
 
   fetchMarketNews(mkt, myToken);
   var bctcPromise = mkt.type === "VN" ? fetchVnBctcAudit(mkt.vnSym) : Promise.resolve(null);
@@ -1053,7 +1165,6 @@ function showPlan(p){
   mbBadge.className = "px-2.5 py-0.5 rounded font-black " + (p.isLong ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-rose-950 text-rose-300 border border-rose-700");
   document.getElementById("master-bias-note").innerText = p.bias.note;
 
-  // Hiển thị khối Thẩm định BCTC nếu là cổ phiếu Việt Nam
   var bctcBox = document.getElementById("vn-bctc-box");
   if(p.bctc){
     bctcBox.classList.remove("hidden");
@@ -1170,7 +1281,8 @@ async function executeAndNotify(){
     tp2: curPlan.tp2,
     curr: curPlan.curr,
     status: "OPEN",
-    tp1Notified: false
+    tp1Notified: false,
+    beMoved: false
   };
 
   logs.unshift(order);
@@ -1229,6 +1341,7 @@ function formatPnl(val, isFx){
   return isFx ? (s + "$" + a.toFixed(2)) : (s + Math.round(a).toLocaleString("vi-VN") + " đ");
 }
 
+// --- GIÁM SÁT LIVE + AUTO-BREAKEVEN DỜI SL HÒA VỐN KHI CHẠM TP1 ---
 async function tickLive(){
   if(!curPlan || !activeSeries) return;
   var snapToken = reqToken, snapSym = curPlan.sym;
@@ -1261,14 +1374,17 @@ async function tickLive(){
       var hitTP1 = isLong ? (o.curr >= o.tp1) : (o.curr <= o.tp1);
 
       if(hitSL){
-        o.status = "CLOSED_SL";
-        await sendTelegramMessage("🔴 <b>[THOÁT LỆNH - CHẠM SL] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Lỗ ròng: <b>" + pnlTxt + "</b>");
+        o.status = o.beMoved ? "CLOSED_BE" : "CLOSED_SL";
+        var reasonTxt = o.beMoved ? "THOÁT HÒA VỐN (SL ĐÃ DỜI VỀ ENTRY)" : "THOÁT LỆNH - CHẠM SL";
+        await sendTelegramMessage((o.beMoved ? "🛡️" : "🔴") + " <b>[" + reasonTxt + "] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Kết quả ròng: <b>" + pnlTxt + "</b>");
       } else if(hitTP2){
         o.status = "CLOSED_TP2";
         await sendTelegramMessage("🎯 <b>[THOÁT LỆNH - ĐẠT TP2] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP2: <code>" + o.tp2 + "</code>\n• Lãi ròng: <b>" + pnlTxt + "</b>");
       } else if(hitTP1 && !o.tp1Notified){
         o.tp1Notified = true;
-        await sendTelegramMessage("💰 <b>[CHẠM MỤC TIÊU TP1] " + o.sym + "</b>\n• Giá chạm TP1 (<code>" + o.tp1 + "</code>) — nên chốt 50% & dời SL về hòa vốn (<code>" + o.entry + "</code>)!\n• Lãi tạm tính: <b>" + pnlTxt + "</b>");
+        o.beMoved = true;
+        o.sl = o.entry; // Tự động dời SL về đúng điểm Entry hòa vốn
+        await sendTelegramMessage("💰 <b>[CHẠM TP1 & TỰ DỜI SL HÒA VỐN] " + o.sym + "</b>\n• Giá chạm TP1 (<code>" + o.tp1 + "</code>). Hệ thống đã tự động khóa SL về hòa vốn tại <code>" + o.entry + "</code>!\n• Lãi tạm tính: <b>" + pnlTxt + "</b>");
       }
     }
   }
@@ -1291,7 +1407,7 @@ async function syncFromSupabase(){
         sym: r.symbol, tf: "4H", isLong: true, signal: r.recommendation, isFx: isFx,
         mult: isFx ? 1 : 100000, volText: isFx ? "0.01 Lot" : "100 CP",
         entry: +r.entry_price, sl: +r.stop_loss, tp1: +r.take_profit, tp2: +(r.take_profit * 1.05).toFixed(2),
-        curr: +r.current_price, status: "OPEN", tp1Notified: false
+        curr: +r.current_price, status: "OPEN", tp1Notified: false, beMoved: false
       });
     }
   });
@@ -1314,14 +1430,20 @@ function renderLogs(){
     if(o.isFx) sumFx += pnl; else sumVn += pnl;
     if(o.status === "OPEN"){ openCount++; } else { closedTotal++; if(pnl > 0) wins++; }
 
-    var badge = o.status === "OPEN" ? '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>'
+    var badge = o.status === "OPEN"
+      ? (o.beMoved ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🔒 ĐÃ DỜI SL HÒA VỐN</span>' : '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>')
       : (o.status === "CLOSED_TP2" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">🎯 ĐẠT TP2</span>'
+      : (o.status === "CLOSED_BE" ? '<span class="px-2 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700 font-bold">🛡️ THOÁT HÒA VỐN</span>'
       : (o.status === "CLOSED_SL" ? '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHẠM SL</span>'
-      : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ THOÁT TAY</span>'));
+      : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ THOÁT TAY</span>')));
 
     var dirBadge = (o.isLong !== false)
       ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">LONG • ' + o.signal + '</span>'
       : '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold">SHORT • ' + o.signal + '</span>';
+
+    var slCell = o.beMoved
+      ? '<span class="font-mono text-emerald-400 font-bold">' + o.sl + ' (BE)</span>'
+      : '<span class="font-mono text-rose-400 font-bold">' + o.sl + '</span>';
 
     var actionBtns = (o.status === "OPEN" ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">Thoát Lệnh</button>' : '')
       + '<button onclick="deleteOrder(\'' + o.id + '\')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900 text-slate-400 hover:text-white cursor-pointer">✕</button>';
@@ -1331,7 +1453,7 @@ function renderLogs(){
       '<td class="py-2.5 px-2 font-bold text-white">' + o.sym + ' <span class="text-slate-400 font-normal">(' + o.tf + ')</span></td>' +
       '<td class="py-2.5 px-2">' + dirBadge + '</td>' +
       '<td class="py-2.5 px-2 font-mono text-sky-400 font-bold">' + o.entry + '</td>' +
-      '<td class="py-2.5 px-2 font-mono text-rose-400 font-bold">' + o.sl + '</td>' +
+      '<td class="py-2.5 px-2">' + slCell + '</td>' +
       '<td class="py-2.5 px-2 font-mono text-emerald-400">' + o.tp1 + ' / ' + o.tp2 + '</td>' +
       '<td class="py-2.5 px-2 text-amber-400 font-semibold">' + o.volText + '</td>' +
       '<td class="py-2.5 px-2 font-mono text-white">' + o.curr + '</td>' +
