@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.4 — Smooth Stream, Top Timeframe & BCTC Audit</title>
+  <title>AlphaDeskPro V10.5 — Focused Watchlist, 24/24 News Radar & BCTC Audit</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -29,10 +29,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.4 SMOOTH STREAM & BCTC AUDIT
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.5 WATCHLIST & 24/24 NEWS RADAR
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Lọc Phiên & Tin Đỏ • Thẩm Định BCTC CK Việt • Auto-Breakeven & Telegram P&L</p>
+        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Quét Tin 24/24 • Thẩm Định BCTC (TCB, HPG, MWG, FPT) • Auto-Breakeven & Telegram P&L</p>
       </div>
     </div>
 
@@ -60,7 +60,7 @@
   <div id="market-guard-bar" class="mb-4 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs">
     <div class="flex items-center gap-2">
       <span class="font-bold text-amber-400">📅 LỊCH TIN ĐỎ (HIGH-IMPACT):</span>
-      <span id="red-news-status" class="text-slate-300">Đang đồng bộ lịch kinh tế quốc tế trong ngày...</span>
+      <span id="red-news-status" class="text-slate-300">Đang đồng bộ lịch kinh tế quốc tế 24/24...</span>
     </div>
     <span id="spread-warning" class="font-semibold text-emerald-400">✓ Điều kiện Spread & Thanh khoản bình thường</span>
   </div>
@@ -90,11 +90,11 @@
     </div>
   </div>
 
-  <!-- QUẢN TRỊ VỐN, CHỌN MÃ & CHỌN KHUNG THỜI GIAN LUÔN HIỂN THỊ -->
+  <!-- QUẢN TRỊ VỐN, CHỌN 7 MÃ CHỐT & CHỌN KHUNG THỜI GIAN LUÔN HIỂN THỊ -->
   <div class="card p-4 mb-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-3 items-end">
       <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Vốn Quốc Tế / Forex / Vàng ($)</label>
+        <label class="text-[11px] text-slate-400 block mb-1">Vốn Quốc Tế / Vàng / BTC / Dầu ($)</label>
         <input id="cap-fx" type="number" value="10000" onchange="recalc()" class="inp font-mono text-sm">
       </div>
       <div>
@@ -117,24 +117,17 @@
     </div>
 
     <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800/70">
-      <!-- Chọn nhanh mã -->
+      <!-- Danh mục 7 mã trọng điểm: 3 Quốc tế (Vàng, Bitcoin, Dầu) + 4 CK Việt Nam (TCB, HPG, MWG, FPT) -->
       <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-        <span class="text-slate-400 font-semibold mr-1">Mã nhanh:</span>
-        <button onclick="pick('XAU/USD')" class="px-2.5 py-1 rounded bg-amber-950/80 hover:bg-amber-800 text-amber-300 border border-amber-700/70 font-bold">XAU/USD</button>
-        <button onclick="pick('BTC/USD')" class="px-2.5 py-1 rounded bg-orange-950/80 hover:bg-orange-800 text-orange-300 border border-orange-700/70 font-bold">BTC/USD</button>
-        <button onclick="pick('USOIL')" class="px-2.5 py-1 rounded bg-purple-950/80 hover:bg-purple-800 text-purple-300 border border-purple-700/70 font-bold">USOIL</button>
-        <button onclick="pick('EUR/USD')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold">EUR/USD</button>
-        <button onclick="pick('GBP/USD')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold">GBP/USD</button>
-        <button onclick="pick('USD/JPY')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold">USD/JPY</button>
-        <span class="text-slate-600 mx-1">|</span>
-        <button onclick="pick('MBB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 font-bold">MBB</button>
-        <button onclick="pick('TCB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 font-bold">TCB</button>
-        <button onclick="pick('VCB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 font-bold">VCB</button>
-        <button onclick="pick('HPG')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">HPG</button>
-        <button onclick="pick('FPT')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">FPT</button>
-        <button onclick="pick('SSI')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">SSI</button>
-        <button onclick="pick('MWG')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">MWG</button>
-        <button onclick="pick('VNINDEX')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">VN-INDEX</button>
+        <span class="text-slate-400 font-semibold mr-1">Danh mục chốt:</span>
+        <button onclick="pick('XAU/USD')" class="px-3 py-1 rounded bg-amber-950/90 hover:bg-amber-800 text-amber-300 border border-amber-700/80 font-bold">🥇 XAU/USD (Vàng)</button>
+        <button onclick="pick('BTC/USD')" class="px-3 py-1 rounded bg-orange-950/90 hover:bg-orange-800 text-orange-300 border border-orange-700/80 font-bold">₿ BTC/USD (Bitcoin)</button>
+        <button onclick="pick('USOIL')" class="px-3 py-1 rounded bg-purple-950/90 hover:bg-purple-800 text-purple-300 border border-purple-700/80 font-bold">🛢️ USOIL (Dầu)</button>
+        <span class="text-slate-600 mx-1.5">|</span>
+        <button onclick="pick('TCB')" class="px-3 py-1 rounded bg-indigo-950/90 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/70 font-bold">🏦 TCB</button>
+        <button onclick="pick('HPG')" class="px-3 py-1 rounded bg-sky-950/90 hover:bg-sky-800 text-sky-200 border border-sky-700/70 font-bold">🏗️ HPG</button>
+        <button onclick="pick('MWG')" class="px-3 py-1 rounded bg-sky-950/90 hover:bg-sky-800 text-sky-200 border border-sky-700/70 font-bold">🛒 MWG</button>
+        <button onclick="pick('FPT')" class="px-3 py-1 rounded bg-sky-950/90 hover:bg-sky-800 text-sky-200 border border-sky-700/70 font-bold">💻 FPT</button>
       </div>
 
       <!-- Thanh chọn Khung thời gian cố định trên cùng -->
@@ -317,7 +310,7 @@
       </div>
     </div>
 
-    <!-- KHU VỰC BIỂU ĐỒ + TIN TỨC THỊ TRƯỜNG TRỰC TUYẾN -->
+    <!-- KHU VỰC BIỂU ĐỒ + TIN TỨC THỊ TRƯỜNG TRỰC TUYẾN 24/24 -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="card p-4 lg:col-span-8">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
@@ -341,26 +334,27 @@
         <div id="chart-box" class="w-full h-[460px] rounded-lg overflow-hidden border border-slate-800 bg-[#070b14]"></div>
       </div>
 
-      <!-- BẢNG TIN TỨC THỊ TRƯỜNG, LỊCH TIN ĐỎ & CÔNG BỐ BCTC -->
+      <!-- BẢNG TIN TỨC THỊ TRƯỜNG 24/24, LỊCH TIN ĐỎ & CÔNG BỐ BCTC -->
       <div class="card p-4 lg:col-span-4 flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-center gap-2 mb-3 pb-2.5 border-b border-slate-800">
             <div>
               <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-                <span>📰 Tin Tức, Lịch Tin Đỏ & BCTC</span>
+                <span>📡 Radar Tin Tức 24/24 & BCTC</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">AUTO 60s</span>
               </h3>
-              <p id="news-subtitle" class="text-[11px] text-slate-400">Tổng hợp tin chính thống liên quan trực tiếp đến mã</p>
+              <p id="news-subtitle" class="text-[11px] text-slate-400">Tự động quét tin nóng liên tục 24/24 theo mã</p>
             </div>
             <button onclick="refreshCurrentNews()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300 font-semibold cursor-pointer">
               ↻ Tải tin
             </button>
           </div>
           <div id="news-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-            <div class="text-xs text-slate-500 text-center py-8">Đang tải tin tức & lịch kinh tế...</div>
+            <div class="text-xs text-slate-500 text-center py-8">Đang quét luồng tin tức 24/24...</div>
           </div>
         </div>
         <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10px] text-slate-400 flex justify-between items-center">
-          <span>⚠️ Hạn chế vào lệnh ±30p quanh giờ Tin Đỏ</span>
+          <span>⚠️ Tự động cập nhật tin mỗi 60 giây</span>
           <span id="news-updated" class="font-mono text-sky-400">--</span>
         </div>
       </div>
@@ -382,11 +376,11 @@
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 text-xs">
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tổng Lãi/Lỗ Quốc Tế (Forex/Vàng/BTC)</div>
+        <div class="text-slate-400">Tổng Lãi/Lỗ Quốc Tế (Vàng/BTC/Dầu)</div>
         <div id="stat-pnl-fx" class="text-xl font-mono font-black text-emerald-400 mt-1">$0.00</div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tổng Lãi/Lỗ Chứng Khoán VN</div>
+        <div class="text-slate-400">Tổng Lãi/Lỗ Chứng Khoán VN (TCB/HPG/MWG/FPT)</div>
         <div id="stat-pnl-vn" class="text-xl font-mono font-black text-emerald-400 mt-1">0 đ</div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
@@ -447,7 +441,7 @@ function updateClockAndSession(){
   } else if(h >= 9.0 && h < 15.0){
     sessBadge.innerText = "🇻🇳 Phiên HOSE/HNX & Phiên Á";
     sessBadge.className = "px-3 py-1.5 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold";
-    spreadWarn.innerText = "✓ CK Việt Nam đang trong phiên giao dịch • Forex phiên Á biên độ vừa phải";
+    spreadWarn.innerText = "✓ CK Việt Nam đang trong phiên giao dịch • Vàng/BTC/Dầu chạy 24/24";
     spreadWarn.className = "font-semibold text-slate-300";
   } else {
     sessBadge.innerText = "🌙 Phiên Chuyển Tiếp / Đêm Muộn";
@@ -470,7 +464,7 @@ try {
   }
 } catch(e){}
 
-// --- LỊCH KINH TẾ TIN ĐỎ (HIGH-IMPACT ECONOMIC CALENDAR) ---
+// --- LỊCH KINH TẾ TIN ĐỎ 24/24 (HIGH-IMPACT ECONOMIC CALENDAR) ---
 async function loadHighImpactCalendar(){
   var statusEl = document.getElementById("red-news-status");
   try {
@@ -511,9 +505,17 @@ async function loadHighImpactCalendar(){
   }
 }
 loadHighImpactCalendar();
-setInterval(loadHighImpactCalendar, 300000);
+setInterval(loadHighImpactCalendar, 180000);
 
-// --- HÀM ĐUA TỐC ĐỘ ĐA CỔNG (FAST RACE) GIÚP DỮ LIỆU LUÔN MƯỢT ---
+// --- TỰ ĐỘNG QUÉT TIN TỨC 24/24 MỖI 60 GIÂY CHO MÃ ĐANG THEO DÕI ---
+setInterval(function(){
+  if(liveEnabled){
+    var raw = document.getElementById("sym-inp").value.trim().toUpperCase();
+    if(raw) fetchMarketNews(detectMarket(raw), reqToken, true);
+  }
+}, 60000);
+
+// --- HÀM ĐUA TỐC ĐỘ ĐA CỔNG (FAST RACE) ---
 function raceFetchJson(urls){
   return new Promise(function(resolve){
     var settled = false, failed = 0;
@@ -570,7 +572,7 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.4</b>\nKết nối Telegram thành công! Hệ thống Smooth Stream, Killzone Guard & Auto-Breakeven đã sẵn sàng.");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.5</b>\nKết nối Telegram thành công! Danh mục 7 mã (Vàng, Bitcoin, Dầu, TCB, HPG, MWG, FPT) & Radar tin tức 24/24 đã kích hoạt.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
@@ -604,12 +606,10 @@ function recalc(){ if(curPlan) showPlan(curPlan); }
 
 function detectMarket(raw){
   var s = raw.replace(/\s+/g, "").toUpperCase();
-  if(s === "MB" || s === "MBBANK") s = "MBB";
   if(s === "TECHCOMBANK" || s === "TCBANK") s = "TCB";
-  if(s === "VIETCOMBANK" || s === "VCBANK") s = "VCB";
 
-  if(s.indexOf("XAU") !== -1 || s === "GOLD") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", stooq: "xauusd", contract: 100, dec: 2, unitName: "Lot", src: "Binance Spot Realtime", newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất", enNewsQuery: "XAUUSD gold price Federal Reserve" };
-  if(s === "USOIL" || s === "WTI" || s === "OIL") return { type: "OIL", display: "USOIL", yahoo: "CL=F", yahoo2: "USO", stooq: "cl.f", contract: 1000, dec: 2, unitName: "Lot", src: "WTI Crude Multi-Stream", newsQuery: "giá dầu thô WTI OPEC", enNewsQuery: "WTI crude oil price OPEC" };
+  if(s.indexOf("XAU") !== -1 || s === "GOLD" || s === "VANG") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", stooq: "xauusd", contract: 100, dec: 2, unitName: "Lot", src: "Binance Spot Realtime", newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất", enNewsQuery: "XAUUSD gold price Federal Reserve" };
+  if(s === "USOIL" || s === "WTI" || s === "OIL" || s === "DAU") return { type: "OIL", display: "USOIL", yahoo: "CL=F", yahoo2: "USO", stooq: "cl.f", contract: 1000, dec: 2, unitName: "Lot", src: "WTI Crude Multi-Stream", newsQuery: "giá dầu thô WTI OPEC", enNewsQuery: "WTI crude oil price OPEC" };
   if(s.indexOf("BTC") !== -1 || s === "BITCOIN") return { type: "CRYPTO", display: "BTC/USD", binance: "BTCUSDT", yahoo: "BTC-USD", contract: 1, dec: 1, unitName: "BTC", src: "Binance Spot Realtime", newsQuery: "Bitcoin BTC tiền điện tử ETF", enNewsQuery: "Bitcoin BTC crypto market news" };
 
   var fxClean = s.replace("/", "");
@@ -621,13 +621,10 @@ function detectMarket(raw){
   }
   var vnSym = s === "VN-INDEX" ? "VNINDEX" : s;
   var vnNames = {
-    "MBB": "Ngân hàng TMCP Quân Đội (MBB)",
     "TCB": "Ngân hàng TMCP Kỹ Thương Việt Nam (TCB)",
-    "VCB": "Ngân hàng TMCP Ngoại Thương Việt Nam (VCB)",
     "HPG": "Tập đoàn Hòa Phát (HPG)",
-    "FPT": "Công ty Cổ phần FPT (FPT)",
-    "SSI": "Công ty Cổ phần Chứng khoán SSI (SSI)",
     "MWG": "Đầu tư Thế Giới Di Động (MWG)",
+    "FPT": "Công ty Cổ phần FPT (FPT)",
     "VNINDEX": "Chỉ số Thị trường Chứng khoán Việt Nam (VN-INDEX)"
   };
   return {
@@ -701,11 +698,13 @@ async function fetchVnBctcAudit(sym){
   return metrics;
 }
 
-// --- TẢI TIN TỨC ĐA NGUỒN ---
-async function fetchMarketNews(mkt, token){
+// --- TẢI TIN TỨC ĐA NGUỒN 24/24 ---
+async function fetchMarketNews(mkt, token, silent){
   var box = document.getElementById("news-list");
-  document.getElementById("news-subtitle").innerText = "Tin chính thống & Lịch sự kiện: " + mkt.display;
-  box.innerHTML = '<div class="text-xs text-sky-400 text-center py-6">⏳ Đang quét tin tức & sự kiện cho ' + mkt.display + '...</div>';
+  document.getElementById("news-subtitle").innerText = "Quét 24/24 • Tin chính thống & Sự kiện: " + mkt.display;
+  if(!silent){
+    box.innerHTML = '<div class="text-xs text-sky-400 text-center py-6">⏳ Đang quét luồng tin tức 24/24 cho ' + mkt.display + '...</div>';
+  }
 
   var items = [];
 
@@ -761,17 +760,37 @@ async function fetchMarketNews(mkt, token){
       var jEn = await rEn.json();
       if(jEn && jEn.status === "ok" && Array.isArray(jEn.items)){
         jEn.items.slice(0, 4).forEach(function(it){
-          items.push({ title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Global FX Wire" });
+          items.push({ title: it.title, link: it.link, pubDate: it.pubDate, source: it.author || "Global Wire 24/24" });
+        });
+      }
+    } catch(e){}
+  }
+
+  if(!items.length){
+    try {
+      var r2 = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(rssVn), { cache: "no-store" });
+      var xmlText = await r2.text();
+      var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+      var nodes = doc.querySelectorAll("item");
+      for(var i = 0; i < Math.min(7, nodes.length); i++){
+        var n = nodes[i];
+        items.push({
+          title: (n.querySelector("title") ? n.querySelector("title").textContent : ""),
+          link: (n.querySelector("link") ? n.querySelector("link").textContent : "#"),
+          pubDate: (n.querySelector("pubDate") ? n.querySelector("pubDate").textContent : ""),
+          source: (n.querySelector("source") ? n.querySelector("source").textContent : "Tin Thị Trường")
         });
       }
     } catch(e){}
   }
 
   if(token !== reqToken) return;
-  document.getElementById("news-updated").innerText = new Date().toLocaleTimeString("vi-VN");
+  document.getElementById("news-updated").innerText = "Cập nhật: " + new Date().toLocaleTimeString("vi-VN");
 
   if(!items.length){
-    box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400">Chưa lấy được luồng tin lúc này. Bấm <b>↻ Tải tin</b> để thử lại.</div>';
+    if(!silent){
+      box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400">Chưa lấy được luồng tin lúc này. Hệ thống sẽ tự động thử lại sau 60 giây.</div>';
+    }
     return;
   }
 
@@ -807,7 +826,7 @@ async function fetchMarketNews(mkt, token){
 function refreshCurrentNews(){
   var raw = document.getElementById("sym-inp").value.trim().toUpperCase();
   if(!raw) return;
-  fetchMarketNews(detectMarket(raw), reqToken);
+  fetchMarketNews(detectMarket(raw), reqToken, false);
 }
 
 // --- DỮ LIỆU NẾN SIÊU MƯỢT ĐA CỔNG ---
@@ -867,7 +886,6 @@ async function fetchVnCandles(sym, tf){
   return null;
 }
 
-// Đua tốc độ 4 nguồn cho USOIL & Forex (Yahoo Query1/Query2 + Stooq + Frankfurter)
 async function fetchGlobalCandles(mkt, tf){
   if(mkt.binance){
     var spot = await fetchSpotCandles(mkt.binance, tf);
@@ -905,7 +923,6 @@ async function fetchGlobalCandles(mkt, tf){
     if(out.length >= 12) return out;
   }
 
-  // Nguồn dự phòng 2: Stooq CSV cho USOIL & Forex
   if(mkt.stooq){
     try {
       var stooqUrl = "https://stooq.com/q/d/l/?s=" + encodeURIComponent(mkt.stooq) + "&i=" + (tf === "W" ? "w" : "d");
@@ -923,7 +940,6 @@ async function fetchGlobalCandles(mkt, tf){
     } catch(e){}
   }
 
-  // Nguồn dự phòng 3: Frankfurter API trực tiếp cho Forex
   if(mkt.type === "FOREX" && mkt.fxBase && mkt.fxQuote){
     try {
       var end = new Date().toISOString().slice(0,10);
@@ -1151,10 +1167,10 @@ async function analyze(){
   rb.classList.add("hidden");
   st.classList.remove("hidden");
   st.innerHTML = mkt.type === "VN"
-    ? "⏳ Đang thẩm định Báo cáo tài chính (BCTC), khóa xu hướng 1D+4H & quét tin tức chính thống cho <b>" + mkt.display + "</b>..."
-    : "⏳ Đang kết nối đa luồng dữ liệu khung <b>" + tfName(curTF) + "</b> & quét tin tức/lịch tin đỏ cho <b>" + mkt.display + "</b>...";
+    ? "⏳ Đang thẩm định Báo cáo tài chính (BCTC), khóa xu hướng 1D+4H & quét tin tức 24/24 cho <b>" + mkt.display + "</b>..."
+    : "⏳ Đang kết nối đa luồng dữ liệu khung <b>" + tfName(curTF) + "</b> & quét tin tức/lịch tin đỏ 24/24 cho <b>" + mkt.display + "</b>...";
 
-  fetchMarketNews(mkt, myToken);
+  fetchMarketNews(mkt, myToken, false);
   var bctcPromise = mkt.type === "VN" ? fetchVnBctcAudit(mkt.vnSym) : Promise.resolve(null);
   var candles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, curTF) : await fetchGlobalCandles(mkt, curTF);
   var bias = await resolveMasterBias(mkt, candles);
