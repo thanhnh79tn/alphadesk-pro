@@ -1,292 +1,266 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V9.0 — Telegram Alert & P&L Ledger</title>
+  <title>AlphaDeskPro V6.1 — Đa Khung Thời Gian CK Việt & Forex/Vàng</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
-    body { background: #070b14; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
-    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; }
-    .inp { background: #060a12; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; padding: 8px 12px; width: 100%; }
-    .tf-btn { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .tf-active { background: #2563eb; color: #fff; }
+    body { background: #0b1120; color: #e2e8f0; font-family: system-ui, sans-serif; }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; }
+    .inp { background: #090d16; border: 1px solid #334155; color: #fff; border-radius: 8px; padding: 9px 12px; width: 100%; }
+    .tf-btn { padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .tf-active { background: #2563eb; color: #fff; box-shadow: 0 0 10px rgba(37,99,235,0.5); }
     .tf-idle { background: #1e293b; color: #94a3b8; }
+    .tf-idle:hover { background: #334155; color: #fff; }
     @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     .live-dot { animation: pulseDot 1.2s infinite; }
   </style>
 </head>
-<body class="p-3 md:p-5 max-w-[1440px] mx-auto">
+<body class="p-4 md:p-6 max-w-7xl mx-auto">
 
-  <!-- TOP BAR -->
-  <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-800/80">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-black text-white text-base">A</div>
-      <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V9.0 TELEGRAM & P&L LEDGER
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-400">Tự Động Chốt Điểm Vào • Bắn Thông Báo Vào/Thoát Lệnh Telegram • Theo Dõi Lãi/Lỗ Thực Tế</p>
-      </div>
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
+    <div>
+      <h1 class="text-xl font-bold text-white flex items-center gap-2">
+        AlphaDesk<span class="text-sky-400">Pro</span>
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V6.1 MULTI-TF SYNC
+        </span>
+      </h1>
+      <p class="text-xs text-slate-400">Tự Động Chốt Điểm Vào & Cắt Lỗ • Đa Khung Thời Gian Cho Cả Chứng Khoán Việt & Forex/Vàng/Crypto</p>
     </div>
-
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-      <button onclick="toggleTgModal()" id="btn-tg-status" class="px-3 py-1.5 rounded-lg bg-sky-950 text-sky-300 border border-sky-700 font-bold cursor-pointer">
-        ✈️ Cài Đặt Telegram
+    <div class="flex items-center gap-3 text-xs text-slate-400">
+      <button id="btn-live-toggle" onclick="toggleRealtime()" class="px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold cursor-pointer">
+        ⚡ Realtime (3s)
       </button>
-      <button id="btn-live" onclick="toggleLive()" class="px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold cursor-pointer">
-        ⚡ Realtime: BẬT (2s)
-      </button>
-      <button onclick="analyze()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer">
-        ↻ Làm mới
-      </button>
-      <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-sky-400 font-bold" id="clock">--:--:--</div>
+      <div>Giờ hệ thống: <span id="clock" class="px-2 py-1 rounded bg-slate-900 text-sky-400 font-mono font-bold">--:--:--</span></div>
     </div>
   </div>
 
-  <!-- CẤU HÌNH TELEGRAM (ẨN/HIỆN KHI BẤM NÚT) -->
-  <div id="tg-panel" class="hidden card p-4 mb-4 border-sky-700/70 bg-sky-950/20">
+  <!-- Quản trị vốn -->
+  <div class="card p-4 mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+    <div><label class="text-[11px] text-slate-400">Vốn Forex / Vàng / BTC ($)</label><input id="cap-fx" type="number" value="10000" onchange="recalc()" class="inp font-mono text-sm"></div>
+    <div><label class="text-[11px] text-slate-400">Vốn CK Việt Nam (đ)</label><input id="cap-vn" type="number" value="500000000" onchange="recalc()" class="inp font-mono text-sm"></div>
+    <div><label class="text-[11px] text-slate-400">Rủi ro tối đa / Lệnh (%)</label><input id="risk-pct" type="number" step="0.1" value="1.5" onchange="recalc()" class="inp font-mono text-sm text-amber-400"></div>
+    <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex justify-between text-xs">
+      <span class="text-slate-400">Lỗ tối đa cho phép:</span><span id="risk-budget" class="font-bold font-mono text-emerald-400">$150 | 7.50Tr</span>
+    </div>
+  </div>
+
+  <!-- Ô nhập mã + Thanh chọn khung thời gian chung -->
+  <div class="card p-5 mb-5 border-blue-900/60">
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-      <div>
-        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu Vào & Thoát Lệnh Tự Động</h3>
-        <p class="text-[11px] text-slate-400">Thông tin được lưu an toàn ngay trên trình duyệt của bạn (không lộ lên GitHub). Hệ thống sẽ tự nhắn tin khi bạn Khớp lệnh hoặc khi giá chạm TP1 / TP2 / SL.</p>
-      </div>
-      <button onclick="toggleTgModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-      <div class="md:col-span-5">
-        <label class="text-[11px] text-slate-400 block mb-1">Telegram Bot Token (từ @BotFather)</label>
-        <input id="tg-token" type="password" placeholder="VD: 7123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw" class="inp font-mono text-xs">
-      </div>
-      <div class="md:col-span-4">
-        <label class="text-[11px] text-slate-400 block mb-1">Telegram Chat ID (từ @userinfobot)</label>
-        <input id="tg-chatid" type="text" placeholder="VD: 123456789 hoặc -1001234567890" class="inp font-mono text-xs">
-      </div>
-      <div class="md:col-span-3 flex gap-2">
-        <button onclick="saveTgConfig()" class="flex-1 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">💾 Lưu Cấu Hình</button>
-        <button onclick="testTgAlert()" class="py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">🔔 Test Gửi</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- QUẢN TRỊ VỐN & CHỌN MÃ -->
-  <div class="card p-4 mb-4">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-3 items-end">
-      <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Vốn Quốc Tế / Forex / Vàng ($)</label>
-        <input id="cap-fx" type="number" value="10000" onchange="recalc()" class="inp font-mono text-sm">
-      </div>
-      <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Vốn Chứng Khoán VN (đ)</label>
-        <input id="cap-vn" type="number" value="500000000" onchange="recalc()" class="inp font-mono text-sm">
-      </div>
-      <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Rủi ro tối đa / Lệnh (%)</label>
-        <input id="risk-pct" type="number" step="0.1" value="1.5" onchange="recalc()" class="inp font-mono text-sm text-amber-400">
-      </div>
-      <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Nhập Mã Tài Sản</label>
-        <input id="sym-inp" type="text" value="XAU/USD" onkeydown="if(event.key==='Enter') analyze()" class="inp font-mono text-sm font-bold uppercase">
-      </div>
-      <div>
-        <button onclick="analyze()" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs cursor-pointer">
-          🚀 Quét & Chốt Lệnh Ngay
-        </button>
+      <h2 class="text-base font-bold text-white">🎯 Chọn Mã & Khung Thời Gian Phân Tích</h2>
+      <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-lg border border-slate-800">
+        <span class="text-xs text-slate-400 px-1.5 font-semibold">Khung thời gian:</span>
+        <button id="top-tf-1" onclick="setTF('1')" class="tf-btn tf-idle">1m</button>
+        <button id="top-tf-5" onclick="setTF('5')" class="tf-btn tf-idle">5m</button>
+        <button id="top-tf-15" onclick="setTF('15')" class="tf-btn tf-idle">15m</button>
+        <button id="top-tf-30" onclick="setTF('30')" class="tf-btn tf-idle">30m</button>
+        <button id="top-tf-60" onclick="setTF('60')" class="tf-btn tf-idle">1H</button>
+        <button id="top-tf-240" onclick="setTF('240')" class="tf-btn tf-idle">4H</button>
+        <button id="top-tf-D" onclick="setTF('D')" class="tf-btn tf-active">1D</button>
+        <button id="top-tf-W" onclick="setTF('W')" class="tf-btn tf-idle">1W</button>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-      <span class="text-slate-400 font-semibold mr-1">Chọn nhanh:</span>
-      <button onclick="pick('XAU/USD')" class="px-2.5 py-1 rounded bg-amber-950/80 hover:bg-amber-800 text-amber-300 border border-amber-700/70 font-bold">XAU/USD</button>
-      <button onclick="pick('BTC/USD')" class="px-2.5 py-1 rounded bg-orange-950/80 hover:bg-orange-800 text-orange-300 border border-orange-700/70 font-bold">BTC/USD</button>
-      <button onclick="pick('USOIL')" class="px-2.5 py-1 rounded bg-purple-950/80 hover:bg-purple-800 text-purple-300 border border-purple-700/70 font-bold">USOIL</button>
-      <button onclick="pick('EUR/USD')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold">EUR/USD</button>
-      <button onclick="pick('GBP/USD')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold">GBP/USD</button>
-      <button onclick="pick('USD/JPY')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold">USD/JPY</button>
-      <span class="text-slate-600 mx-1">|</span>
-      <button onclick="pick('MBB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 font-bold">MBB</button>
-      <button onclick="pick('TCB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 font-bold">TCB</button>
-      <button onclick="pick('VCB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 font-bold">VCB</button>
-      <button onclick="pick('HPG')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">HPG</button>
-      <button onclick="pick('FPT')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">FPT</button>
-      <button onclick="pick('SSI')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">SSI</button>
-      <button onclick="pick('MWG')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">MWG</button>
-      <button onclick="pick('VNINDEX')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-700 text-sky-300 font-semibold">VN-INDEX</button>
+    <div class="flex flex-col sm:flex-row gap-3 mb-3">
+      <input id="sym-inp" type="text" value="XAU/USD" placeholder="Nhập mã: XAU/USD, BTC/USD, USOIL, EUR/USD, GBP/USD, MBB, TCB, VCB, HPG..." onkeydown="if(event.key==='Enter') analyze()" class="inp font-mono text-base font-bold uppercase">
+      <button onclick="analyze()" class="px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm whitespace-nowrap cursor-pointer">⚡ Chốt Lệnh Tự Động Ngay</button>
+    </div>
+
+    <div class="space-y-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-amber-400 font-semibold w-32">Forex, Vàng & BTC:</span>
+        <button onclick="pick('XAU/USD')" class="px-2.5 py-1 rounded bg-yellow-950/80 hover:bg-yellow-800 text-yellow-300 border border-yellow-700/70 font-semibold">XAU/USD (Vàng)</button>
+        <button onclick="pick('BTC/USD')" class="px-2.5 py-1 rounded bg-orange-950/80 hover:bg-orange-800 text-orange-300 border border-orange-700/70 font-semibold">Bitcoin (BTC/USD)</button>
+        <button onclick="pick('USOIL')" class="px-2.5 py-1 rounded bg-purple-950/80 hover:bg-purple-800 text-purple-300 border border-purple-700/70 font-semibold">USOIL (Dầu WTI)</button>
+        <button onclick="pick('EUR/USD')" class="px-2.5 py-1 rounded bg-amber-950/70 hover:bg-amber-800 text-amber-300 border border-amber-800/60 font-semibold">EUR/USD</button>
+        <button onclick="pick('GBP/USD')" class="px-2.5 py-1 rounded bg-amber-950/70 hover:bg-amber-800 text-amber-300 border border-amber-800/60 font-semibold">GBP/USD</button>
+        <button onclick="pick('USD/JPY')" class="px-2.5 py-1 rounded bg-amber-950/70 hover:bg-amber-800 text-amber-300 border border-amber-800/60 font-semibold">USD/JPY</button>
+        <button onclick="pick('AUD/USD')" class="px-2.5 py-1 rounded bg-amber-950/70 hover:bg-amber-800 text-amber-300 border border-amber-800/60 font-semibold">AUD/USD</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-sky-400 font-semibold w-32">Chứng khoán VN:</span>
+        <button onclick="pick('MBB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-700 text-indigo-200 border border-indigo-700/70 font-semibold">MB (MBB)</button>
+        <button onclick="pick('TCB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-700 text-indigo-200 border border-indigo-700/70 font-semibold">Techcombank (TCB)</button>
+        <button onclick="pick('VCB')" class="px-2.5 py-1 rounded bg-indigo-950/80 hover:bg-indigo-700 text-indigo-200 border border-indigo-700/70 font-semibold">Vietcombank (VCB)</button>
+        <button onclick="pick('HPG')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-600 text-sky-300 font-semibold">HPG</button>
+        <button onclick="pick('FPT')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-600 text-sky-300 font-semibold">FPT</button>
+        <button onclick="pick('SSI')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-600 text-sky-300 font-semibold">SSI</button>
+        <button onclick="pick('MWG')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-600 text-sky-300 font-semibold">MWG</button>
+        <button onclick="pick('VNINDEX')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-blue-600 text-sky-300 font-semibold">VN-INDEX</button>
+      </div>
     </div>
   </div>
 
   <div id="status-box" class="hidden mb-4 p-4 rounded-xl bg-slate-900 border border-slate-700 text-sm text-sky-400"></div>
 
-  <!-- KẾT QUẢ PHÂN TÍCH & CHỐT ĐIỂM -->
-  <div id="res-box" class="hidden space-y-4">
-    <div id="verdict-card" class="card p-5 border-2 border-emerald-600/80">
-      <div class="flex flex-wrap justify-between items-start gap-4 pb-4 mb-4 border-b border-slate-800">
+  <!-- KẾT QUẢ CHỐT LỆNH TỰ ĐỘNG -->
+  <div id="res-box" class="hidden space-y-5">
+
+    <!-- KHỐI CHỐT LỆNH TUYỆT ĐỐI -->
+    <div id="verdict-card" class="card p-6 border-2 border-emerald-600/80 shadow-xl">
+      <div class="flex flex-wrap justify-between items-start gap-4 pb-5 mb-5 border-b border-slate-800">
         <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">🤖 Quyết Định Cuối Cùng Của Hệ Thống • Khung <span id="r-tf-label" class="text-sky-400 font-bold">1D</span></div>
           <div class="flex flex-wrap items-center gap-3">
             <h2 id="r-sym" class="text-3xl font-black text-white">--</h2>
-            <span id="r-price" class="text-2xl font-mono font-extrabold text-rose-400 px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800">--</span>
-            <span id="r-action" class="px-3.5 py-1 rounded-lg text-xs font-black border uppercase">--</span>
+            <span id="r-price" class="text-2xl font-mono font-extrabold text-sky-400 px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800">--</span>
+            <span id="r-action" class="px-4 py-1.5 rounded-lg text-sm font-black border uppercase tracking-wide">--</span>
             <span id="live-tick-info" class="text-[11px] text-emerald-400 font-mono"></span>
           </div>
-          <p id="r-reason" class="text-xs text-slate-300 mt-2">--</p>
+          <p id="r-reason" class="text-xs text-slate-200 mt-2 font-medium">--</p>
         </div>
         <div class="flex items-center gap-3">
-          <div class="bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800 text-right">
-            <div class="text-[10px] text-slate-400">Độ Tin Cậy Hợp Lưu</div>
-            <div id="r-score" class="text-xl font-black text-emerald-400">--%</div>
+          <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 text-right">
+            <div class="text-[11px] text-slate-400">Độ Tin Cậy Hợp Lưu</div>
+            <div id="r-score" class="text-2xl font-black text-emerald-400">--%</div>
           </div>
-          <button onclick="executeAndNotify()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer shadow-lg">
-            🔔 Khớp Lệnh + Gửi Telegram & Theo Dõi
+          <button onclick="saveSignalToLog()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer shadow-lg">
+            💾 Khớp & Theo Dõi Lãi/Lỗ
           </button>
         </div>
       </div>
 
-      <!-- CHỐT CỨNG ENTRY & SL -->
+      <!-- 2 Ô CHỐT CỨNG LỚN NHẤT: ĐIỂM VÀO & ĐIỂM CẮT LỖ -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div class="bg-sky-950/30 p-4 rounded-xl border-2 border-sky-500/80">
+        <div class="bg-sky-950/40 p-5 rounded-2xl border-2 border-sky-500/80 flex flex-col justify-between">
           <div class="flex justify-between items-center">
-            <span class="text-xs font-black uppercase text-sky-300">✅ CHỐT ĐIỂM VÀO LỆNH (ENTRY)</span>
-            <span id="r-order-type" class="text-[10px] px-2 py-0.5 rounded bg-sky-900 text-sky-200 font-bold">--</span>
+            <span class="text-xs font-black uppercase tracking-wider text-sky-300">✅ CHỐT ĐIỂM VÀO LỆNH (ENTRY)</span>
+            <span id="r-order-type" class="text-[11px] px-2.5 py-0.5 rounded bg-sky-900 text-sky-200 font-bold">--</span>
           </div>
-          <div id="r-entry" class="text-3xl font-mono font-black text-white my-1.5">--</div>
-          <div id="r-entry-why" class="text-[11px] text-sky-200/80">--</div>
+          <div id="r-entry" class="text-4xl font-mono font-black text-white my-2">--</div>
+          <div id="r-entry-why" class="text-xs text-sky-200/90">--</div>
         </div>
 
-        <div class="bg-rose-950/30 p-4 rounded-xl border-2 border-rose-500/80">
+        <div class="bg-rose-950/40 p-5 rounded-2xl border-2 border-rose-500/80 flex flex-col justify-between">
           <div class="flex justify-between items-center">
-            <span class="text-xs font-black uppercase text-rose-300">🛑 CHỐT ĐIỂM CẮT LỖ (STOP LOSS)</span>
-            <span id="r-slpct" class="text-[10px] px-2 py-0.5 rounded bg-rose-900 text-rose-200 font-bold">--</span>
+            <span class="text-xs font-black uppercase tracking-wider text-rose-300">🛑 CHỐT ĐIỂM CẮT LỖ (STOP LOSS)</span>
+            <span id="r-slpct" class="text-[11px] px-2.5 py-0.5 rounded bg-rose-900 text-rose-200 font-bold">--</span>
           </div>
-          <div id="r-sl" class="text-3xl font-mono font-black text-rose-400 my-1.5">--</div>
-          <div id="r-sl-why" class="text-[11px] text-rose-200/80">--</div>
+          <div id="r-sl" class="text-4xl font-mono font-black text-rose-400 my-2">--</div>
+          <div id="r-sl-why" class="text-xs text-rose-200/90">--</div>
         </div>
       </div>
 
-      <!-- TP1, TP2, KHỐI LƯỢNG -->
+      <!-- 3 Ô MỤC TIÊU CHỐT LỜI & KHỐI LƯỢNG -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-        <div class="bg-slate-950 p-3 rounded-xl border border-emerald-900/60 flex justify-between items-center">
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-900/60 flex justify-between items-center">
           <div>
-            <div class="text-[10px] text-emerald-400 font-bold">CHỐT LỜI 1 (TP1 - AN TOÀN)</div>
-            <div id="r-tp1" class="text-lg font-mono font-bold text-emerald-400">--</div>
+            <div class="text-[11px] text-emerald-400 font-bold">CHỐT LỜI 1 (TP1 - AN TOÀN)</div>
+            <div id="r-tp1" class="text-xl font-mono font-bold text-emerald-400 mt-0.5">--</div>
           </div>
-          <span id="r-rr1" class="text-[11px] font-mono text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded">--</span>
+          <div id="r-rr1" class="text-xs font-mono text-emerald-300 bg-emerald-950/60 px-2.5 py-1 rounded">--</div>
         </div>
-        <div class="bg-slate-950 p-3 rounded-xl border border-emerald-900/60 flex justify-between items-center">
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-900/60 flex justify-between items-center">
           <div>
-            <div class="text-[10px] text-emerald-300 font-bold">CHỐT LỜI 2 (TP2 - MỞ RỘNG)</div>
-            <div id="r-tp2" class="text-lg font-mono font-bold text-emerald-300">--</div>
+            <div class="text-[11px] text-emerald-300 font-bold">CHỐT LỜI 2 (TP2 - MỞ RỘNG)</div>
+            <div id="r-tp2" class="text-xl font-mono font-bold text-emerald-300 mt-0.5">--</div>
           </div>
-          <span id="r-rr2" class="text-[11px] font-mono text-emerald-200 bg-emerald-950 px-2 py-0.5 rounded">--</span>
+          <div id="r-rr2" class="text-xs font-mono text-emerald-200 bg-emerald-950/60 px-2.5 py-1 rounded">--</div>
         </div>
-        <div class="bg-slate-950 p-3 rounded-xl border border-amber-900/60 flex justify-between items-center">
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-900/60 flex justify-between items-center">
           <div>
-            <div class="text-[10px] text-amber-400 font-bold">KHỐI LƯỢNG VÀO CHUẨN</div>
-            <div id="r-vol" class="text-lg font-mono font-bold text-amber-400">--</div>
+            <div class="text-[11px] text-amber-400 font-bold">KHỐI LƯỢNG VÀO CHUẨN</div>
+            <div id="r-vol" class="text-xl font-mono font-bold text-amber-400 mt-0.5">--</div>
           </div>
-          <span class="text-[10px] text-slate-400 text-right">Tự động chia<br>theo % rủi ro</span>
+          <div class="text-[11px] text-slate-400 text-right">Tự động chia<br>theo % rủi ro</div>
         </div>
       </div>
 
-      <!-- DỰ TOÁN LÃI / LỖ -->
-      <div class="bg-slate-950/90 border border-indigo-900/60 rounded-xl p-3.5">
-        <div class="text-[11px] font-bold text-indigo-300 uppercase mb-2">💰 Dự Toán Lãi / Lỗ Nếu Khớp Đúng Điểm Chốt (Đã Tính Phí/Thuế)</div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-            <div class="text-slate-400 text-[11px]">Lãi/Lỗ hiện tại (theo giá Live):</div>
-            <div id="pnl-now" class="text-base font-mono font-bold mt-0.5">--</div>
+      <!-- BÁO CÁO LÃI / LỖ TIỀN THẬT -->
+      <div class="bg-slate-950/90 border border-indigo-900/60 rounded-xl p-4">
+        <div class="text-xs font-bold text-indigo-300 uppercase mb-2.5">💰 Dự Toán & Đối Soát Lãi / Lỗ Nếu Khớp Đúng Điểm Chốt</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400">Lãi/Lỗ hiện tại (theo giá Live):</div>
+            <div id="pnl-now" class="text-base font-mono font-bold mt-1">--</div>
+            <div id="pnl-now-note" class="text-[11px] text-slate-400 mt-0.5">--</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-rose-950/30 border border-rose-900/50">
-            <div class="text-rose-300 text-[11px]">Nếu chạm Cắt Lỗ (SL):</div>
-            <div id="pnl-sl" class="text-base font-mono font-bold text-rose-400 mt-0.5">--</div>
+          <div class="p-3 rounded-lg bg-rose-950/30 border border-rose-900/50">
+            <div class="text-rose-300">Nếu chạm Cắt Lỗ (SL):</div>
+            <div id="pnl-sl" class="text-base font-mono font-bold text-rose-400 mt-1">--</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Giới hạn lỗ tối đa</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-900/50">
-            <div class="text-emerald-300 text-[11px]">Nếu đạt Chốt Lời 1 (TP1):</div>
-            <div id="pnl-tp1" class="text-base font-mono font-bold text-emerald-400 mt-0.5">--</div>
+          <div class="p-3 rounded-lg bg-emerald-950/30 border border-emerald-900/50">
+            <div class="text-emerald-300">Nếu đạt Chốt Lời 1 (TP1):</div>
+            <div id="pnl-tp1" class="text-base font-mono font-bold text-emerald-400 mt-1">--</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Lợi nhuận mục tiêu 1</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-800/60">
-            <div class="text-emerald-200 text-[11px]">Nếu đạt Chốt Lời 2 (TP2):</div>
-            <div id="pnl-tp2" class="text-base font-mono font-bold text-emerald-300 mt-0.5">--</div>
+          <div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60">
+            <div class="text-emerald-200">Nếu đạt Chốt Lời 2 (TP2):</div>
+            <div id="pnl-tp2" class="text-base font-mono font-bold text-emerald-300 mt-1">--</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Lợi nhuận kỳ vọng tối đa</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- BIỂU ĐỒ KẺ SẴN ĐIỂM VÀO & ĐIỂM CẮT LỖ -->
+    <!-- BIỂU ĐỒ KẺ SẴN ĐIỂM VÀO & ĐIỂM CẮT LỖ + THANH CHỌN ĐA KHUNG THỜI GIAN -->
     <div class="card p-4">
       <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-        <div class="text-sm font-bold text-white flex items-center gap-2">
-          <span>📈 Biểu Đồ Phân Tích Cấu Trúc & Điểm Chốt</span>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">● LIVE</span>
-          <span id="chart-title" class="text-xs text-sky-400 font-mono">--</span>
+        <div class="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+          <span>📈 Biểu Đồ Kẻ Sẵn Điểm Vào & Điểm Cắt Lỗ — <span id="chart-sym-title" class="text-sky-400">--</span></span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">● LIVE</span>
         </div>
-        <div class="flex flex-wrap items-center gap-1">
-          <span class="text-xs text-slate-400 mr-1">Khung:</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-400 mr-1">Đổi khung:</span>
           <button id="tf-1" onclick="setTF('1')" class="tf-btn tf-idle">1m</button>
           <button id="tf-5" onclick="setTF('5')" class="tf-btn tf-idle">5m</button>
           <button id="tf-15" onclick="setTF('15')" class="tf-btn tf-idle">15m</button>
           <button id="tf-30" onclick="setTF('30')" class="tf-btn tf-idle">30m</button>
           <button id="tf-60" onclick="setTF('60')" class="tf-btn tf-idle">1H</button>
-          <button id="tf-240" onclick="setTF('240')" class="tf-btn tf-active">4H</button>
-          <button id="tf-D" onclick="setTF('D')" class="tf-btn tf-idle">1D</button>
+          <button id="tf-240" onclick="setTF('240')" class="tf-btn tf-idle">4H</button>
+          <button id="tf-D" onclick="setTF('D')" class="tf-btn tf-active">1D</button>
           <button id="tf-W" onclick="setTF('W')" class="tf-btn tf-idle">1W</button>
         </div>
       </div>
-      <div id="chart-box" class="w-full h-[430px] rounded-lg overflow-hidden border border-slate-800 bg-[#070b14]"></div>
+      <div id="chart-box" class="w-full h-[460px] rounded-lg overflow-hidden border border-slate-800 bg-[#0b1120]"></div>
     </div>
+
+    <!-- CHI TIẾT BẰNG CHỨNG KỸ THUẬT -->
+    <details class="card p-4" open>
+      <summary class="text-xs font-bold text-slate-300 uppercase cursor-pointer select-none">
+        📋 Bằng Chứng Kỹ Thuật Đã Hợp Lưu (CHoCH • SCOB • FLIP • Cung Cầu • Cấu Trúc • Elliott • Wyckoff)
+      </summary>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-xs">
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><span class="text-sky-400 font-bold">1. CHoCH:</span> <span id="ev-choch" class="text-slate-300">--</span></div>
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><span class="text-indigo-400 font-bold">2. SCOB:</span> <span id="ev-scob" class="text-slate-300">--</span></div>
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><span class="text-purple-400 font-bold">3. Vùng FLIP:</span> <span id="ev-flip" class="text-slate-300">--</span></div>
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><span class="text-amber-400 font-bold">4. Chuyển Đổi Cung Cầu:</span> <span id="ev-sd" class="text-slate-300">--</span></div>
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><span class="text-rose-400 font-bold">5. Cấu Trúc Protected:</span> <span id="ev-struct" class="text-slate-300">--</span></div>
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><span class="text-emerald-400 font-bold">6. Elliott / Wyckoff / MA:</span> <span id="ev-macro" class="text-slate-300">--</span></div>
+      </div>
+    </details>
   </div>
 
-  <!-- NHẬT KÝ ĐỐI SOÁT LÃI / LỖ THỰC TẾ & TỰ ĐỘNG BÁO THOÁT LỆNH TELEGRAM -->
-  <div class="card p-5 mt-5 overflow-x-auto border-indigo-900/60">
+  <!-- SỔ ĐỐI SOÁT LÃI / LỖ -->
+  <div class="card p-5 mt-6 overflow-x-auto">
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
-        <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Tế & Tự Động Cảnh Báo Thoát Lệnh (Telegram)</h2>
-        <p class="text-xs text-slate-400">Hệ thống tự động đối chiếu giá thị trường từng giây: khi chạm TP1, TP2 hoặc SL sẽ tự động chốt lãi/lỗ và gửi thông báo thoát lệnh về Telegram.</p>
+        <h2 class="text-base font-bold text-white">📑 Sổ Theo Dõi Lãi / Lỗ Các Lệnh Đã Chốt</h2>
+        <p class="text-xs text-slate-400">Tự động cập nhật lãi/lỗ theo biến động giá thị trường</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button onclick="syncFromSupabase()" class="px-3 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 font-semibold cursor-pointer">☁️ Tải Báo Cáo Từ Supabase</button>
-        <button onclick="clearLogs()" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 font-semibold cursor-pointer">🗑️ Xóa Nhật Ký</button>
-      </div>
-    </div>
-
-    <!-- 4 THẺ THỐNG KÊ HIỆU SUẤT LÃI / LỖ TỔNG HỢP -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 text-xs">
-      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tổng Lãi/Lỗ Quốc Tế (Forex/Vàng/BTC)</div>
-        <div id="stat-pnl-fx" class="text-xl font-mono font-black text-emerald-400 mt-1">$0.00</div>
-      </div>
-      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tổng Lãi/Lỗ Chứng Khoán VN</div>
-        <div id="stat-pnl-vn" class="text-xl font-mono font-black text-emerald-400 mt-1">0 đ</div>
-      </div>
-      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tỷ Lệ Thắng (Winrate Thực Tế)</div>
-        <div id="stat-winrate" class="text-xl font-mono font-black text-sky-400 mt-1">0% (0/0)</div>
-      </div>
-      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Trạng Thái Lệnh Đang Chạy</div>
-        <div id="stat-active" class="text-xl font-mono font-black text-amber-400 mt-1">0 lệnh mở</div>
+      <div class="flex items-center gap-4 text-xs">
+        <div class="px-3 py-1.5 rounded bg-slate-900 border border-slate-800">Tổng P&L CK VN: <span id="sum-vn" class="font-mono font-bold text-emerald-400">0 đ</span></div>
+        <div class="px-3 py-1.5 rounded bg-slate-900 border border-slate-800">Tổng P&L Quốc Tế: <span id="sum-fx" class="font-mono font-bold text-emerald-400">$0.00</span></div>
+        <button onclick="clearLogs()" class="px-3 py-1.5 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800">Xóa Sổ</button>
       </div>
     </div>
-
     <table class="w-full text-left border-collapse text-xs">
       <thead>
         <tr class="border-b border-slate-800 uppercase text-slate-400">
           <th class="py-3 px-2">Thời Gian</th>
-          <th class="py-3 px-2">Mã / Khung</th>
-          <th class="py-3 px-2">Tín Hiệu</th>
-          <th class="py-3 px-2">Entry</th>
-          <th class="py-3 px-2">Stop Loss</th>
-          <th class="py-3 px-2">TP1 / TP2</th>
+          <th class="py-3 px-2">Mã</th>
           <th class="py-3 px-2">Khối Lượng</th>
+          <th class="py-3 px-2">Điểm Vào Chốt</th>
+          <th class="py-3 px-2">Cắt Lỗ Chốt</th>
+          <th class="py-3 px-2">Chốt Lời TP1</th>
           <th class="py-3 px-2">Giá Hiện Tại</th>
-          <th class="py-3 px-2">Lãi / Lỗ Ròng</th>
           <th class="py-3 px-2">Trạng Thái</th>
-          <th class="py-3 px-2 text-right">Thao Tác</th>
+          <th class="py-3 px-2">Lãi / Lỗ</th>
         </tr>
       </thead>
       <tbody id="log-tbody" class="divide-y divide-slate-800/70"></tbody>
@@ -295,100 +269,45 @@
 
 <script>
 setInterval(function(){ document.getElementById("clock").innerText = new Date().toLocaleTimeString("vi-VN"); }, 1000);
+var curPlan = null, curTF = "D", liveEnabled = true, liveTimer = null;
+var activeChart = null, activeSeries = null;
+var reqToken = 0; // Mã định danh chống lẫn dữ liệu giữa các lần bấm mã
 
-var curPlan = null, curTF = "240", liveEnabled = true, liveTimer = null;
-var activeChart = null, activeSeries = null, reqToken = 0;
-
-var db = null;
-try {
-  if(window.supabase){
-    db = window.supabase.createClient("https://yljsxlclrnmmmrigzdbq.supabase.co", "sb_publishable_gHr54uypgztdftgZ8YeoiQ_i8cjujV3");
-  }
-} catch(e){}
-
-// --- QUẢN LÝ TELEGRAM ---
-function loadTgConfig(){
-  var tok = localStorage.getItem("alphadesk_tg_token") || "";
-  var cid = localStorage.getItem("alphadesk_tg_chatid") || "";
-  document.getElementById("tg-token").value = tok;
-  document.getElementById("tg-chatid").value = cid;
-  updateTgBadge();
-}
-
-function updateTgBadge(){
-  var tok = localStorage.getItem("alphadesk_tg_token");
-  var cid = localStorage.getItem("alphadesk_tg_chatid");
-  var btn = document.getElementById("btn-tg-status");
-  if(tok && cid){
-    btn.innerText = "✈️ Telegram: ĐÃ KẾT NỐI";
-    btn.className = "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold cursor-pointer";
-  } else {
-    btn.innerText = "✈️ Cài Đặt Telegram (Chưa bật)";
-    btn.className = "px-3 py-1.5 rounded-lg bg-amber-950 text-amber-300 border border-amber-700 font-bold cursor-pointer";
-  }
-}
-
-function toggleTgModal(){
-  document.getElementById("tg-panel").classList.toggle("hidden");
-}
-
-function saveTgConfig(){
-  var tok = document.getElementById("tg-token").value.trim();
-  var cid = document.getElementById("tg-chatid").value.trim();
-  localStorage.setItem("alphadesk_tg_token", tok);
-  localStorage.setItem("alphadesk_tg_chatid", cid);
-  updateTgBadge();
-  alert("✅ Đã lưu cấu hình Telegram! Hệ thống sẽ tự động bắn tin khi có lệnh vào hoặc thoát lệnh.");
-}
-
-async function sendTelegramMessage(text){
-  var tok = localStorage.getItem("alphadesk_tg_token");
-  var cid = localStorage.getItem("alphadesk_tg_chatid");
-  if(!tok || !cid) return false;
-  try {
-    var url = "https://api.telegram.org/bot" + encodeURIComponent(tok) + "/sendMessage";
-    var res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: cid, text: text, parse_mode: "HTML" })
-    });
-    var j = await res.json();
-    return j.ok === true;
-  } catch(e){ return false; }
-}
-
-async function testTgAlert(){
-  saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V9.0</b>\nKết nối thông báo Telegram thành công! Hệ thống sẵn sàng gửi cảnh báo Vào Lệnh & Thoát Lệnh tự động.");
-  if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram của bạn!");
-  else alert("⚠️ Gửi thất bại! Vui lòng kiểm tra lại Bot Token, Chat ID và đảm bảo bạn đã bấm /start với Bot.");
-}
-
-// --- ĐIỀU KHIỂN REALTIME ---
-function toggleLive(){
+function toggleRealtime(){
   liveEnabled = !liveEnabled;
-  var btn = document.getElementById("btn-live");
-  btn.innerText = liveEnabled ? "⚡ Realtime: BẬT (2s)" : "⏸ Realtime: TẠM DỪNG";
+  var btn = document.getElementById("btn-live-toggle");
+  btn.innerText = liveEnabled ? "⚡ Realtime (3s)" : "⏸ Tạm Dừng";
   btn.className = liveEnabled
     ? "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold cursor-pointer"
     : "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-bold cursor-pointer";
-  if(liveEnabled) startLive(); else stopLive();
+  if(liveEnabled) startLiveStream(); else stopLiveStream();
 }
-function startLive(){ stopLive(); if(liveEnabled) liveTimer = setInterval(tickLive, 2000); }
-function stopLive(){ if(liveTimer){ clearInterval(liveTimer); liveTimer = null; } }
+
+function startLiveStream(){ stopLiveStream(); if(liveEnabled) liveTimer = setInterval(tickRealtimeUpdate, 3000); }
+function stopLiveStream(){ if(liveTimer){ clearInterval(liveTimer); liveTimer = null; } }
 
 function pick(s){ document.getElementById("sym-inp").value = s; analyze(); }
 function setTF(tf){
   curTF = tf;
   ["1","5","15","30","60","240","D","W"].forEach(function(k){
-    var b = document.getElementById("tf-" + k);
-    if(b) b.className = "tf-btn " + (k === tf ? "tf-active" : "tf-idle");
+    var b1 = document.getElementById("tf-" + k);
+    var b2 = document.getElementById("top-tf-" + k);
+    if(b1) b1.className = "tf-btn " + (k === tf ? "tf-active" : "tf-idle");
+    if(b2) b2.className = "tf-btn " + (k === tf ? "tf-active" : "tf-idle");
   });
   analyze();
 }
-function tfName(tf){ return { "1":"1m","5":"5m","15":"15m","30":"30m","60":"1H","240":"4H","D":"1D","W":"1W" }[tf] || tf; }
+
+function tfDisplayName(tf){
+  var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1H", "240": "4H", "D": "1D", "W": "1W" };
+  return map[tf] || tf;
+}
 
 function recalc(){
+  var fx = +document.getElementById("cap-fx").value || 10000;
+  var vn = +document.getElementById("cap-vn").value || 500000000;
+  var r = (+document.getElementById("risk-pct").value || 1.5)/100;
+  document.getElementById("risk-budget").innerText = "$" + (fx*r).toFixed(0) + " | " + (vn*r/1e6).toFixed(2) + "Tr";
   if(curPlan) showPlan(curPlan);
 }
 
@@ -398,24 +317,29 @@ function detectMarket(raw){
   if(s === "TECHCOMBANK" || s === "TCBANK") s = "TCB";
   if(s === "VIETCOMBANK" || s === "VCBANK") s = "VCB";
 
-  if(s.indexOf("XAU") !== -1 || s === "GOLD") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", contract: 100, dec: 2, unitName: "Lot" };
-  if(s === "USOIL" || s === "WTI" || s === "OIL") return { type: "OIL", display: "USOIL", yahoo: "CL=F", contract: 1000, dec: 2, unitName: "Lot" };
+  if(s.indexOf("XAU") !== -1 || s === "GOLD" || s === "VANG") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", contract: 100, dec: 2, unitName: "Lot" };
+  if(s.indexOf("XAG") !== -1 || s === "SILVER") return { type: "COMMODITY", display: "XAG/USD", yahoo: "SI=F", contract: 5000, dec: 3, unitName: "Lot" };
+  if(s === "USOIL" || s === "WTI" || s === "OIL" || s === "CL=F" || s === "DAU") return { type: "COMMODITY", display: "USOIL (WTI)", yahoo: "CL=F", contract: 1000, dec: 2, unitName: "Lot" };
   if(s.indexOf("BTC") !== -1 || s === "BITCOIN") return { type: "CRYPTO", display: "BTC/USD", binance: "BTCUSDT", yahoo: "BTC-USD", contract: 1, dec: 1, unitName: "BTC" };
+  if(s.indexOf("ETH") !== -1 || s === "ETHEREUM") return { type: "CRYPTO", display: "ETH/USD", binance: "ETHUSDT", yahoo: "ETH-USD", contract: 1, dec: 2, unitName: "ETH" };
 
   var fxClean = s.replace("/", "");
-  var fxPairs = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD"];
+  var fxPairs = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD","EURJPY","GBPJPY","EURGBP"];
   if(fxPairs.indexOf(fxClean) !== -1 || s.indexOf("/") !== -1){
     var disp = fxClean.length === 6 ? (fxClean.slice(0,3) + "/" + fxClean.slice(3)) : s;
     var isJpy = fxClean.indexOf("JPY") !== -1;
-    return { type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3), yahoo: fxClean + "=X", contract: isJpy ? 650 : 100000, dec: isJpy ? 3 : 5, unitName: "Lot" };
+    var contractVal = isJpy ? 650 : 100000;
+    return { type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3), yahoo: fxClean + "=X", contract: contractVal, dec: isJpy ? 3 : 5, unitName: "Lot" };
   }
+
   var vnSym = s === "VN-INDEX" ? "VNINDEX" : s;
   return { type: "VN", display: vnSym, vnSym: vnSym, contract: 1000, dec: 2, unitName: "CP" };
 }
 
+// 1. Nguồn dữ liệu trực tiếp cho Vàng (PAXG/XAU) & Bitcoin đa khung thời gian (1m -> 1W)
 async function fetchSpotCandles(symbol, tf){
   var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", "D": "1d", "W": "1w" };
-  var iv = map[tf] || "4h";
+  var iv = map[tf] || "1d";
   var urls = [
     "https://api.binance.com/api/v3/klines?symbol=" + symbol + "&interval=" + iv + "&limit=180",
     "https://data-api.binance.vision/api/v3/klines?symbol=" + symbol + "&interval=" + iv + "&limit=180"
@@ -436,6 +360,7 @@ async function fetchSpotCandles(symbol, tf){
   return null;
 }
 
+// 2. Nguồn dữ liệu Chứng khoán Việt Nam đa khung thời gian (1m -> 1W)
 async function fetchVnCandles(sym, tf){
   var to = Math.floor(Date.now()/1000);
   var daysMap = { "1": 5, "5": 12, "15": 25, "30": 35, "60": 65, "240": 120, "D": 220, "W": 900 };
@@ -464,19 +389,24 @@ async function fetchVnCandles(sym, tf){
   return null;
 }
 
+// 3. Nguồn dữ liệu Forex & Dầu thô USOIL đa khung thời gian (nhiều cổng dự phòng)
 async function fetchGlobalCandles(mkt, tf){
   if(mkt.binance){
     var spot = await fetchSpotCandles(mkt.binance, tf);
     if(spot && spot.length >= 15) return spot;
   }
+
   var intervalMap = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "60m", "240": "60m", "D": "1d", "W": "1wk" };
   var rangeMap = { "1": "1d", "5": "5d", "15": "5d", "30": "1mo", "60": "1mo", "240": "3mo", "D": "1y", "W": "5y" };
-  var target = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(mkt.yahoo) + "?interval=" + (intervalMap[tf]||"1d") + "&range=" + (rangeMap[tf]||"1y");
+  var iv = intervalMap[tf] || "1d", rg = rangeMap[tf] || "1y";
+  var target = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(mkt.yahoo) + "?interval=" + iv + "&range=" + rg;
   var proxies = [
     "https://corsproxy.io/?" + encodeURIComponent(target),
-    "https://api.allorigins.win/raw?url=" + encodeURIComponent(target)
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
+    "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target)
   ];
   var isIntra = ["1","5","15","30","60","240"].indexOf(tf) !== -1;
+
   for(var i=0; i<proxies.length; i++){
     try {
       var res = await fetch(proxies[i], { cache: "no-store" });
@@ -496,10 +426,29 @@ async function fetchGlobalCandles(mkt, tf){
       if(out.length >= 15) return out;
     } catch(e){}
   }
+
+  // Dự phòng cho Forex (nếu tất cả proxy đều bận) qua Frankfurter API
+  if(mkt.type === "FOREX" && mkt.fxBase && mkt.fxQuote){
+    try {
+      var end = new Date().toISOString().slice(0,10);
+      var start = new Date(Date.now() - 180*86400000).toISOString().slice(0,10);
+      var fRes = await fetch("https://api.frankfurter.app/" + start + ".." + end + "?from=" + mkt.fxBase + "&to=" + mkt.fxQuote);
+      var fJson = await fRes.json();
+      var dates = Object.keys(fJson.rates || {}).sort();
+      var fxOut = [], prevC = null;
+      dates.forEach(function(d){
+        var c = fJson.rates[d][mkt.fxQuote];
+        var o = prevC || c;
+        fxOut.push({ time: d, open: o, high: Math.max(o,c)*1.0012, low: Math.min(o,c)*0.9988, close: c });
+        prevC = c;
+      });
+      if(fxOut.length >= 15) return fxOut;
+    } catch(e){}
+  }
   return null;
 }
 
-function buildPlan(mkt, candles, isIntraday){
+function computeAutoDecision(mkt, candles, isIntraday){
   var isFx = mkt.type !== "VN";
   var cl = candles.map(function(x){return x.close;}), hi = candles.map(function(x){return x.high;}), lo = candles.map(function(x){return x.low;});
   var curr = cl[cl.length - 1];
@@ -510,12 +459,15 @@ function buildPlan(mkt, candles, isIntraday){
 
   var structHigh = Math.max.apply(null, hi.slice(-40));
   var structLow = Math.min.apply(null, lo.slice(-40));
-  var prevHigh = Math.max.apply(null, hi.slice(-35, -8));
-  var prevLow = Math.min.apply(null, lo.slice(-35, -8));
+  var prevStructHigh = Math.max.apply(null, hi.slice(-35, -8));
+  var prevStructLow = Math.min.apply(null, lo.slice(-35, -8));
   var range = (structHigh - structLow) || 0.0001;
+  var fibo = (structHigh - curr) / range;
 
-  var bullChoch = (curr > prevHigh || Math.max.apply(null, hi.slice(-8)) > prevHigh);
-  var bearChoch = (curr < prevLow || Math.min.apply(null, lo.slice(-8)) < prevLow);
+  var recentHigh = Math.max.apply(null, hi.slice(-8));
+  var recentLow = Math.min.apply(null, lo.slice(-8));
+  var bullChoch = (curr > prevStructHigh || recentHigh > prevStructHigh);
+  var bearChoch = (curr < prevStructLow || recentLow < prevStructLow);
 
   var scobHigh = null, scobLow = null, scobFound = false;
   for(var i = candles.length - 2; i >= Math.max(5, candles.length - 25); i--){
@@ -523,7 +475,10 @@ function buildPlan(mkt, candles, isIntraday){
     var lowerWick = Math.min(c.open, c.close) - c.low;
     var totalLen = (c.high - c.low) || 0.0001;
     if(c.low < prevC.low && (lowerWick / totalLen) >= 0.35 && nextC.close > c.high){
-      scobHigh = +c.high.toFixed(dec); scobLow = +c.low.toFixed(dec); scobFound = true; break;
+      scobHigh = +c.high.toFixed(dec);
+      scobLow = +c.low.toFixed(dec);
+      scobFound = true;
+      break;
     }
   }
   if(!scobFound){
@@ -542,99 +497,113 @@ function buildPlan(mkt, candles, isIntraday){
 
   var prob = 50;
   if(bullChoch) prob += 16;
-  if(bearChoch) prob -= 20;
+  if(bearChoch) prob -= 22;
   if(scobFound) prob += 12;
   if(curr >= flipMid) prob += 8;
   if(curr <= buyZoneHigh) prob += 10;
-  if(curr >= sellZoneLow) prob -= 10;
+  if(curr >= sellZoneLow) prob -= 12;
   if(curr > ma20 && ma20 > ma50) prob += 8;
-  prob = Math.max(20, Math.min(95, Math.round(prob)));
+  prob = Math.max(18, Math.min(94, Math.round(prob)));
 
   var rawEntry = scobFound ? scobHigh : Math.max(scobHigh, sdHigh);
   if(rawEntry > curr) rawEntry = Math.min(curr, (curr + flipMid) / 2);
   if(rawEntry < structLow) rawEntry = +(structLow + range * 0.15).toFixed(dec);
-  var entry = +rawEntry.toFixed(dec);
 
+  var entry = +rawEntry.toFixed(dec);
   var slAnchor = Math.min(scobLow, structLow);
-  var sl = +(slAnchor * (isFx ? 0.9965 : 0.982)).toFixed(dec);
+  var slBuf = isFx ? 0.9965 : 0.982;
+  var sl = +(slAnchor * slBuf).toFixed(dec);
 
   var minRisk = isFx ? entry * 0.0025 : entry * 0.015;
   var rk = Math.max(Math.abs(entry - sl), minRisk);
   var tp1 = +(Math.max(entry + rk * 2.0, sellZoneLow)).toFixed(dec);
   var tp2 = +(Math.max(entry + rk * 3.2, structHigh)).toFixed(dec);
 
-  var distPct = Math.abs(curr - entry) / curr * 100;
+  var distToEntryPct = Math.abs(curr - entry) / curr * 100;
   var action = "", orderType = "", cardBorder = "", actionBadge = "", reason = "";
 
   if(prob >= 66 && !bearChoch){
-    if(distPct <= (isFx ? 0.45 : 1.5)){
-      action = "VÀO LỆNH MUA NGAY (LONG)";
-      orderType = "MARKET BUY NGAY TẠI " + entry;
-      cardBorder = "card p-5 border-2 border-emerald-500";
+    if(distToEntryPct <= (isFx ? 0.35 : 1.5)){
+      action = "VÀO LỆNH MUA NGAY";
+      orderType = "LỆNH THỊ TRƯỜNG (MARKET BUY)";
+      cardBorder = "card p-6 border-2 border-emerald-500 shadow-xl";
       actionBadge = "bg-emerald-600 text-white border-emerald-400";
-      reason = "Hợp lưu tăng mạnh (" + prob + "%). Giá đang nằm ngay vùng Entry tối ưu " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
+      reason = "Giá hiện tại (" + curr.toFixed(dec) + ") nằm ngay sát điểm chốt Entry (" + entry + ") với độ tin cậy " + prob + "%. Vào lệnh ngay và đặt SL cứng tại " + sl + ".";
     } else {
-      action = "KÊ LỆNH CHỜ MUA (BUY LIMIT)";
-      orderType = "BUY LIMIT VÙNG CẦU " + entry;
-      cardBorder = "card p-5 border-2 border-emerald-500/80";
-      actionBadge = "bg-emerald-950 text-emerald-300 border-emerald-500";
-      reason = "Xu hướng tăng xác nhận (" + prob + "%). Kiên nhẫn kê lệnh chờ đón nhịp điều chỉnh về vùng Cầu chuẩn tại " + entry + ".";
+      action = "ĐẶT LỆNH CHỜ MUA (BUY LIMIT)";
+      orderType = "LỆNH CHỜ BUY LIMIT TẠI " + entry;
+      cardBorder = "card p-6 border-2 border-sky-500 shadow-xl";
+      actionBadge = "bg-sky-600 text-white border-sky-400";
+      reason = "Xu hướng tăng xác nhận (" + prob + "%), không mua đuổi giá hiện tại (" + curr.toFixed(dec) + "). Kê sẵn lệnh Buy Limit tại đúng " + entry + " và SL tại " + sl + ".";
     }
   } else if(prob >= 48 && !bearChoch){
-    action = "CHỜ MUA THĂM DÒ (BUY LIMIT)";
-    orderType = "BUY LIMIT TẠI " + entry;
-    cardBorder = "card p-5 border-2 border-amber-500";
-    actionBadge = "bg-amber-950 text-amber-300 border-amber-500";
-    reason = "Thị trường tích lũy (" + prob + "%). Chỉ khớp lệnh nếu giá hồi về đúng vùng SCOB/Cầu tại " + entry + ".";
+    action = "KÊ LỆNH CHỜ MUA THĂM DÒ";
+    orderType = "BUY LIMIT BẮT NHỊP HỒI TẠI " + entry;
+    cardBorder = "card p-6 border-2 border-amber-500 shadow-xl";
+    actionBadge = "bg-amber-600 text-white border-amber-400";
+    reason = "Thị trường đang tích lũy (" + prob + "%). Chỉ khớp lệnh nếu giá điều chỉnh đúng về vùng SCOB/Cầu tại " + entry + ", cắt lỗ bắt buộc dưới " + sl + ".";
   } else {
-    action = "ĐỨNG NGOÀI / CHỜ ĐẢO CHIỀU";
+    action = "CẤM VÀO LỆNH (ĐỨNG NGOÀI)";
     orderType = "KHÔNG MỞ VỊ THẾ MUA";
-    cardBorder = "card p-5 border-2 border-rose-600";
-    actionBadge = "bg-rose-950 text-rose-300 border-rose-500";
-    reason = "Cấu trúc đang suy yếu (" + prob + "%). Đứng ngoài bảo toàn vốn chờ tín hiệu Bullish CHoCH vượt trên " + flipMid + ".";
+    cardBorder = "card p-6 border-2 border-rose-600 shadow-xl";
+    actionBadge = "bg-rose-600 text-white border-rose-400";
+    reason = "Cấu trúc đang suy yếu / Bearish CHoCH (độ tin cậy chỉ " + prob + "%). Đứng ngoài bảo toàn vốn cho đến khi giá tạo đáy mới vượt trên " + flipMid + ".";
   }
 
   return {
     sym: mkt.display, mkt: mkt, isFx: isFx, isIntraday: isIntraday, curr: +curr.toFixed(dec),
     prob: prob, action: action, orderType: orderType, cardBorder: cardBorder, actionBadge: actionBadge, reason: reason,
     entry: entry, sl: sl, tp1: tp1, tp2: tp2, candles: candles,
-    entryWhy: "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Hỗ trợ cấu trúc (" + scobLow + "–" + scobHigh + ").",
-    slWhy: "Khóa cắt lỗ an toàn dưới đáy bảo vệ (" + structLow.toFixed(dec) + ") & râu quét thanh khoản (" + scobLow + ")."
+    entryWhy: (scobFound ? "Khóa cứng tại mép trên nến quét thanh khoản SCOB (" + scobLow + "–" + scobHigh + ") hợp lưu vùng Cầu." : "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Hỗ trợ cấu trúc."),
+    slWhy: "Khóa an toàn dưới đáy bảo vệ cấu trúc (" + structLow.toFixed(dec) + ") & râu quét thanh khoản (" + scobLow + "). Thủng mốc này cấu trúc tăng vô hiệu.",
+    evChoch: bullChoch ? ("Đã phá đỉnh cấu trúc " + prevStructHigh.toFixed(dec) + " (Bullish CHoCH)") : (bearChoch ? ("Thủng đáy " + prevStructLow.toFixed(dec) + " (Bearish CHoCH)") : ("Chưa phá vỡ biên " + prevStructLow.toFixed(dec) + "–" + prevStructHigh.toFixed(dec))),
+    evScob: scobFound ? ("Phát hiện nến SCOB chuẩn tại " + scobLow + "–" + scobHigh) : ("Vùng OB đáy tại " + scobLow + "–" + scobHigh),
+    evFlip: (curr >= flipMid ? "Giá nằm trên vùng FLIP hỗ trợ " : "Bị chặn dưới vùng FLIP kháng cự ") + flipMid,
+    evSd: "Vùng chuyển đổi Cung → Cầu tại " + (structLow + range * 0.15).toFixed(dec) + "–" + sdHigh,
+    evStruct: "Protected Low: " + structLow.toFixed(dec) + " | Protected High: " + structHigh.toFixed(dec),
+    evMacro: (curr > ma20 ? "Trên MA20 (" : "Dưới MA20 (") + ma20.toFixed(dec) + ") • Fibo hồi quy: " + fibo.toFixed(2)
   };
 }
 
 async function analyze(){
-  stopLive();
-  var myToken = ++reqToken;
+  stopLiveStream();
+  var myToken = ++reqToken; // Tăng token để hủy toàn bộ dữ liệu cũ của mã trước đó
   curPlan = null;
 
   var raw = document.getElementById("sym-inp").value.trim().toUpperCase();
   if(!raw) return;
-  var mkt = detectMarket(raw);
 
+  var mkt = detectMarket(raw);
   var st = document.getElementById("status-box"), rb = document.getElementById("res-box");
+
+  // Ẩn ngay kết quả của mã cũ để tuyệt đối không bị "trên một mã, dưới một mã"
   rb.classList.add("hidden");
   st.classList.remove("hidden");
-  st.innerHTML = "⏳ Đang quét dữ liệu khung <b>" + tfName(curTF) + "</b> cho <b>" + mkt.display + "</b>...";
+  st.innerHTML = "⏳ Đang tải dữ liệu khung <b>" + tfDisplayName(curTF) + "</b> & chốt điểm vào cho <b>" + mkt.display + "</b>...";
 
-  var candles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, curTF) : await fetchGlobalCandles(mkt, curTF);
+  var candles = mkt.type === "VN"
+    ? await fetchVnCandles(mkt.vnSym, curTF)
+    : await fetchGlobalCandles(mkt, curTF);
+
+  // Nếu người dùng vừa bấm sang mã khác trong lúc đang tải thì bỏ qua kết quả cũ này
   if(myToken !== reqToken) return;
 
   if(!candles || candles.length < 15){
-    st.innerHTML = "⚠️ Không tải được dữ liệu khung <b>" + tfName(curTF) + "</b> cho <b>" + mkt.display + "</b>. Vui lòng thử khung <b>1D</b>.";
+    st.innerHTML = "⚠️ Không lấy được dữ liệu khung <b>" + tfDisplayName(curTF) + "</b> của <b>" + mkt.display + "</b> (vui lòng thử khung <b>1D</b> hoặc kiểm tra lại mã).";
     return;
   }
 
   var isIntraday = ["1","5","15","30","60","240"].indexOf(curTF) !== -1;
-  curPlan = buildPlan(mkt, candles, isIntraday);
+  curPlan = computeAutoDecision(mkt, candles, isIntraday);
 
   st.classList.add("hidden");
   rb.classList.remove("hidden");
-  document.getElementById("chart-title").innerText = mkt.display + " • Khung " + tfName(curTF);
-  document.getElementById("live-tick-info").innerText = "• Chốt lúc " + new Date().toLocaleTimeString("vi-VN");
+  document.getElementById("r-tf-label").innerText = tfDisplayName(curTF);
+  document.getElementById("chart-sym-title").innerText = mkt.display + " (" + tfDisplayName(curTF) + ")";
+  document.getElementById("live-tick-info").innerText = "● Chốt lúc " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
   drawChart(curPlan);
-  startLive();
+  startLiveStream();
 }
 
 function showPlan(p){
@@ -661,29 +630,25 @@ function showPlan(p){
   }
   p.qty = qty; p.volText = volText; p.mult = mult;
 
-  var feeRate = p.isFx ? 0.0004 : 0.0025;
-  var fee = p.entry * mult * feeRate;
-  var lossAmt = -(dist * mult + fee);
-  var profit1 = (p.tp1 - p.entry) * mult - fee;
-  var profit2 = (p.tp2 - p.entry) * mult - fee;
-  var nowPnl = (p.curr - p.entry) * mult - fee;
+  var lossAmt = -(dist * mult), profit1 = (p.tp1 - p.entry) * mult, profit2 = (p.tp2 - p.entry) * mult, nowPnl = (p.curr - p.entry) * mult;
 
-  function fmt(val, isFx){
-    var s = val >= 0 ? "+" : "-", a = Math.abs(val);
-    return isFx ? (s + "$" + a.toFixed(2)) : (s + Math.round(a).toLocaleString("vi-VN") + " đ");
+  function fmtMoney(val, isFx){
+    var sign = val >= 0 ? "+" : "-", abs = Math.abs(val);
+    return isFx ? (sign + "$" + abs.toFixed(2)) : (sign + Math.round(abs).toLocaleString("vi-VN") + " đ");
   }
 
   document.getElementById("verdict-card").className = p.cardBorder;
   document.getElementById("r-sym").innerText = p.sym;
   document.getElementById("r-price").innerText = p.curr;
   document.getElementById("r-action").innerText = p.action;
-  document.getElementById("r-action").className = "px-3.5 py-1 rounded-lg text-xs font-black border uppercase " + p.actionBadge;
+  document.getElementById("r-action").className = "px-4 py-1.5 rounded-lg text-sm font-black border uppercase tracking-wide " + p.actionBadge;
   document.getElementById("r-reason").innerText = p.reason;
   document.getElementById("r-score").innerText = p.prob + "%";
 
   document.getElementById("r-order-type").innerText = p.orderType;
   document.getElementById("r-entry").innerText = p.entry;
   document.getElementById("r-entry-why").innerText = p.entryWhy;
+
   document.getElementById("r-sl").innerText = p.sl;
   document.getElementById("r-slpct").innerText = "Khoảng SL: -" + ((dist/p.entry)*100).toFixed(2) + "%";
   document.getElementById("r-sl-why").innerText = p.slWhy;
@@ -695,11 +660,19 @@ function showPlan(p){
   document.getElementById("r-vol").innerText = volText;
 
   var nowEl = document.getElementById("pnl-now");
-  nowEl.innerText = fmt(nowPnl, p.isFx);
-  nowEl.className = "text-base font-mono font-bold mt-0.5 " + (nowPnl >= 0 ? "text-emerald-400" : "text-rose-400");
-  document.getElementById("pnl-sl").innerText = fmt(lossAmt, p.isFx);
-  document.getElementById("pnl-tp1").innerText = fmt(profit1, p.isFx);
-  document.getElementById("pnl-tp2").innerText = fmt(profit2, p.isFx);
+  nowEl.innerText = fmtMoney(nowPnl, p.isFx);
+  nowEl.className = "text-base font-mono font-bold mt-1 " + (nowPnl >= 0 ? "text-emerald-400" : "text-rose-400");
+  document.getElementById("pnl-now-note").innerText = p.curr >= p.entry ? "Đang có lãi so với Entry" : "Chưa khớp hoặc đang dưới Entry";
+  document.getElementById("pnl-sl").innerText = fmtMoney(lossAmt, p.isFx);
+  document.getElementById("pnl-tp1").innerText = fmtMoney(profit1, p.isFx);
+  document.getElementById("pnl-tp2").innerText = fmtMoney(profit2, p.isFx);
+
+  document.getElementById("ev-choch").innerText = p.evChoch;
+  document.getElementById("ev-scob").innerText = p.evScob;
+  document.getElementById("ev-flip").innerText = p.evFlip;
+  document.getElementById("ev-sd").innerText = p.evSd;
+  document.getElementById("ev-struct").innerText = p.evStruct;
+  document.getElementById("ev-macro").innerText = p.evMacro;
 }
 
 function drawChart(p){
@@ -708,8 +681,8 @@ function drawChart(p){
   if(!p.candles.length || !window.LightweightCharts) return;
 
   activeChart = LightweightCharts.createChart(box, {
-    width: box.clientWidth || 800, height: 430,
-    layout: { background: { color: "#070b14" }, textColor: "#cbd5e1" },
+    width: box.clientWidth || 800, height: 460,
+    layout: { background: { color: "#0b1120" }, textColor: "#cbd5e1" },
     grid: { vertLines: { color: "#1e293b" }, horzLines: { color: "#1e293b" } },
     timeScale: { timeVisible: p.isIntraday, secondsVisible: false },
     localization: { priceFormatter: function(price){ return price.toFixed(p.mkt.dec); } }
@@ -719,110 +692,23 @@ function drawChart(p){
     priceFormat: { type: "price", precision: p.mkt.dec, minMove: Math.pow(10, -p.mkt.dec) }
   });
   activeSeries.setData(p.candles);
-  activeSeries.createPriceLine({ price: p.entry, color: "#38bdf8", lineWidth: 2, lineStyle: 0, title: "ENTRY" });
-  activeSeries.createPriceLine({ price: p.sl, color: "#f43f5e", lineWidth: 2, lineStyle: 0, title: "SL" });
+
+  activeSeries.createPriceLine({ price: p.entry, color: "#38bdf8", lineWidth: 3, lineStyle: 0, title: "CHỐT ENTRY" });
+  activeSeries.createPriceLine({ price: p.sl, color: "#f43f5e", lineWidth: 3, lineStyle: 0, title: "CHỐT SL" });
   activeSeries.createPriceLine({ price: p.tp1, color: "#10b981", lineWidth: 2, lineStyle: 2, title: "TP1" });
   activeSeries.createPriceLine({ price: p.tp2, color: "#34d399", lineWidth: 1, lineStyle: 3, title: "TP2" });
   activeChart.timeScale().fitContent();
 }
 
-// --- KHỚP LỆNH + GỬI TELEGRAM + TỰ ĐỘNG GIÁM SÁT THOÁT LỆNH ---
-async function executeAndNotify(){
-  if(!curPlan) return;
-  var id = "ORD_" + Date.now();
-  var order = {
-    id: id,
-    time: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
-    sym: curPlan.sym,
-    tf: tfName(curTF),
-    signal: curPlan.action,
-    isFx: curPlan.isFx,
-    mult: curPlan.mult,
-    volText: curPlan.volText,
-    entry: curPlan.entry,
-    sl: curPlan.sl,
-    tp1: curPlan.tp1,
-    tp2: curPlan.tp2,
-    curr: curPlan.curr,
-    status: "OPEN", // OPEN | CLOSED_TP1 | CLOSED_TP2 | CLOSED_SL | CLOSED_MANUAL
-    tp1Notified: false
-  };
-
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-  logs.unshift(order);
-  localStorage.setItem("alphadesk_v9_logs", JSON.stringify(logs));
-  renderLogs();
-
-  var msg = "🟢 <b>[VÀO LỆNH MỚI] " + order.sym + " (" + order.tf + ")</b>\n" +
-            "• Tín hiệu: <b>" + order.signal + "</b>\n" +
-            "• Điểm vào (Entry): <code>" + order.entry + "</code>\n" +
-            "• Cắt lỗ (SL): <code>" + order.sl + "</code>\n" +
-            "• Chốt lời TP1: <code>" + order.tp1 + "</code> | TP2: <code>" + order.tp2 + "</code>\n" +
-            "• Khối lượng: <b>" + order.volText + "</b>\n" +
-            "⏰ Lúc: " + order.time;
-
-  var sent = await sendTelegramMessage(msg);
-  if(sent){
-    alert("✅ Đã khớp lệnh " + order.sym + ", lưu vào sổ Lãi/Lỗ và GỬI THÔNG BÁO TELEGRAM thành công!");
-  } else {
-    alert("✅ Đã khớp lệnh " + order.sym + " vào sổ Lãi/Lỗ! (Chưa gửi Telegram vì bạn chưa nhập Token/Chat ID ở nút 'Cài Đặt Telegram').");
-  }
-}
-
-async function closeOrderManually(id){
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-  var target = null;
-  logs.forEach(function(o){
-    if(o.id === id && o.status === "OPEN"){
-      o.status = "CLOSED_MANUAL";
-      o.closedAt = new Date().toLocaleTimeString("vi-VN");
-      target = o;
-    }
-  });
-  localStorage.setItem("alphadesk_v9_logs", JSON.stringify(logs));
-  renderLogs();
-
-  if(target){
-    var pnl = calcNetPnl(target);
-    var pnlTxt = formatPnl(pnl, target.isFx);
-    var msg = "🟡 <b>[THOÁT LỆNH CHỦ ĐỘNG] " + target.sym + "</b>\n" +
-              "• Giá vào: <code>" + target.entry + "</code> → Giá thoát: <code>" + target.curr + "</code>\n" +
-              "• Kết quả Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>\n" +
-              "⏰ Lúc: " + target.closedAt;
-    await sendTelegramMessage(msg);
-  }
-}
-
-function deleteOrder(id){
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-  logs = logs.filter(function(o){ return o.id !== id; });
-  localStorage.setItem("alphadesk_v9_logs", JSON.stringify(logs));
-  renderLogs();
-}
-
-function clearLogs(){
-  localStorage.removeItem("alphadesk_v9_logs");
-  renderLogs();
-}
-
-function calcNetPnl(o){
-  var feeRate = o.isFx ? 0.0004 : 0.0025;
-  var fee = o.entry * o.mult * feeRate;
-  return (o.curr - o.entry) * o.mult - fee;
-}
-
-function formatPnl(val, isFx){
-  var s = val >= 0 ? "+" : "-", a = Math.abs(val);
-  return isFx ? (s + "$" + a.toFixed(2)) : (s + Math.round(a).toLocaleString("vi-VN") + " đ");
-}
-
-// Tự động kiểm tra giá realtime cho cả lệnh hiện tại và các lệnh OPEN trong sổ
-async function tickLive(){
+async function tickRealtimeUpdate(){
   if(!curPlan || !activeSeries) return;
-  var snapToken = reqToken, snapSym = curPlan.sym;
-  var candles = curPlan.mkt.type === "VN" ? await fetchVnCandles(curPlan.mkt.vnSym, curTF) : await fetchGlobalCandles(curPlan.mkt, curTF);
-  if(snapToken !== reqToken || !curPlan || curPlan.sym !== snapSym || !candles || !candles.length) return;
+  var snapToken = reqToken;
+  var snapSym = curPlan.sym;
+  var candles = curPlan.mkt.type === "VN"
+    ? await fetchVnCandles(curPlan.mkt.vnSym, curTF)
+    : await fetchGlobalCandles(curPlan.mkt, curTF);
 
+  if(snapToken !== reqToken || !curPlan || curPlan.sym !== snapSym || !candles || !candles.length) return;
   var lastBar = candles[candles.length - 1];
   try { activeSeries.update(lastBar); } catch(e){}
 
@@ -830,134 +716,75 @@ async function tickLive(){
   curPlan.curr = +lastBar.close.toFixed(curPlan.mkt.dec);
   var priceEl = document.getElementById("r-price");
   priceEl.innerText = curPlan.curr;
-  priceEl.className = "text-2xl font-mono font-extrabold px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800 " + (curPlan.curr >= prev ? "text-emerald-400" : "text-rose-400");
-  document.getElementById("live-tick-info").innerText = "• Live " + new Date().toLocaleTimeString("vi-VN");
+  if(curPlan.curr > prev) priceEl.className = "text-2xl font-mono font-extrabold text-emerald-400 px-3 py-0.5 rounded-lg bg-emerald-950/50 border border-emerald-700";
+  else if(curPlan.curr < prev) priceEl.className = "text-2xl font-mono font-extrabold text-rose-400 px-3 py-0.5 rounded-lg bg-rose-950/50 border border-rose-700";
+
+  document.getElementById("live-tick-info").innerText = "● Live " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
-
-  // Kiểm tra điều kiện thoát lệnh tự động (Chạm SL, TP1, TP2) & bắn Telegram
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-  var updated = false;
-  for(var i = 0; i < logs.length; i++){
-    var o = logs[i];
-    if(o.sym === curPlan.sym && o.status === "OPEN"){
-      o.curr = curPlan.curr;
-      updated = true;
-      var pnl = calcNetPnl(o);
-      var pnlTxt = formatPnl(pnl, o.isFx);
-
-      // 1. Chạm Cắt Lỗ (SL) -> Tự động thoát lệnh & báo Telegram
-      if(o.curr <= o.sl){
-        o.status = "CLOSED_SL";
-        o.closedAt = new Date().toLocaleTimeString("vi-VN");
-        await sendTelegramMessage("🔴 <b>[THOÁT LỆNH - CHẠM CẮT LỖ SL] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Giá hiện tại: <code>" + o.curr + "</code>\n• Lỗ ròng: <b>" + pnlTxt + "</b>");
-      }
-      // 2. Đạt TP2 -> Tự động chốt toàn bộ & báo Telegram
-      else if(o.curr >= o.tp2){
-        o.status = "CLOSED_TP2";
-        o.closedAt = new Date().toLocaleTimeString("vi-VN");
-        await sendTelegramMessage("🎯 <b>[THOÁT LỆNH - ĐẠT CHỐT LỜI TP2] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP2: <code>" + o.tp2 + "</code>\n• Lãi ròng: <b>" + pnlTxt + "</b>");
-      }
-      // 3. Chạm TP1 -> Báo chốt lời từng phần qua Telegram
-      else if(o.curr >= o.tp1 && !o.tp1Notified){
-        o.tp1Notified = true;
-        await sendTelegramMessage("💰 <b>[CẢNH BÁO CHẠM TP1] " + o.sym + "</b>\n• Giá đã đạt mục tiêu TP1 (<code>" + o.tp1 + "</code>). Bạn có thể chốt 50% khối lượng và dời SL về hòa vốn (<code>" + o.entry + "</code>)!\n• Lãi tạm tính: <b>" + pnlTxt + "</b>");
-      }
-    }
-  }
-  if(updated){
-    localStorage.setItem("alphadesk_v9_logs", JSON.stringify(logs));
-    renderLogs();
-  }
+  updateLogsWithLivePrice(curPlan.sym, curPlan.curr);
 }
 
-async function syncFromSupabase(){
-  if(!db) return;
-  var res = await db.from("analysis_reports").select("*").order("created_at", { ascending: false }).limit(10);
-  if(res.error){ alert("Lỗi Supabase: " + res.error.message); return; }
-  if(!res.data || !res.data.length){ alert("Chưa có báo cáo mới trên Supabase."); return; }
-
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-  res.data.forEach(function(r){
-    var exists = logs.some(function(x){ return x.id === "SB_" + r.id; });
-    if(!exists){
-      var isFx = r.symbol === "XAU/USD";
-      logs.unshift({
-        id: "SB_" + r.id,
-        time: new Date(r.created_at).toLocaleTimeString("vi-VN"),
-        sym: r.symbol, tf: "4H", signal: r.recommendation, isFx: isFx,
-        mult: isFx ? 1 : 100000, volText: isFx ? "0.01 Lot" : "100 CP",
-        entry: +r.entry_price, sl: +r.stop_loss, tp1: +r.take_profit, tp2: +(r.take_profit * 1.05).toFixed(2),
-        curr: +r.current_price, status: "OPEN", tp1Notified: false
-      });
-    }
+function updateLogsWithLivePrice(sym, livePrice){
+  var logs = JSON.parse(localStorage.getItem("alphadesk_pnl_logs") || "[]");
+  var changed = false;
+  logs.forEach(function(item){
+    if(item.sym === sym && item.curr !== livePrice){ item.curr = livePrice; changed = true; }
   });
-  localStorage.setItem("alphadesk_v9_logs", JSON.stringify(logs));
-  renderLogs();
+  if(changed){ localStorage.setItem("alphadesk_pnl_logs", JSON.stringify(logs)); renderLogs(); }
 }
+
+function saveSignalToLog(){
+  if(!curPlan) return;
+  var logs = JSON.parse(localStorage.getItem("alphadesk_pnl_logs") || "[]");
+  logs.unshift({
+    time: new Date().toLocaleString("vi-VN") + " [" + tfDisplayName(curTF) + "]",
+    sym: curPlan.sym, isFx: curPlan.isFx, mult: curPlan.mult, volText: curPlan.volText,
+    entry: curPlan.entry, sl: curPlan.sl, tp1: curPlan.tp1, curr: curPlan.curr
+  });
+  localStorage.setItem("alphadesk_pnl_logs", JSON.stringify(logs));
+  renderLogs();
+  alert("✅ Đã chốt & lưu lệnh " + curPlan.sym + " (Entry: " + curPlan.entry + " | SL: " + curPlan.sl + ") vào Sổ Theo Dõi!");
+}
+
+function clearLogs(){ localStorage.removeItem("alphadesk_pnl_logs"); renderLogs(); }
 
 function renderLogs(){
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-  var tbody = document.getElementById("log-tbody");
-  tbody.innerHTML = "";
-
-  var sumFx = 0, sumVn = 0, wins = 0, closedTotal = 0, openCount = 0;
+  var logs = JSON.parse(localStorage.getItem("alphadesk_pnl_logs") || "[]");
+  var tbody = document.getElementById("log-tbody"); tbody.innerHTML = "";
+  var sumVn = 0, sumFx = 0;
 
   if(!logs.length){
-    tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-500">Chưa có lệnh nào được khớp. Bấm nút màu xanh lá "🔔 Khớp Lệnh + Gửi Telegram & Theo Dõi" ở phía trên để bắt đầu.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="py-5 text-center text-slate-500">Chưa có lệnh nào được chốt lưu. Bấm "💾 Khớp & Theo Dõi Lãi/Lỗ" ở phía trên để theo dõi.</td></tr>';
   }
 
-  logs.forEach(function(o){
-    var pnl = calcNetPnl(o);
-    if(o.isFx) sumFx += pnl; else sumVn += pnl;
+  logs.forEach(function(item){
+    var mult = item.mult || 1000;
+    var pnl = (item.curr - item.entry) * mult;
+    if(item.isFx) sumFx += pnl; else sumVn += pnl;
 
-    if(o.status === "OPEN"){
-      openCount++;
-    } else {
-      closedTotal++;
-      if(pnl > 0) wins++;
-    }
+    var status = item.curr >= item.tp1 ? "🎯 ĐẠT TP1" : (item.curr <= item.sl ? "🛑 CHẠM SL" : (pnl >= 0 ? "🟢 ĐANG LÃI" : "🔴 ĐANG ÂM"));
+    var pnlStr = item.isFx ? ((pnl>=0?"+$":"-$") + Math.abs(pnl).toFixed(2)) : ((pnl>=0?"+":"-") + Math.round(Math.abs(pnl)).toLocaleString("vi-VN") + " đ");
 
-    var badge = "";
-    if(o.status === "OPEN") badge = '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>';
-    else if(o.status === "CLOSED_TP2") badge = '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">🎯 ĐẠT TP2</span>';
-    else if(o.status === "CLOSED_SL") badge = '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHẠM SL</span>';
-    else badge = '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ ĐÃ THOÁT TAY</span>';
-
-    var pnlStr = formatPnl(pnl, o.isFx);
-    var actionBtns = o.status === "OPEN"
-      ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">Thoát Lệnh</button>'
-      : '';
-    actionBtns += '<button onclick="deleteOrder(\'' + o.id + '\')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900 text-slate-400 hover:text-white cursor-pointer">✕</button>';
-
-    tbody.innerHTML += '<tr class="hover:bg-slate-900/70">' +
-      '<td class="py-2.5 px-2 text-slate-400 font-mono">' + o.time + '</td>' +
-      '<td class="py-2.5 px-2 font-bold text-white">' + o.sym + ' <span class="text-slate-400 font-normal">(' + o.tf + ')</span></td>' +
-      '<td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-800 font-semibold">' + o.signal + '</span></td>' +
-      '<td class="py-2.5 px-2 font-mono text-sky-400 font-bold">' + o.entry + '</td>' +
-      '<td class="py-2.5 px-2 font-mono text-rose-400 font-bold">' + o.sl + '</td>' +
-      '<td class="py-2.5 px-2 font-mono text-emerald-400">' + o.tp1 + ' / ' + o.tp2 + '</td>' +
-      '<td class="py-2.5 px-2 text-amber-400 font-semibold">' + o.volText + '</td>' +
-      '<td class="py-2.5 px-2 font-mono text-white">' + o.curr + '</td>' +
-      '<td class="py-2.5 px-2 font-mono font-black ' + (pnl >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + pnlStr + '</td>' +
-      '<td class="py-2.5 px-2">' + badge + '</td>' +
-      '<td class="py-2.5 px-2 text-right whitespace-nowrap">' + actionBtns + '</td>' +
+    tbody.innerHTML += '<tr class="hover:bg-slate-800/40">' +
+      '<td class="py-2.5 px-2 text-slate-400">' + item.time + '</td>' +
+      '<td class="py-2.5 px-2 font-bold text-white">' + item.sym + '</td>' +
+      '<td class="py-2.5 px-2 text-amber-400 font-semibold">' + item.volText + '</td>' +
+      '<td class="py-2.5 px-2 font-mono text-sky-400">' + item.entry + '</td>' +
+      '<td class="py-2.5 px-2 font-mono text-rose-400">' + item.sl + '</td>' +
+      '<td class="py-2.5 px-2 font-mono text-emerald-400">' + item.tp1 + '</td>' +
+      '<td class="py-2.5 px-2 font-mono text-white">' + item.curr + '</td>' +
+      '<td class="py-2.5 px-2 font-bold">' + status + '</td>' +
+      '<td class="py-2.5 px-2 font-mono font-bold ' + (pnl>=0?'text-emerald-400':'text-rose-400') + '">' + pnlStr + '</td>' +
     '</tr>';
   });
 
-  var elFx = document.getElementById("stat-pnl-fx");
-  elFx.innerText = formatPnl(sumFx, true);
-  elFx.className = "text-xl font-mono font-black mt-1 " + (sumFx >= 0 ? "text-emerald-400" : "text-rose-400");
-
-  var elVn = document.getElementById("stat-pnl-vn");
-  elVn.innerText = formatPnl(sumVn, false);
-  elVn.className = "text-xl font-mono font-black mt-1 " + (sumVn >= 0 ? "text-emerald-400" : "text-rose-400");
-
-  var wr = closedTotal > 0 ? Math.round((wins / closedTotal) * 100) : 0;
-  document.getElementById("stat-winrate").innerText = wr + "% (" + wins + "/" + closedTotal + ")";
-  document.getElementById("stat-active").innerText = openCount + " lệnh mở";
+  document.getElementById("sum-vn").innerText = (sumVn>=0?"+":"-") + Math.round(Math.abs(sumVn)).toLocaleString("vi-VN") + " đ";
+  document.getElementById("sum-vn").className = "font-mono font-bold " + (sumVn>=0?"text-emerald-400":"text-rose-400");
+  document.getElementById("sum-fx").innerText = (sumFx>=0?"+$":"-$") + Math.abs(sumFx).toFixed(2);
+  document.getElementById("sum-fx").className = "font-mono font-bold " + (sumFx>=0?"text-emerald-400":"text-rose-400");
 }
 
-loadTgConfig();
+recalc();
 renderLogs();
 analyze();
 </script>
