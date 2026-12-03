@@ -458,7 +458,6 @@ async function fetchMarketNews(mkt, token){
   ];
 
   var items = [];
-  // Cổng 1: rss2json
   try {
     var r1 = await fetch(apis[0], { cache: "no-store" });
     var j1 = await r1.json();
@@ -469,7 +468,6 @@ async function fetchMarketNews(mkt, token){
     }
   } catch(e){}
 
-  // Cổng 2 dự phòng: XML trực tiếp qua allorigins
   if(!items.length){
     try {
       var r2 = await fetch(apis[1], { cache: "no-store" });
@@ -553,13 +551,16 @@ async function fetchSpotCandles(symbol, tf){
   return null;
 }
 
+// Tự động hỗ trợ mọi khung cho CK Việt Nam (tự ghép 4 nến 1H thành 4H nếu chọn 4H)
 async function fetchVnCandles(sym, tf){
+  var is4H = (tf === "240");
+  var apiTf = is4H ? "60" : tf;
   var to = Math.floor(Date.now()/1000);
-  var daysMap = { "1": 5, "5": 12, "15": 25, "30": 35, "60": 65, "240": 120, "D": 220, "W": 900 };
-  var from = to - (daysMap[tf] || 220) * 86400;
-  var entradeRes = tf === "D" ? "1D" : (tf === "W" ? "1W" : tf);
+  var daysMap = { "1": 5, "5": 12, "15": 25, "30": 35, "60": 90, "240": 150, "D": 240, "W": 900 };
+  var from = to - (daysMap[tf] || 240) * 86400;
+  var entradeRes = apiTf === "D" ? "1D" : (apiTf === "W" ? "1W" : apiTf);
   var urls = [
-    "https://dchart-api.vndirect.com.vn/dchart/history?resolution=" + tf + "&symbol=" + sym + "&from=" + from + "&to=" + to,
+    "https://dchart-api.vndirect.com.vn/dchart/history?resolution=" + apiTf + "&symbol=" + sym + "&from=" + from + "&to=" + to,
     "https://services.entrade.com.vn/chart-api/v2/ohlcs/stock?from=" + from + "&to=" + to + "&symbol=" + sym + "&resolution=" + entradeRes
   ];
   var isIntra = ["1","5","15","30","60","240"].indexOf(tf) !== -1;
@@ -567,14 +568,28 @@ async function fetchVnCandles(sym, tf){
     try {
       var res = await fetch(urls[i], { cache: "no-store" });
       var j = await res.json();
-      if(j && j.t && j.t.length >= 15){
-        var out = [], seen = {};
+      if(j && j.t && j.t.length >= 12){
+        var rawOut = [], seen = {};
         for(var k=0; k<j.t.length; k++){
           var ts = Number(j.t[k]);
           var tVal = isIntra ? ts : new Date(ts*1000).toISOString().slice(0,10);
-          if(!seen[tVal]){ seen[tVal] = true; out.push({ time: tVal, open: +j.o[k], high: +j.h[k], low: +j.l[k], close: +j.c[k] }); }
+          if(!seen[tVal]){ seen[tVal] = true; rawOut.push({ time: tVal, open: +j.o[k], high: +j.h[k], low: +j.l[k], close: +j.c[k] }); }
         }
-        return out;
+        if(!is4H) return rawOut;
+        // Ghép 4 cây nến 1H thành 1 cây nến 4H cho CK Việt Nam
+        var grouped = [];
+        for(var g = 0; g < rawOut.length; g += 4){
+          var slice = rawOut.slice(g, g + 4);
+          if(!slice.length) continue;
+          grouped.push({
+            time: slice[0].time,
+            open: slice[0].open,
+            high: Math.max.apply(null, slice.map(function(x){return x.high;})),
+            low: Math.min.apply(null, slice.map(function(x){return x.low;})),
+            close: slice[slice.length - 1].close
+          });
+        }
+        return grouped;
       }
     } catch(e){}
   }
@@ -625,7 +640,7 @@ async function resolveMasterBias(mkt){
   }
 
   var dCandles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, "D") : await fetchGlobalCandles(mkt, "D");
-  if(!dCandles || dCandles.length < 25){
+  if(!dCandles || dCandles.length < 20){
     var defObj = { dir: "LONG", ts: now, lockedUntil: new Date(now + 30*60000).toLocaleTimeString("vi-VN"), label: "KHÓA CHIỀU MUA (LONG ONLY)", note: "Thuận xu hướng chủ đạo 1D+4H, cấm phát lệnh Sell ngược sóng." };
     masterBiasCache[key] = defObj;
     return defObj;
@@ -633,7 +648,7 @@ async function resolveMasterBias(mkt){
 
   var cl = dCandles.map(function(x){return x.close;}), hi = dCandles.map(function(x){return x.high;}), lo = dCandles.map(function(x){return x.low;});
   var curr = cl[cl.length - 1];
-  var ma20 = cl.slice(-20).reduce(function(a,b){return a+b;},0) / 20;
+  var ma20 = cl.slice(-20).reduce(function(a,b){return a+b;},0) / Math.min(20, cl.length);
   var ma50 = cl.slice(-50).reduce(function(a,b){return a+b;},0) / Math.min(50, cl.length);
   var prevStructHigh = Math.max.apply(null, hi.slice(-30, -5));
   var prevStructLow = Math.min.apply(null, lo.slice(-30, -5));
@@ -681,7 +696,6 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
   var range = (structHigh - structLow) || 0.0001;
   var fibo = (structHigh - curr) / range;
 
-  // ATR(14)
   var trSum = 0, trCnt = Math.min(14, candles.length - 1);
   for(var t = candles.length - trCnt; t < candles.length; t++){
     var tr = Math.max(candles[t].high - candles[t].low, Math.abs(candles[t].high - candles[t-1].close), Math.abs(candles[t].low - candles[t-1].close));
@@ -689,7 +703,6 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
   }
   var atr14 = trSum / (trCnt || 1);
 
-  // SCOB
   var scobHigh = null, scobLow = null, scobFound = false;
   for(var i = candles.length - 2; i >= Math.max(5, candles.length - 25); i--){
     var c = candles[i], prevC = candles[i - 1], nextC = candles[i + 1];
@@ -710,8 +723,6 @@ function buildPlanV10(mkt, candles, isIntraday, bias){
   var flipMid = +((structHigh + structLow) / 2).toFixed(dec);
   var buyZoneHigh = +(structLow + range * 0.48).toFixed(dec);
 
-  // 10 tiêu chí soi X-Ray
-  var c1 = isLong ? (curr >= ma50) : (curr <= ma50);
   var c2 = isLong ? (curr >= ma20 || curr > prevHigh) : (curr <= ma20);
   var c3 = (curr - structLow) > atr14 * 0.8;
   var c4 = scobFound || (isLong ? curr <= buyZoneHigh : curr >= flipMid);
@@ -817,13 +828,12 @@ async function analyze(){
   st.classList.remove("hidden");
   st.innerHTML = "⏳ Đang khóa trục xu hướng 1D+4H, tải nến khung <b>" + tfName(curTF) + "</b> & quét tin tức cho <b>" + mkt.display + "</b>...";
 
-  // Tải song song khóa xu hướng, dữ liệu nến và tin tức thị trường
   fetchMarketNews(mkt, myToken);
   var bias = await resolveMasterBias(mkt);
   var candles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, curTF) : await fetchGlobalCandles(mkt, curTF);
   if(myToken !== reqToken) return;
 
-  if(!candles || candles.length < 15){
+  if(!candles || candles.length < 10){
     st.innerHTML = "⚠️ Không tải được dữ liệu khung <b>" + tfName(curTF) + "</b> cho <b>" + mkt.display + "</b>. Vui lòng thử khung <b>1D</b>.";
     return;
   }
@@ -915,7 +925,6 @@ function showPlan(p){
   document.getElementById("pnl-tp1").innerText = fmt(profit1, p.isFx);
   document.getElementById("pnl-tp2").innerText = fmt(profit2, p.isFx);
 
-  // Render Bảng Soi X-Ray 10 Tầng
   document.getElementById("xray-count").innerText = "Đạt: " + p.passed + "/10 tiêu chí (" + (p.isLong ? "LONG" : "SHORT") + ")";
   var xGrid = document.getElementById("xray-grid");
   xGrid.innerHTML = "";
