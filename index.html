@@ -129,7 +129,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-3">
             <h2 id="r-sym" class="text-3xl font-black text-white">--</h2>
-            <span id="r-price" class="text-2xl font-mono font-extrabold text-emerald-400 px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800">--</span>
+            <span id="r-price" class="text-2xl font-mono font-extrabold text-rose-400 px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800">--</span>
             <span id="r-action" class="px-3.5 py-1 rounded-lg text-xs font-black border uppercase">--</span>
             <span id="live-tick-info" class="text-[11px] text-emerald-400 font-mono"></span>
           </div>
@@ -298,7 +298,6 @@ setInterval(function(){ document.getElementById("clock").innerText = new Date().
 
 var curPlan = null, curTF = "240", liveEnabled = true, liveTimer = null;
 var activeChart = null, activeSeries = null, reqToken = 0;
-var masterBiasCache = {}; // Khóa xu hướng chủ đạo 1D + 4H chạy ngầm chống đổi kèo liên tục
 
 var db = null;
 try {
@@ -309,8 +308,10 @@ try {
 
 // --- QUẢN LÝ TELEGRAM ---
 function loadTgConfig(){
-  document.getElementById("tg-token").value = localStorage.getItem("alphadesk_tg_token") || "";
-  document.getElementById("tg-chatid").value = localStorage.getItem("alphadesk_tg_chatid") || "";
+  var tok = localStorage.getItem("alphadesk_tg_token") || "";
+  var cid = localStorage.getItem("alphadesk_tg_chatid") || "";
+  document.getElementById("tg-token").value = tok;
+  document.getElementById("tg-chatid").value = cid;
   updateTgBadge();
 }
 
@@ -327,11 +328,15 @@ function updateTgBadge(){
   }
 }
 
-function toggleTgModal(){ document.getElementById("tg-panel").classList.toggle("hidden"); }
+function toggleTgModal(){
+  document.getElementById("tg-panel").classList.toggle("hidden");
+}
 
 function saveTgConfig(){
-  localStorage.setItem("alphadesk_tg_token", document.getElementById("tg-token").value.trim());
-  localStorage.setItem("alphadesk_tg_chatid", document.getElementById("tg-chatid").value.trim());
+  var tok = document.getElementById("tg-token").value.trim();
+  var cid = document.getElementById("tg-chatid").value.trim();
+  localStorage.setItem("alphadesk_tg_token", tok);
+  localStorage.setItem("alphadesk_tg_chatid", cid);
   updateTgBadge();
   alert("✅ Đã lưu cấu hình Telegram! Hệ thống sẽ tự động bắn tin khi có lệnh vào hoặc thoát lệnh.");
 }
@@ -341,7 +346,8 @@ async function sendTelegramMessage(text){
   var cid = localStorage.getItem("alphadesk_tg_chatid");
   if(!tok || !cid) return false;
   try {
-    var res = await fetch("https://api.telegram.org/bot" + encodeURIComponent(tok) + "/sendMessage", {
+    var url = "https://api.telegram.org/bot" + encodeURIComponent(tok) + "/sendMessage";
+    var res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: cid, text: text, parse_mode: "HTML" })
@@ -381,7 +387,10 @@ function setTF(tf){
   analyze();
 }
 function tfName(tf){ return { "1":"1m","5":"5m","15":"15m","30":"30m","60":"1H","240":"4H","D":"1D","W":"1W" }[tf] || tf; }
-function recalc(){ if(curPlan) showPlan(curPlan); }
+
+function recalc(){
+  if(curPlan) showPlan(curPlan);
+}
 
 function detectMarket(raw){
   var s = raw.replace(/\s+/g, "").toUpperCase();
@@ -490,99 +499,80 @@ async function fetchGlobalCandles(mkt, tf){
   return null;
 }
 
-// Lõi khóa xu hướng chủ đạo 1D + 4H & vùng đệm chống nhiễu 0.6% (chạy ngầm, không thay đổi giao diện)
-async function getLockedBias(mkt){
-  var key = mkt.display;
-  var now = Date.now();
-  if(masterBiasCache[key] && (now - masterBiasCache[key].ts) < 30 * 60 * 1000){
-    return masterBiasCache[key].dir;
-  }
-
-  var dCandles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, "D") : await fetchGlobalCandles(mkt, "D");
-  if(!dCandles || dCandles.length < 25){
-    masterBiasCache[key] = { dir: "LONG", ts: now };
-    return "LONG";
-  }
-
-  var cl = dCandles.map(function(x){return x.close;}), hi = dCandles.map(function(x){return x.high;}), lo = dCandles.map(function(x){return x.low;});
-  var curr = cl[cl.length - 1];
-  var ma20 = cl.slice(-20).reduce(function(a,b){return a+b;},0) / 20;
-  var ma50 = cl.slice(-50).reduce(function(a,b){return a+b;},0) / Math.min(50, cl.length);
-  var prevHigh = Math.max.apply(null, hi.slice(-30, -5));
-  var prevLow = Math.min.apply(null, lo.slice(-30, -5));
-
-  var buffer = curr * 0.006; // Vùng đệm chống nhiễu 0.6%
-  var prevDir = masterBiasCache[key] ? masterBiasCache[key].dir : null;
-  var dir = "LONG";
-
-  if(mkt.type === "VN"){
-    dir = "LONG";
-  } else if(prevDir === "LONG"){
-    dir = (curr < prevLow - buffer && curr < ma20 - buffer && curr < ma50) ? "SHORT" : "LONG";
-  } else if(prevDir === "SHORT"){
-    dir = (curr > prevHigh + buffer && curr > ma20 + buffer && curr > ma50) ? "LONG" : "SHORT";
-  } else {
-    dir = (curr >= ma20 - buffer || curr >= ma50) ? "LONG" : "SHORT";
-  }
-
-  masterBiasCache[key] = { dir: dir, ts: now };
-  return dir;
-}
-
-function buildPlan(mkt, candles, isIntraday, lockedDir){
+function buildPlan(mkt, candles, isIntraday){
   var isFx = mkt.type !== "VN";
-  var isLong = (lockedDir !== "SHORT");
   var cl = candles.map(function(x){return x.close;}), hi = candles.map(function(x){return x.high;}), lo = candles.map(function(x){return x.low;});
   var curr = cl[cl.length - 1];
   var dec = mkt.type === "VN" ? (curr < 100 ? 2 : 1) : mkt.dec;
 
   var ma20 = cl.slice(-20).reduce(function(a,b){return a+b;},0) / Math.min(20, cl.length);
+  var ma50 = cl.slice(-50).reduce(function(a,b){return a+b;},0) / Math.min(50, cl.length);
+
   var structHigh = Math.max.apply(null, hi.slice(-40));
   var structLow = Math.min.apply(null, lo.slice(-40));
+  var prevHigh = Math.max.apply(null, hi.slice(-35, -8));
+  var prevLow = Math.min.apply(null, lo.slice(-35, -8));
   var range = (structHigh - structLow) || 0.0001;
-  var flipMid = +((structHigh + structLow) / 2).toFixed(dec);
+
+  var bullChoch = (curr > prevHigh || Math.max.apply(null, hi.slice(-8)) > prevHigh);
+  var bearChoch = (curr < prevLow || Math.min.apply(null, lo.slice(-8)) < prevLow);
 
   var scobHigh = null, scobLow = null, scobFound = false;
   for(var i = candles.length - 2; i >= Math.max(5, candles.length - 25); i--){
     var c = candles[i], prevC = candles[i - 1], nextC = candles[i + 1];
+    var lowerWick = Math.min(c.open, c.close) - c.low;
     var totalLen = (c.high - c.low) || 0.0001;
-    if(isLong){
-      var lowerWick = Math.min(c.open, c.close) - c.low;
-      if(c.low < prevC.low && (lowerWick / totalLen) >= 0.35 && nextC.close > c.high){
-        scobHigh = +c.high.toFixed(dec); scobLow = +c.low.toFixed(dec); scobFound = true; break;
-      }
-    } else {
-      var upperWick = c.high - Math.max(c.open, c.close);
-      if(c.high > prevC.high && (upperWick / totalLen) >= 0.35 && nextC.close < c.low){
-        scobHigh = +c.high.toFixed(dec); scobLow = +c.low.toFixed(dec); scobFound = true; break;
-      }
+    if(c.low < prevC.low && (lowerWick / totalLen) >= 0.35 && nextC.close > c.high){
+      scobHigh = +c.high.toFixed(dec); scobLow = +c.low.toFixed(dec); scobFound = true; break;
     }
   }
+  if(!scobFound){
+    var minIdx = candles.length - 2;
+    for(var j = candles.length - 2; j >= Math.max(2, candles.length - 20); j--){
+      if(candles[j].low < candles[minIdx].low) minIdx = j;
+    }
+    scobHigh = +candles[minIdx].high.toFixed(dec);
+    scobLow = +candles[minIdx].low.toFixed(dec);
+  }
 
-  var prob = 64 + (scobFound ? 14 : 0);
-  var minRisk = isFx ? curr * 0.003 : curr * 0.015;
-  var entry, sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason;
+  var flipMid = +((structHigh + structLow) / 2).toFixed(dec);
+  var sdHigh = +(structLow + range * 0.35).toFixed(dec);
+  var buyZoneHigh = +(structLow + range * 0.48).toFixed(dec);
+  var sellZoneLow = +(structLow + range * 0.78).toFixed(dec);
 
-  if(isLong){
-    var demandTop = scobFound ? scobHigh : +(structLow + range * 0.35).toFixed(dec);
-    if(demandTop > curr) demandTop = +(curr * (isFx ? 0.996 : 0.985)).toFixed(dec);
-    entry = +demandTop.toFixed(dec);
-    var slAnchor = scobFound ? Math.min(scobLow, structLow) : structLow;
-    sl = +(slAnchor * (isFx ? 0.996 : 0.982)).toFixed(dec);
-    var rk = Math.max(Math.abs(entry - sl), minRisk);
-    tp1 = +(entry + rk * 2.0).toFixed(dec);
-    tp2 = +(entry + rk * 3.2).toFixed(dec);
+  var prob = 50;
+  if(bullChoch) prob += 16;
+  if(bearChoch) prob -= 20;
+  if(scobFound) prob += 12;
+  if(curr >= flipMid) prob += 8;
+  if(curr <= buyZoneHigh) prob += 10;
+  if(curr >= sellZoneLow) prob -= 10;
+  if(curr > ma20 && ma20 > ma50) prob += 8;
+  prob = Math.max(20, Math.min(95, Math.round(prob)));
 
-    if(curr < ma20) prob += 6;
-    prob = Math.min(94, prob);
+  var rawEntry = scobFound ? scobHigh : Math.max(scobHigh, sdHigh);
+  if(rawEntry > curr) rawEntry = Math.min(curr, (curr + flipMid) / 2);
+  if(rawEntry < structLow) rawEntry = +(structLow + range * 0.15).toFixed(dec);
+  var entry = +rawEntry.toFixed(dec);
 
-    var distPct = Math.abs(curr - entry) / curr * 100;
+  var slAnchor = Math.min(scobLow, structLow);
+  var sl = +(slAnchor * (isFx ? 0.9965 : 0.982)).toFixed(dec);
+
+  var minRisk = isFx ? entry * 0.0025 : entry * 0.015;
+  var rk = Math.max(Math.abs(entry - sl), minRisk);
+  var tp1 = +(Math.max(entry + rk * 2.0, sellZoneLow)).toFixed(dec);
+  var tp2 = +(Math.max(entry + rk * 3.2, structHigh)).toFixed(dec);
+
+  var distPct = Math.abs(curr - entry) / curr * 100;
+  var action = "", orderType = "", cardBorder = "", actionBadge = "", reason = "";
+
+  if(prob >= 66 && !bearChoch){
     if(distPct <= (isFx ? 0.45 : 1.5)){
       action = "VÀO LỆNH MUA NGAY (LONG)";
       orderType = "MARKET BUY NGAY TẠI " + entry;
       cardBorder = "card p-5 border-2 border-emerald-500";
       actionBadge = "bg-emerald-600 text-white border-emerald-400";
-      reason = "Xu hướng tăng xác nhận (" + prob + "%). Giá đang nằm ngay vùng Entry tối ưu " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
+      reason = "Hợp lưu tăng mạnh (" + prob + "%). Giá đang nằm ngay vùng Entry tối ưu " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
     } else {
       action = "KÊ LỆNH CHỜ MUA (BUY LIMIT)";
       orderType = "BUY LIMIT VÙNG CẦU " + entry;
@@ -590,43 +580,26 @@ function buildPlan(mkt, candles, isIntraday, lockedDir){
       actionBadge = "bg-emerald-950 text-emerald-300 border-emerald-500";
       reason = "Xu hướng tăng xác nhận (" + prob + "%). Kiên nhẫn kê lệnh chờ đón nhịp điều chỉnh về vùng Cầu chuẩn tại " + entry + ".";
     }
-    entryWhy = "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Hỗ trợ cấu trúc (" + (scobLow || structLow.toFixed(dec)) + "–" + entry + ").";
-    slWhy = "Khóa cắt lỗ an toàn dưới đáy bảo vệ (" + structLow.toFixed(dec) + ") & râu quét thanh khoản (" + (scobLow || structLow.toFixed(dec)) + ").";
+  } else if(prob >= 48 && !bearChoch){
+    action = "CHỜ MUA THĂM DÒ (BUY LIMIT)";
+    orderType = "BUY LIMIT TẠI " + entry;
+    cardBorder = "card p-5 border-2 border-amber-500";
+    actionBadge = "bg-amber-950 text-amber-300 border-amber-500";
+    reason = "Thị trường tích lũy (" + prob + "%). Chỉ khớp lệnh nếu giá hồi về đúng vùng SCOB/Cầu tại " + entry + ".";
   } else {
-    var supplyBot = scobFound ? scobLow : +(structHigh - range * 0.35).toFixed(dec);
-    if(supplyBot < curr) supplyBot = +(curr * 1.004).toFixed(dec);
-    entry = +supplyBot.toFixed(dec);
-    var slTop = scobFound ? Math.max(scobHigh, structHigh) : structHigh;
-    sl = +(slTop * 1.004).toFixed(dec);
-    var rkS = Math.max(Math.abs(sl - entry), minRisk);
-    tp1 = +(entry - rkS * 2.0).toFixed(dec);
-    tp2 = +(entry - rkS * 3.2).toFixed(dec);
-
-    if(curr > ma20) prob += 6;
-    prob = Math.min(94, prob);
-
-    var distPctS = Math.abs(curr - entry) / curr * 100;
-    if(distPctS <= 0.45){
-      action = "VÀO LỆNH BÁN NGAY (SHORT)";
-      orderType = "MARKET SELL NGAY TẠI " + entry;
-      cardBorder = "card p-5 border-2 border-rose-500";
-      actionBadge = "bg-rose-600 text-white border-rose-400";
-      reason = "Xu hướng giảm xác nhận (" + prob + "%). Giá đang chạm vùng Cung chuẩn " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
-    } else {
-      action = "KÊ LỆNH CHỜ BÁN (SELL LIMIT)";
-      orderType = "SELL LIMIT VÙNG CUNG " + entry;
-      cardBorder = "card p-5 border-2 border-rose-500/80";
-      actionBadge = "bg-rose-950 text-rose-300 border-rose-500";
-      reason = "Xu hướng giảm xác nhận (" + prob + "%). Kiên nhẫn kê lệnh chờ đón nhịp hồi lên vùng Cung chuẩn tại " + entry + ".";
-    }
-    entryWhy = "Khóa cứng tại giao điểm vùng Cung & Kháng cự cấu trúc (" + entry + ").";
-    slWhy = "Khóa cắt lỗ an toàn trên đỉnh bảo vệ (" + structHigh.toFixed(dec) + ") & râu quét thanh khoản.";
+    action = "ĐỨNG NGOÀI / CHỜ ĐẢO CHIỀU";
+    orderType = "KHÔNG MỞ VỊ THẾ MUA";
+    cardBorder = "card p-5 border-2 border-rose-600";
+    actionBadge = "bg-rose-950 text-rose-300 border-rose-500";
+    reason = "Cấu trúc đang suy yếu (" + prob + "%). Đứng ngoài bảo toàn vốn chờ tín hiệu Bullish CHoCH vượt trên " + flipMid + ".";
   }
 
   return {
-    sym: mkt.display, mkt: mkt, isFx: isFx, isLong: isLong, isIntraday: isIntraday, curr: +curr.toFixed(dec),
+    sym: mkt.display, mkt: mkt, isFx: isFx, isIntraday: isIntraday, curr: +curr.toFixed(dec),
     prob: prob, action: action, orderType: orderType, cardBorder: cardBorder, actionBadge: actionBadge, reason: reason,
-    entry: entry, sl: sl, tp1: tp1, tp2: tp2, candles: candles, entryWhy: entryWhy, slWhy: slWhy
+    entry: entry, sl: sl, tp1: tp1, tp2: tp2, candles: candles,
+    entryWhy: "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Hỗ trợ cấu trúc (" + scobLow + "–" + scobHigh + ").",
+    slWhy: "Khóa cắt lỗ an toàn dưới đáy bảo vệ (" + structLow.toFixed(dec) + ") & râu quét thanh khoản (" + scobLow + ")."
   };
 }
 
@@ -644,7 +617,6 @@ async function analyze(){
   st.classList.remove("hidden");
   st.innerHTML = "⏳ Đang quét dữ liệu khung <b>" + tfName(curTF) + "</b> cho <b>" + mkt.display + "</b>...";
 
-  var lockedDir = await getLockedBias(mkt);
   var candles = mkt.type === "VN" ? await fetchVnCandles(mkt.vnSym, curTF) : await fetchGlobalCandles(mkt, curTF);
   if(myToken !== reqToken) return;
 
@@ -654,12 +626,12 @@ async function analyze(){
   }
 
   var isIntraday = ["1","5","15","30","60","240"].indexOf(curTF) !== -1;
-  curPlan = buildPlan(mkt, candles, isIntraday, lockedDir);
+  curPlan = buildPlan(mkt, candles, isIntraday);
 
   st.classList.add("hidden");
   rb.classList.remove("hidden");
   document.getElementById("chart-title").innerText = mkt.display + " • Khung " + tfName(curTF);
-  document.getElementById("live-tick-info").innerText = "• Live " + new Date().toLocaleTimeString("vi-VN");
+  document.getElementById("live-tick-info").innerText = "• Chốt lúc " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
   drawChart(curPlan);
   startLive();
@@ -689,13 +661,12 @@ function showPlan(p){
   }
   p.qty = qty; p.volText = volText; p.mult = mult;
 
-  var dirSign = p.isLong ? 1 : -1;
   var feeRate = p.isFx ? 0.0004 : 0.0025;
   var fee = p.entry * mult * feeRate;
   var lossAmt = -(dist * mult + fee);
-  var profit1 = Math.abs(p.tp1 - p.entry) * mult - fee;
-  var profit2 = Math.abs(p.tp2 - p.entry) * mult - fee;
-  var nowPnl = ((p.curr - p.entry) * dirSign) * mult - fee;
+  var profit1 = (p.tp1 - p.entry) * mult - fee;
+  var profit2 = (p.tp2 - p.entry) * mult - fee;
+  var nowPnl = (p.curr - p.entry) * mult - fee;
 
   function fmt(val, isFx){
     var s = val >= 0 ? "+" : "-", a = Math.abs(val);
@@ -755,27 +726,15 @@ function drawChart(p){
   activeChart.timeScale().fitContent();
 }
 
-// --- KHỚP LỆNH + CHỐNG TRÙNG LẶP + GỬI TELEGRAM ---
+// --- KHỚP LỆNH + GỬI TELEGRAM + TỰ ĐỘNG GIÁM SÁT THOÁT LỆNH ---
 async function executeAndNotify(){
   if(!curPlan) return;
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
-
-  // Chặn lưu trùng cùng mã & cùng điểm Entry đang chạy
-  var isDup = logs.some(function(x){
-    return x.status === "OPEN" && x.sym === curPlan.sym && x.entry === curPlan.entry && (x.isLong !== false) === curPlan.isLong;
-  });
-  if(isDup){
-    alert("⚠️ Lệnh " + curPlan.sym + " tại điểm vào " + curPlan.entry + " đang chạy trong sổ rồi (đã tự chặn lưu trùng).");
-    return;
-  }
-
   var id = "ORD_" + Date.now();
   var order = {
     id: id,
     time: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
     sym: curPlan.sym,
     tf: tfName(curTF),
-    isLong: curPlan.isLong,
     signal: curPlan.action,
     isFx: curPlan.isFx,
     mult: curPlan.mult,
@@ -789,6 +748,7 @@ async function executeAndNotify(){
     tp1Notified: false
   };
 
+  var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
   logs.unshift(order);
   localStorage.setItem("alphadesk_v9_logs", JSON.stringify(logs));
   renderLogs();
@@ -823,7 +783,8 @@ async function closeOrderManually(id){
   renderLogs();
 
   if(target){
-    var pnlTxt = formatPnl(calcNetPnl(target), target.isFx);
+    var pnl = calcNetPnl(target);
+    var pnlTxt = formatPnl(pnl, target.isFx);
     var msg = "🟡 <b>[THOÁT LỆNH CHỦ ĐỘNG] " + target.sym + "</b>\n" +
               "• Giá vào: <code>" + target.entry + "</code> → Giá thoát: <code>" + target.curr + "</code>\n" +
               "• Kết quả Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>\n" +
@@ -845,10 +806,9 @@ function clearLogs(){
 }
 
 function calcNetPnl(o){
-  var dirSign = (o.isLong === false) ? -1 : 1;
   var feeRate = o.isFx ? 0.0004 : 0.0025;
   var fee = o.entry * o.mult * feeRate;
-  return ((o.curr - o.entry) * dirSign) * o.mult - fee;
+  return (o.curr - o.entry) * o.mult - fee;
 }
 
 function formatPnl(val, isFx){
@@ -856,6 +816,7 @@ function formatPnl(val, isFx){
   return isFx ? (s + "$" + a.toFixed(2)) : (s + Math.round(a).toLocaleString("vi-VN") + " đ");
 }
 
+// Tự động kiểm tra giá realtime cho cả lệnh hiện tại và các lệnh OPEN trong sổ
 async function tickLive(){
   if(!curPlan || !activeSeries) return;
   var snapToken = reqToken, snapSym = curPlan.sym;
@@ -882,21 +843,18 @@ async function tickLive(){
       updated = true;
       var pnl = calcNetPnl(o);
       var pnlTxt = formatPnl(pnl, o.isFx);
-      var isLong = (o.isLong !== false);
 
-      var hitSL = isLong ? (o.curr <= o.sl) : (o.curr >= o.sl);
-      var hitTP2 = isLong ? (o.curr >= o.tp2) : (o.curr <= o.tp2);
-      var hitTP1 = isLong ? (o.curr >= o.tp1) : (o.curr <= o.tp1);
-
-      if(hitSL){
+      if(o.curr <= o.sl){
         o.status = "CLOSED_SL";
         o.closedAt = new Date().toLocaleTimeString("vi-VN");
         await sendTelegramMessage("🔴 <b>[THOÁT LỆNH - CHẠM CẮT LỖ SL] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Giá hiện tại: <code>" + o.curr + "</code>\n• Lỗ ròng: <b>" + pnlTxt + "</b>");
-      } else if(hitTP2){
+      }
+      else if(o.curr >= o.tp2){
         o.status = "CLOSED_TP2";
         o.closedAt = new Date().toLocaleTimeString("vi-VN");
         await sendTelegramMessage("🎯 <b>[THOÁT LỆNH - ĐẠT CHỐT LỜI TP2] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP2: <code>" + o.tp2 + "</code>\n• Lãi ròng: <b>" + pnlTxt + "</b>");
-      } else if(hitTP1 && !o.tp1Notified){
+      }
+      else if(o.curr >= o.tp1 && !o.tp1Notified){
         o.tp1Notified = true;
         await sendTelegramMessage("💰 <b>[CẢNH BÁO CHẠM TP1] " + o.sym + "</b>\n• Giá đã đạt mục tiêu TP1 (<code>" + o.tp1 + "</code>). Bạn có thể chốt 50% khối lượng và dời SL về hòa vốn (<code>" + o.entry + "</code>)!\n• Lãi tạm tính: <b>" + pnlTxt + "</b>");
       }
@@ -922,7 +880,7 @@ async function syncFromSupabase(){
       logs.unshift({
         id: "SB_" + r.id,
         time: new Date(r.created_at).toLocaleTimeString("vi-VN"),
-        sym: r.symbol, tf: "4H", isLong: true, signal: r.recommendation, isFx: isFx,
+        sym: r.symbol, tf: "4H", signal: r.recommendation, isFx: isFx,
         mult: isFx ? 1 : 100000, volText: isFx ? "0.01 Lot" : "100 CP",
         entry: +r.entry_price, sl: +r.stop_loss, tp1: +r.take_profit, tp2: +(r.take_profit * 1.05).toFixed(2),
         curr: +r.current_price, status: "OPEN", tp1Notified: false
@@ -961,10 +919,6 @@ function renderLogs(){
     else if(o.status === "CLOSED_SL") badge = '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHẠM SL</span>';
     else badge = '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ ĐÃ THOÁT TAY</span>';
 
-    var sigClass = (o.isLong === false)
-      ? "bg-rose-950/70 text-rose-300 border-rose-800"
-      : "bg-emerald-950/70 text-emerald-300 border-emerald-800";
-
     var pnlStr = formatPnl(pnl, o.isFx);
     var actionBtns = o.status === "OPEN"
       ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">Thoát Lệnh</button>'
@@ -974,7 +928,7 @@ function renderLogs(){
     tbody.innerHTML += '<tr class="hover:bg-slate-900/70">' +
       '<td class="py-2.5 px-2 text-slate-400 font-mono">' + o.time + '</td>' +
       '<td class="py-2.5 px-2 font-bold text-white">' + o.sym + ' <span class="text-slate-400 font-normal">(' + o.tf + ')</span></td>' +
-      '<td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded border font-semibold ' + sigClass + '">' + o.signal + '</span></td>' +
+      '<td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-800 font-semibold">' + o.signal + '</span></td>' +
       '<td class="py-2.5 px-2 font-mono text-sky-400 font-bold">' + o.entry + '</td>' +
       '<td class="py-2.5 px-2 font-mono text-rose-400 font-bold">' + o.sl + '</td>' +
       '<td class="py-2.5 px-2 font-mono text-emerald-400">' + o.tp1 + ' / ' + o.tp2 + '</td>' +
