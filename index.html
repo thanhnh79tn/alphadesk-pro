@@ -49,7 +49,7 @@
     </div>
   </div>
 
-  <!-- CẤU HÌNH TELEGRAM -->
+  <!-- CẤU HÌNH TELEGRAM (ẨN/HIỆN KHI BẤM NÚT) -->
   <div id="tg-panel" class="hidden card p-4 mb-4 border-sky-700/70 bg-sky-950/20">
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
@@ -744,7 +744,7 @@ async function executeAndNotify(){
     tp1: curPlan.tp1,
     tp2: curPlan.tp2,
     curr: curPlan.curr,
-    status: "OPEN",
+    status: "OPEN", // OPEN | CLOSED_TP1 | CLOSED_TP2 | CLOSED_SL | CLOSED_MANUAL
     tp1Notified: false
   };
 
@@ -834,6 +834,7 @@ async function tickLive(){
   document.getElementById("live-tick-info").innerText = "• Live " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
 
+  // Kiểm tra điều kiện thoát lệnh tự động (Chạm SL, TP1, TP2) & bắn Telegram
   var logs = JSON.parse(localStorage.getItem("alphadesk_v9_logs") || "[]");
   var updated = false;
   for(var i = 0; i < logs.length; i++){
@@ -844,16 +845,19 @@ async function tickLive(){
       var pnl = calcNetPnl(o);
       var pnlTxt = formatPnl(pnl, o.isFx);
 
+      // 1. Chạm Cắt Lỗ (SL) -> Tự động thoát lệnh & báo Telegram
       if(o.curr <= o.sl){
         o.status = "CLOSED_SL";
         o.closedAt = new Date().toLocaleTimeString("vi-VN");
         await sendTelegramMessage("🔴 <b>[THOÁT LỆNH - CHẠM CẮT LỖ SL] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Giá hiện tại: <code>" + o.curr + "</code>\n• Lỗ ròng: <b>" + pnlTxt + "</b>");
       }
+      // 2. Đạt TP2 -> Tự động chốt toàn bộ & báo Telegram
       else if(o.curr >= o.tp2){
         o.status = "CLOSED_TP2";
         o.closedAt = new Date().toLocaleTimeString("vi-VN");
         await sendTelegramMessage("🎯 <b>[THOÁT LỆNH - ĐẠT CHỐT LỜI TP2] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP2: <code>" + o.tp2 + "</code>\n• Lãi ròng: <b>" + pnlTxt + "</b>");
       }
+      // 3. Chạm TP1 -> Báo chốt lời từng phần qua Telegram
       else if(o.curr >= o.tp1 && !o.tp1Notified){
         o.tp1Notified = true;
         await sendTelegramMessage("💰 <b>[CẢNH BÁO CHẠM TP1] " + o.sym + "</b>\n• Giá đã đạt mục tiêu TP1 (<code>" + o.tp1 + "</code>). Bạn có thể chốt 50% khối lượng và dời SL về hòa vốn (<code>" + o.entry + "</code>)!\n• Lãi tạm tính: <b>" + pnlTxt + "</b>");
