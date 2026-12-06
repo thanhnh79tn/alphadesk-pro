@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.9 — Timeframe Capital Allocator, Pending Order Fix & OANDA Stream</title>
+  <title>AlphaDeskPro V10.9 — $100 Capital Allocator, Pending Order Fix & OANDA Stream</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -117,7 +117,7 @@
     </div>
   </div>
 
-  <!-- QUẢN TRỊ VỐN, CHIA SỐ LỆNH, CHỌN 7 MÃ CHỐT & CHỌN KHUNG THỜI GIAN -->
+  <!-- QUẢN TRỊ VỐN ($100 MẶC ĐỊNH, 1 LỆNH, RỦI RO 2.5%), CHỌN 7 MÃ CHỐT & CHỌN KHUNG THỜI GIAN -->
   <div class="card p-4 mb-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-3 items-end">
       <div>
@@ -131,15 +131,15 @@
       <div>
         <label class="text-[11px] text-slate-400 block mb-1">Chia vốn tối đa (Số lệnh)</label>
         <select id="split-orders" onchange="recalc()" class="inp font-mono text-sm text-sky-300 font-bold">
-          <option value="1">1 Lệnh (100% vốn)</option>
-          <option value="2" selected>2 Lệnh (50% vốn / lệnh)</option>
+          <option value="1" selected>1 Lệnh (100% vốn)</option>
+          <option value="2">2 Lệnh (50% vốn / lệnh)</option>
           <option value="3">3 Lệnh (33.3% vốn / lệnh)</option>
           <option value="4">4 Lệnh (25% vốn / lệnh)</option>
         </select>
       </div>
       <div>
         <label class="text-[11px] text-slate-400 block mb-1">Rủi ro tối đa / Lệnh (%)</label>
-        <input id="risk-pct" type="number" step="0.1" value="1.5" onchange="recalc()" class="inp font-mono text-sm text-amber-400">
+        <input id="risk-pct" type="number" step="0.1" value="2.5" onchange="recalc()" class="inp font-mono text-sm text-amber-400">
       </div>
       <div>
         <label class="text-[11px] text-slate-400 block mb-1">Nhập Mã Tài Sản</label>
@@ -166,15 +166,15 @@
         <button onclick="pick('FPT')" class="px-3 py-1 rounded bg-sky-950/90 hover:bg-sky-800 text-sky-200 border border-sky-700/70 font-bold">💻 FPT</button>
       </div>
 
-      <!-- Thanh chọn Khung thời gian cố định trên cùng -->
+      <!-- Thanh chọn Khung thời gian cố định trên cùng (Mặc định 15m chuẩn cho vốn $100) -->
       <div class="flex flex-wrap items-center gap-1 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
         <span class="text-[11px] text-sky-400 font-bold mr-1">⏱️ Khung:</span>
         <button id="top-tf-1" onclick="setTF('1')" class="tf-btn tf-idle">1m</button>
         <button id="top-tf-5" onclick="setTF('5')" class="tf-btn tf-idle">5m</button>
-        <button id="top-tf-15" onclick="setTF('15')" class="tf-btn tf-idle">15m</button>
+        <button id="top-tf-15" onclick="setTF('15')" class="tf-btn tf-active">15m</button>
         <button id="top-tf-30" onclick="setTF('30')" class="tf-btn tf-idle">30m</button>
         <button id="top-tf-60" onclick="setTF('60')" class="tf-btn tf-idle">1H</button>
-        <button id="top-tf-240" onclick="setTF('240')" class="tf-btn tf-active">4H</button>
+        <button id="top-tf-240" onclick="setTF('240')" class="tf-btn tf-idle">4H</button>
         <button id="top-tf-D" onclick="setTF('D')" class="tf-btn tf-idle">1D</button>
         <button id="top-tf-W" onclick="setTF('W')" class="tf-btn tf-idle">1W</button>
       </div>
@@ -229,7 +229,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           <div id="tf-guide-15m" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
             <div class="flex justify-between items-center font-bold text-sky-300 mb-1">
-              <span>⚡ Khung 15m – 30m (Lướt sóng)</span>
+              <span>⚡ Khung 15m – 30m (Chuẩn vốn nhỏ)</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL ngắn</span>
             </div>
             <div id="tf-req-15m" class="font-mono font-bold text-white">--</div>
@@ -408,10 +408,10 @@
             <span class="text-xs text-slate-400 mr-1">Khung:</span>
             <button id="tf-1" onclick="setTF('1')" class="tf-btn tf-idle">1m</button>
             <button id="tf-5" onclick="setTF('5')" class="tf-btn tf-idle">5m</button>
-            <button id="tf-15" onclick="setTF('15')" class="tf-btn tf-idle">15m</button>
+            <button id="tf-15" onclick="setTF('15')" class="tf-btn tf-active">15m</button>
             <button id="tf-30" onclick="setTF('30')" class="tf-btn tf-idle">30m</button>
             <button id="tf-60" onclick="setTF('60')" class="tf-btn tf-idle">1H</button>
-            <button id="tf-240" onclick="setTF('240')" class="tf-btn tf-active">4H</button>
+            <button id="tf-240" onclick="setTF('240')" class="tf-btn tf-idle">4H</button>
             <button id="tf-D" onclick="setTF('D')" class="tf-btn tf-idle">1D</button>
             <button id="tf-W" onclick="setTF('W')" class="tf-btn tf-idle">1W</button>
           </div>
@@ -503,7 +503,7 @@
 // --- ĐỒNG HỒ, BỘ LỌC PHIÊN & KIỂM TRA ĐÓNG CỬA CUỐI TUẦN ---
 function isWeekendMarketClosed(){
   var now = new Date();
-  var day = now.getDay(); // 0 = Chủ nhật, 6 = Thứ 7
+  var day = now.getDay();
   var h = now.getHours() + now.getMinutes() / 60;
   if(day === 6 && h >= 4.0) return true;
   if(day === 0) return true;
@@ -554,7 +554,7 @@ function updateClockAndSession(){
 setInterval(updateClockAndSession, 1000);
 updateClockAndSession();
 
-var curPlan = null, curTF = "240", liveEnabled = true, liveTimer = null, liveWs = null;
+var curPlan = null, curTF = "15", liveEnabled = true, liveTimer = null, liveWs = null;
 var activeChart = null, activeSeries = null, reqToken = 0, isTicking = false;
 var masterBiasCache = {}, highImpactEvents = [];
 
@@ -720,7 +720,7 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.9</b>\nKết nối Telegram thành công! Bộ chia vốn đa khung & Trạng thái lệnh chờ PENDING đã kích hoạt.");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.9</b>\nKết nối Telegram thành công! Bộ chia vốn $100 (khung 15m) & Trạng thái lệnh chờ PENDING đã kích hoạt.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
@@ -780,7 +780,7 @@ function startWebSocketForPlan(p){
 
   if(p.mkt.binance){
     var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", "D": "1d", "W": "1w" };
-    var iv = map[curTF] || "4h";
+    var iv = map[curTF] || "15m";
     var wsSymbol = p.mkt.binance.toLowerCase();
     var wsUrl = "wss://stream.binance.com:9443/ws/" + wsSymbol + "@kline_" + iv;
     var isIntra = ["1","5","15","30","60","240"].indexOf(curTF) !== -1;
@@ -909,7 +909,7 @@ async function fetchTwelveDataCandles(symbol, tf){
   var tdKey = getTdKey();
   if(!tdKey || !symbol) return null;
   var map = { "1": "1min", "5": "5min", "15": "15min", "30": "30min", "60": "1h", "240": "4h", "D": "1day", "W": "1week" };
-  var iv = map[tf] || "4h";
+  var iv = map[tf] || "15min";
   var url = "https://api.twelvedata.com/time_series?symbol=" + encodeURIComponent(symbol) + "&interval=" + iv + "&outputsize=180&apikey=" + encodeURIComponent(tdKey);
   try {
     var j = await fetchWithTimeout(url, 4500);
@@ -1175,7 +1175,7 @@ async function fetchVnCandles(sym, tf){
 
 async function fetchSpotCandles(symbol, tf){
   var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", "D": "1d", "W": "1w" };
-  var iv = map[tf] || "4h";
+  var iv = map[tf] || "15m";
   var arr = await raceValidJson([
     "https://api.binance.com/api/v3/klines?symbol=" + symbol + "&interval=" + iv + "&limit=180",
     "https://data-api.binance.vision/api/v3/klines?symbol=" + symbol + "&interval=" + iv + "&limit=180"
@@ -1207,7 +1207,7 @@ async function fetchGlobalCandles(mkt, tf){
 
   var intervalMap = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "60m", "240": "60m", "D": "1d", "W": "1wk" };
   var rangeMap = { "1": "1d", "5": "5d", "15": "5d", "30": "1mo", "60": "1mo", "240": "3mo", "D": "1y", "W": "5y" };
-  var iv = intervalMap[tf] || "1d", rg = rangeMap[tf] || "1y";
+  var iv = intervalMap[tf] || "15m", rg = rangeMap[tf] || "5d";
 
   var t1 = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(mkt.yahoo) + "?interval=" + iv + "&range=" + rg;
   var t2 = "https://query2.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(mkt.yahoo) + "?interval=" + iv + "&range=" + rg;
@@ -1378,14 +1378,14 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   var prob = (bctc && bctc.score) ? Math.round(techProb * 0.65 + bctc.score * 0.35) : Math.max(60, passed * 10);
 
   var entry, sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason, isLimitOrder = false;
-  var minRisk = isFx ? curr * 0.003 : curr * 0.015;
+  var minRisk = isFx ? (isIntraday ? curr * 0.0006 : curr * 0.003) : curr * 0.015;
 
   if(isLong){
     var demandTop = scobFound ? scobHigh : +(structLow + range * 0.35).toFixed(dec);
-    if(demandTop > curr) demandTop = +(curr * (isFx ? 0.9945 : 0.985)).toFixed(dec);
+    if(demandTop > curr) demandTop = +(curr * (isFx ? (isIntraday ? 0.999 : 0.9945) : 0.985)).toFixed(dec);
     entry = +demandTop.toFixed(dec);
     var slAnchor = scobFound ? Math.min(scobLow, structLow) : structLow;
-    sl = +Math.max(slAnchor - atr14 * 0.35, slAnchor * (isFx ? 0.992 : 0.975)).toFixed(dec);
+    sl = +Math.max(slAnchor - atr14 * 0.35, slAnchor * (isFx ? (isIntraday ? 0.998 : 0.992) : 0.975)).toFixed(dec);
     var rk = Math.max(Math.abs(entry - sl), minRisk);
     tp1 = +(entry + rk * 2.0).toFixed(dec);
     tp2 = +(entry + rk * 3.2).toFixed(dec);
@@ -1399,7 +1399,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
       actionBadge = "bg-amber-950 text-amber-300 border-amber-500";
       isLimitOrder = distPct > 1.5;
       reason = "Kỹ thuật giữ xu hướng nhưng điểm BCTC thấp (" + bctc.score + "/100đ). Chỉ cân nhắc thăm dò tỷ trọng thấp tại " + entry + ", cắt lỗ chặt dưới " + sl + ".";
-    } else if(distPct <= (isFx ? 0.45 : 1.5)){
+    } else if(distPct <= (isFx ? (isIntraday ? 0.12 : 0.45) : 1.5)){
       action = "VÀO LỆNH MUA NGAY (LONG)";
       orderType = "MARKET BUY NGAY TẠI " + entry;
       cardBorder = "card p-5 border-2 border-emerald-500";
@@ -1418,7 +1418,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
     slWhy = "Khóa cắt lỗ an toàn dưới đáy bảo vệ (" + structLow.toFixed(dec) + ") & đệm biến động ATR(14).";
   } else {
     var supplyBot = scobFound ? scobLow : +(structHigh - range * 0.35).toFixed(dec);
-    if(supplyBot < curr) supplyBot = +(curr * 1.0055).toFixed(dec);
+    if(supplyBot < curr) supplyBot = +(curr * (isIntraday ? 1.001 : 1.0055)).toFixed(dec);
     entry = +supplyBot.toFixed(dec);
     var slTop = scobFound ? Math.max(scobHigh, structHigh) : structHigh;
     sl = +(slTop + atr14 * 0.35).toFixed(dec);
@@ -1427,7 +1427,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
     tp2 = +(entry - rkS * 3.2).toFixed(dec);
 
     var distPctS = Math.abs(curr - entry) / curr * 100;
-    if(distPctS <= 0.45){
+    if(distPctS <= (isIntraday ? 0.12 : 0.45)){
       action = "VÀO LỆNH BÁN NGAY (SHORT)";
       orderType = "MARKET SELL NGAY TẠI " + entry;
       cardBorder = "card p-5 border-2 border-rose-500";
@@ -1505,7 +1505,7 @@ async function analyze(){
 // --- CẬP NHẬT BỘ CHIA VỐN & GỢI Ý KHUNG THỜI GIAN PHÙ HỢP ---
 function updateCapitalAllocatorUI(p, totalCap, splitN, riskPct, dist){
   var capPerOrder = totalCap / splitN;
-  var riskPerOrder = totalCap * riskPct; // Rủi ro tính trên tổng vốn hoặc theo từng lệnh
+  var riskPerOrder = totalCap * riskPct;
   var fitBadge = document.getElementById("cap-tf-fit-badge");
 
   if(p.isFx){
@@ -1520,11 +1520,10 @@ function updateCapitalAllocatorUI(p, totalCap, splitN, riskPct, dist){
       fitBadge.innerText = "✅ ĐỦ VỐN ĐÁNH KHUNG " + tfName(curTF) + " (Tối thiểu $" + reqCapCurrentTF + ")";
       fitBadge.className = "px-3 py-1 rounded-lg text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-700";
     } else {
-      fitBadge.innerText = "⚠️ KHUNG " + tfName(curTF) + " CẦN TỐI THIỂU $" + reqCapCurrentTF + " — NÊN CHUYỂN KHUNG NHỎ HƠN";
+      fitBadge.innerText = "⚠️ KHUNG " + tfName(curTF) + " CẦN TỐI THIỂU $" + reqCapCurrentTF + " — NÊN CHUYỂN KHUNG 15m";
       fitBadge.className = "px-3 py-1 rounded-lg text-xs font-black bg-rose-950 text-rose-300 border border-rose-700";
     }
 
-    // Ước tính khoảng SL tiêu chuẩn của 4 nhóm khung theo từng loại tài sản
     var slStd = p.mkt.type === "GOLD" ? { m15: 2.5, h1: 6.0, h4: 18.0, d1: 45.0 }
               : (p.mkt.type === "OIL" ? { m15: 0.25, h1: 0.60, h4: 1.50, d1: 3.50 }
               : (p.mkt.type === "CRYPTO" ? { m15: 250, h1: 650, h4: 1800, d1: 4500 }
@@ -1532,12 +1531,12 @@ function updateCapitalAllocatorUI(p, totalCap, splitN, riskPct, dist){
 
     function calcMinCap(slVal){
       var lossMinLot = slVal * p.mkt.contract * minStep;
-      return Math.max(20, Math.ceil(lossMinLot / riskPct));
+      return Math.max(20, Math.ceil((lossMinLot / riskPct) * splitN));
     }
 
     var c15 = calcMinCap(slStd.m15), c1h = calcMinCap(slStd.h1), c4h = calcMinCap(slStd.h4), cd1 = calcMinCap(slStd.d1);
     document.getElementById("tf-req-15m").innerText = "Vốn tối thiểu: $" + c15 + " (0.01 " + p.mkt.unitName + ")";
-    document.getElementById("tf-note-15m").innerText = (totalCap >= c15 ? "✅ Phù hợp vốn hiện tại ($" + totalCap + ")" : "❌ Thiếu vốn") + " • SL chuẩn ~" + slStd.m15 + " giá";
+    document.getElementById("tf-note-15m").innerText = (totalCap >= c15 ? "✅ Chuẩn nhất cho vốn $" + totalCap : "❌ Thiếu vốn") + " • SL chuẩn ~" + slStd.m15 + " giá";
 
     document.getElementById("tf-req-1h").innerText = "Vốn tối thiểu: $" + c1h + " (0.01 " + p.mkt.unitName + ")";
     document.getElementById("tf-note-1h").innerText = (totalCap >= c1h ? "✅ Phù hợp vốn hiện tại ($" + totalCap + ")" : "⚠️ Cần thêm vốn") + " • SL chuẩn ~" + slStd.h1 + " giá";
@@ -1569,8 +1568,8 @@ function updateCapitalAllocatorUI(p, totalCap, splitN, riskPct, dist){
 function showPlan(p){
   var fxCap = +document.getElementById("cap-fx").value || 100;
   var vnCap = +document.getElementById("cap-vn").value || 500000000;
-  var splitN = +document.getElementById("split-orders").value || 2;
-  var r = (+document.getElementById("risk-pct").value || 1.5)/100;
+  var splitN = +document.getElementById("split-orders").value || 1;
+  var r = (+document.getElementById("risk-pct").value || 2.5)/100;
   var dist = Math.abs(p.entry - p.sl) || 0.0001;
 
   updateCapitalAllocatorUI(p, p.isFx ? fxCap : vnCap, splitN, r, dist);
@@ -1874,7 +1873,6 @@ async function applyRealtimePrice(rawClose, srcTag){
       updated = true;
       var isLong = (o.isLong !== false);
 
-      // 1. Nếu là lệnh chờ PENDING: kiểm tra giá đã chạm đúng vùng Entry chưa
       if(o.status === "PENDING"){
         var triggered = isLong ? (o.curr <= o.entry) : (o.curr >= o.entry);
         if(triggered){
@@ -1884,7 +1882,6 @@ async function applyRealtimePrice(rawClose, srcTag){
         continue;
       }
 
-      // 2. Nếu lệnh đang OPEN: kiểm tra SL, TP1 (dời SL hòa vốn) và TP2
       var pnlTxt = formatPnl(calcNetPnl(o), o.isFx);
       var hitSL = isLong ? (o.curr <= o.sl) : (o.curr >= o.sl);
       var hitTP2 = isLong ? (o.curr >= o.tp2) : (o.curr <= o.tp2);
@@ -1939,7 +1936,7 @@ async function syncFromSupabase(){
       var isLimit = (r.recommendation || "").indexOf("LIMIT") !== -1;
       logs.unshift({
         id: "SB_" + r.id, time: new Date(r.created_at).toLocaleTimeString("vi-VN"),
-        sym: r.symbol, tf: "4H", isLong: true, signal: r.recommendation, isFx: isFx,
+        sym: r.symbol, tf: "15m", isLong: true, signal: r.recommendation, isFx: isFx,
         mult: isFx ? 1 : 100000, volText: isFx ? "0.01 Lot" : "100 CP",
         entry: +r.entry_price, sl: +r.stop_loss, tp1: +r.take_profit, tp2: +(r.take_profit * 1.05).toFixed(2),
         curr: +r.current_price, status: isLimit ? "PENDING" : "OPEN", tp1Notified: false, beMoved: false
