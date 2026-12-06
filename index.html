@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.7 — WebSocket Realtime, Paper Trading CSV & BCTC Audit</title>
+  <title>AlphaDeskPro V10.9 — Timeframe Capital Allocator, Pending Order Fix & OANDA Stream</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -29,10 +29,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.7 WEBSOCKET & PAPER REPORT
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.9 CAPITAL MATRIX & PENDING FIX
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • WebSocket Tick • Quét Tin 24/24 • Thẩm Định BCTC • Xuất Báo Cáo Lãi/Lỗ CSV</p>
+        <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Bộ Chia Vốn Theo Khung • Chuẩn Giá OANDA • Thẩm Định BCTC • Báo Cáo CSV</p>
       </div>
     </div>
 
@@ -43,6 +43,9 @@
       <span id="data-source-badge" class="px-3 py-1.5 rounded-lg bg-slate-900 text-emerald-400 border border-slate-700 font-semibold">
         ● Nguồn: WebSocket Tick
       </span>
+      <button onclick="toggleApiModal()" id="btn-api-status" class="px-3 py-1.5 rounded-lg bg-amber-950 text-amber-300 border border-amber-700 font-bold cursor-pointer">
+        🔑 Nguồn Giá OANDA (API Key)
+      </button>
       <button onclick="toggleTgModal()" id="btn-tg-status" class="px-3 py-1.5 rounded-lg bg-sky-950 text-sky-300 border border-sky-700 font-bold cursor-pointer">
         ✈️ Cài Đặt Telegram
       </button>
@@ -65,11 +68,35 @@
     <span id="spread-warning" class="font-semibold text-emerald-400">✓ Điều kiện Spread & Thanh khoản bình thường</span>
   </div>
 
+  <!-- CẤU HÌNH NGUỒN GIÁ OANDA / FINNHUB / TWELVE DATA -->
+  <div id="api-panel" class="hidden card p-4 mb-4 border-amber-700/70 bg-amber-950/20">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+      <div>
+        <h3 class="text-sm font-bold text-amber-300">🔑 Kết Nối Luồng Giá Vàng (OANDA:XAU_USD) & Dầu (WTI) Khớp Từng Giây Với TradingView</h3>
+        <p class="text-[11px] text-slate-400">Nhập API Key miễn phí từ <b>Finnhub.io</b> (WebSocket OANDA:XAU_USD) hoặc <b>Twelve Data</b> (hoặc cả hai). Lưu cục bộ ngay trên trình duyệt của bạn.</p>
+      </div>
+      <button onclick="toggleApiModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+      <div class="md:col-span-5">
+        <label class="text-[11px] text-slate-400 block mb-1">Finnhub API Key (WebSocket OANDA:XAU_USD & Dầu WTI)</label>
+        <input id="fh-key" type="password" placeholder="Dán API Key miễn phí từ finnhub.io..." class="inp font-mono text-xs">
+      </div>
+      <div class="md:col-span-5">
+        <label class="text-[11px] text-slate-400 block mb-1">Twelve Data API Key (Nến chuẩn XAU/USD & WTI/USD)</label>
+        <input id="td-key" type="password" placeholder="Dán API Key miễn phí từ twelvedata.com..." class="inp font-mono text-xs">
+      </div>
+      <div class="md:col-span-2 flex gap-2">
+        <button onclick="saveMarketApiKeys()" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">💾 Lưu & Kích Hoạt</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CẤU HÌNH TELEGRAM -->
   <div id="tg-panel" class="hidden card p-4 mb-4 border-sky-700/70 bg-sky-950/20">
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
-        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu Vào, Dời SL Hòa Vốn & Thoát Lệnh Tự Động</h3>
+        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu Vào, Khớp Lệnh Chờ, Dời SL Hòa Vốn & Thoát Lệnh</h3>
         <p class="text-[11px] text-slate-400">Lưu cục bộ trên trình duyệt của bạn. Tự động báo tin khi Khớp lệnh, khi chạm TP1 (tự dời SL về hòa vốn) và khi chạm TP2 / SL.</p>
       </div>
       <button onclick="toggleTgModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
@@ -90,16 +117,25 @@
     </div>
   </div>
 
-  <!-- QUẢN TRỊ VỐN, CHỌN 7 MÃ CHỐT & CHỌN KHUNG THỜI GIAN LUÔN HIỂN THỊ -->
+  <!-- QUẢN TRỊ VỐN, CHIA SỐ LỆNH, CHỌN 7 MÃ CHỐT & CHỌN KHUNG THỜI GIAN -->
   <div class="card p-4 mb-4">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-3 items-end">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-3 items-end">
       <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Vốn Quốc Tế / Vàng / BTC / Dầu ($)</label>
-        <input id="cap-fx" type="number" value="10000" onchange="recalc()" class="inp font-mono text-sm">
+        <label class="text-[11px] text-slate-400 block mb-1">Vốn Quốc Tế / Vàng / BTC ($)</label>
+        <input id="cap-fx" type="number" value="100" onchange="recalc()" class="inp font-mono text-sm">
       </div>
       <div>
         <label class="text-[11px] text-slate-400 block mb-1">Vốn Chứng Khoán VN (đ)</label>
         <input id="cap-vn" type="number" value="500000000" onchange="recalc()" class="inp font-mono text-sm">
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400 block mb-1">Chia vốn tối đa (Số lệnh)</label>
+        <select id="split-orders" onchange="recalc()" class="inp font-mono text-sm text-sky-300 font-bold">
+          <option value="1">1 Lệnh (100% vốn)</option>
+          <option value="2" selected>2 Lệnh (50% vốn / lệnh)</option>
+          <option value="3">3 Lệnh (33.3% vốn / lệnh)</option>
+          <option value="4">4 Lệnh (25% vốn / lệnh)</option>
+        </select>
       </div>
       <div>
         <label class="text-[11px] text-slate-400 block mb-1">Rủi ro tối đa / Lệnh (%)</label>
@@ -177,6 +213,55 @@
           <button onclick="executeAndNotify()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer shadow-lg">
             🔔 Khớp Lệnh Thử Nghiệm + Lưu Báo Cáo
           </button>
+        </div>
+      </div>
+
+      <!-- BỘ TÍNH CHIA VỐN & ĐỊNH MỨC VỐN TỐI THIỂU THEO KHUNG THỜI GIAN -->
+      <div class="bg-slate-950/95 border border-amber-800/70 rounded-xl p-4 mb-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-black uppercase text-amber-300">🧮 BỘ TÍNH CHIA VỐN ĐA LỆNH & GỢI Ý KHUNG THỜI GIAN PHÙ HỢP</span>
+            <p id="cap-alloc-summary" class="text-[11px] text-slate-300 mt-0.5">--</p>
+          </div>
+          <span id="cap-tf-fit-badge" class="px-3 py-1 rounded-lg text-xs font-black border">--</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div id="tf-guide-15m" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center font-bold text-sky-300 mb-1">
+              <span>⚡ Khung 15m – 30m (Lướt sóng)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL ngắn</span>
+            </div>
+            <div id="tf-req-15m" class="font-mono font-bold text-white">--</div>
+            <div id="tf-note-15m" class="text-[10px] text-slate-400 mt-1">--</div>
+          </div>
+
+          <div id="tf-guide-1h" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center font-bold text-emerald-300 mb-1">
+              <span>🔥 Khung 1H (Trong ngày)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL trung bình</span>
+            </div>
+            <div id="tf-req-1h" class="font-mono font-bold text-white">--</div>
+            <div id="tf-note-1h" class="text-[10px] text-slate-400 mt-1">--</div>
+          </div>
+
+          <div id="tf-guide-4h" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center font-bold text-amber-300 mb-1">
+              <span>🛡️ Khung 4H (Swing chuẩn)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL rộng</span>
+            </div>
+            <div id="tf-req-4h" class="font-mono font-bold text-white">--</div>
+            <div id="tf-note-4h" class="text-[10px] text-slate-400 mt-1">--</div>
+          </div>
+
+          <div id="tf-guide-1d" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center font-bold text-purple-300 mb-1">
+              <span>🏛️ Khung 1D (Trung hạn)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL lớn</span>
+            </div>
+            <div id="tf-req-1d" class="font-mono font-bold text-white">--</div>
+            <div id="tf-note-1d" class="text-[10px] text-slate-400 mt-1">--</div>
+          </div>
         </div>
       </div>
 
@@ -270,19 +355,19 @@
         </div>
         <div class="bg-slate-950 p-3 rounded-xl border border-amber-900/60 flex justify-between items-center">
           <div>
-            <div class="text-[10px] text-amber-400 font-bold">KHỐI LƯỢNG VÀO CHUẨN</div>
+            <div class="text-[10px] text-amber-400 font-bold">KHỐI LƯỢNG VÀO CHUẨN (1 LỆNH)</div>
             <div id="r-vol" class="text-lg font-mono font-bold text-amber-400">--</div>
           </div>
-          <span class="text-[10px] text-slate-400 text-right">Tự động chia<br>theo % rủi ro<br>Đã tính phí/spread</span>
+          <span id="r-vol-note" class="text-[10px] text-slate-400 text-right">Đã chia theo<br>số lệnh & % rủi ro</span>
         </div>
       </div>
 
       <!-- DỰ TOÁN LÃI / LỖ -->
       <div class="bg-slate-950/90 border border-indigo-900/60 rounded-xl p-3.5 mb-4">
-        <div class="text-[11px] font-bold text-indigo-300 uppercase mb-2">💰 Dự Toán Lãi / Lỗ Nếu Khớp Đúng Điểm Chốt (Đã Trừ Phí/Spread Sàn)</div>
+        <div class="text-[11px] font-bold text-indigo-300 uppercase mb-2">💰 Dự Toán Lãi / Lỗ Mỗi Lệnh Nếu Khớp Đúng Điểm Chốt (Đã Trừ Phí/Spread Sàn)</div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-            <div class="text-slate-400 text-[11px]">Lãi/Lỗ hiện tại (theo giá Live):</div>
+            <div class="text-slate-400 text-[11px]">Lãi/Lỗ nếu khớp tại giá hiện tại:</div>
             <div id="pnl-now" class="text-base font-mono font-bold mt-0.5">--</div>
           </div>
           <div class="p-2.5 rounded-lg bg-rose-950/30 border border-rose-900/50">
@@ -366,7 +451,7 @@
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
         <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Nghiệm (Paper Trading) & Xuất Báo Cáo Kiểm Chứng</h2>
-        <p class="text-xs text-slate-400">Ghi nhận mọi lệnh thử nghiệm, tự động dời SL hòa vốn khi chạm TP1, lưu đám mây Supabase và xuất file Excel (CSV) để đánh giá hiệu quả trước khi vào tiền thật.</p>
+        <p class="text-xs text-slate-400">Lệnh chờ (Limit) chỉ bắt đầu tính lãi/lỗ sau khi giá thị trường chạm đúng điểm Entry. Tự động dời SL hòa vốn khi chạm TP1 và xuất báo cáo CSV.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button onclick="exportReportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer shadow">📥 Xuất Báo Cáo Excel (CSV)</button>
@@ -377,11 +462,11 @@
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 text-xs">
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tổng Lãi/Lỗ Quốc Tế (Vàng/BTC/Dầu)</div>
+        <div class="text-slate-400">Tổng Lãi/Lỗ Quốc Tế (Đã Khớp)</div>
         <div id="stat-pnl-fx" class="text-xl font-mono font-black text-emerald-400 mt-1">$0.00</div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Tổng Lãi/Lỗ Chứng Khoán VN (TCB/HPG/MWG/FPT)</div>
+        <div class="text-slate-400">Tổng Lãi/Lỗ Chứng Khoán VN (Đã Khớp)</div>
         <div id="stat-pnl-vn" class="text-xl font-mono font-black text-emerald-400 mt-1">0 đ</div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
@@ -389,8 +474,8 @@
         <div id="stat-winrate" class="text-xl font-mono font-black text-sky-400 mt-1">0% (0/0)</div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Trạng Thái Lệnh Đang Chạy</div>
-        <div id="stat-active" class="text-xl font-mono font-black text-amber-400 mt-1">0 lệnh mở</div>
+        <div class="text-slate-400">Trạng Thái Lệnh Đang Chạy / Chờ</div>
+        <div id="stat-active" class="text-xl font-mono font-black text-amber-400 mt-1">0 lệnh</div>
       </div>
     </div>
 
@@ -415,7 +500,17 @@
   </div>
 
 <script>
-// --- ĐỒNG HỒ & BỘ LỌC PHIÊN GIAO DỊCH / CẢNH BÁO SPREAD ---
+// --- ĐỒNG HỒ, BỘ LỌC PHIÊN & KIỂM TRA ĐÓNG CỬA CUỐI TUẦN ---
+function isWeekendMarketClosed(){
+  var now = new Date();
+  var day = now.getDay(); // 0 = Chủ nhật, 6 = Thứ 7
+  var h = now.getHours() + now.getMinutes() / 60;
+  if(day === 6 && h >= 4.0) return true;
+  if(day === 0) return true;
+  if(day === 1 && h < 5.0) return true;
+  return false;
+}
+
 function updateClockAndSession(){
   var now = new Date();
   document.getElementById("clock").innerText = now.toLocaleTimeString("vi-VN");
@@ -424,7 +519,12 @@ function updateClockAndSession(){
   var sessBadge = document.getElementById("session-badge");
   var spreadWarn = document.getElementById("spread-warning");
 
-  if(h >= 4.0 && h < 5.5){
+  if(isWeekendMarketClosed()){
+    sessBadge.innerText = "⏸ Nghỉ Cuối Tuần (Mở lại 05:00 T2)";
+    sessBadge.className = "px-3 py-1.5 rounded-lg bg-amber-950 text-amber-300 border border-amber-700 font-bold";
+    spreadWarn.innerText = "⏸ Sàn Vàng/Dầu/Forex nghỉ cuối tuần (mở cửa 05:00 sáng Thứ Hai VN) • Bitcoin chạy 24/7";
+    spreadWarn.className = "font-semibold text-amber-400";
+  } else if(h >= 4.0 && h < 5.5){
     sessBadge.innerText = "🛑 Giao Phiên Sáng Sớm";
     sessBadge.className = "px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 border border-rose-700 font-bold";
     spreadWarn.innerText = "🛑 CẢNH BÁO GIÃN SPREAD MẠNH (04:00–05:30 VN) — Không nên vào lệnh thị trường!";
@@ -465,7 +565,38 @@ try {
   }
 } catch(e){}
 
-// --- HÀM ĐUA TỐC ĐỘ CÓ KIỂM TRA DỮ LIỆU HỢP LỆ & TIMEOUT CHỐNG TREO ---
+// --- QUẢN LÝ API KEY FINNHUB & TWELVE DATA ---
+function getFhKey(){ return (localStorage.getItem("alphadesk_fh_key") || "").trim(); }
+function getTdKey(){ return (localStorage.getItem("alphadesk_td_key") || "").trim(); }
+
+function loadMarketApiKeys(){
+  document.getElementById("fh-key").value = getFhKey();
+  document.getElementById("td-key").value = getTdKey();
+  updateApiBadge();
+}
+
+function updateApiBadge(){
+  var fh = getFhKey(), td = getTdKey();
+  var btn = document.getElementById("btn-api-status");
+  if(fh || td){
+    btn.innerText = "🔑 OANDA Stream: ĐÃ BẬT";
+    btn.className = "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold cursor-pointer";
+  } else {
+    btn.innerText = "🔑 Nguồn Giá OANDA (API Key)";
+    btn.className = "px-3 py-1.5 rounded-lg bg-amber-950 text-amber-300 border border-amber-700 font-bold cursor-pointer";
+  }
+}
+
+function toggleApiModal(){ document.getElementById("api-panel").classList.toggle("hidden"); }
+
+function saveMarketApiKeys(){
+  localStorage.setItem("alphadesk_fh_key", document.getElementById("fh-key").value.trim());
+  localStorage.setItem("alphadesk_td_key", document.getElementById("td-key").value.trim());
+  updateApiBadge();
+  toggleApiModal();
+  analyze();
+}
+
 function fetchWithTimeout(url, ms){
   return new Promise(function(resolve, reject){
     var timer = setTimeout(function(){ reject(new Error("timeout")); }, ms || 4500);
@@ -543,7 +674,6 @@ async function loadHighImpactCalendar(){
 loadHighImpactCalendar();
 setInterval(loadHighImpactCalendar, 180000);
 
-// --- TỰ ĐỘNG QUÉT TIN TỨC 24/24 MỖI 60 GIÂY ---
 setInterval(function(){
   if(liveEnabled){
     var raw = document.getElementById("sym-inp").value.trim().toUpperCase();
@@ -590,12 +720,12 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.7</b>\nKết nối Telegram thành công! Luồng WebSocket đồng tốc TradingView & Xuất báo cáo CSV đã sẵn sàng.");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.9</b>\nKết nối Telegram thành công! Bộ chia vốn đa khung & Trạng thái lệnh chờ PENDING đã kích hoạt.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
 
-// --- REALTIME WEBSOCKET (<100ms ĐỒNG TỐC TRADINGVIEW) & POLLING ---
+// --- REALTIME WEBSOCKET ---
 function toggleLive(){
   liveEnabled = !liveEnabled;
   var btn = document.getElementById("btn-live");
@@ -615,44 +745,79 @@ function closeWebSocket(){
 
 function startWebSocketForPlan(p){
   closeWebSocket();
-  if(!liveEnabled || !p || !p.mkt.binance) return;
-  var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", "D": "1d", "W": "1w" };
-  var iv = map[curTF] || "4h";
-  var wsSymbol = p.mkt.binance.toLowerCase();
-  var wsUrl = "wss://stream.binance.com:9443/ws/" + wsSymbol + "@kline_" + iv;
-  var isIntra = ["1","5","15","30","60","240"].indexOf(curTF) !== -1;
+  if(!liveEnabled || !p) return;
+  var fhKey = getFhKey();
 
-  try {
-    liveWs = new WebSocket(wsUrl);
-    liveWs.onopen = function(){
-      var b = document.getElementById("ws-live-badge");
-      if(b) b.innerText = "● WS REALTIME (<100ms)";
-    };
-    liveWs.onmessage = function(ev){
-      if(!curPlan || !activeSeries || !liveEnabled) return;
-      try {
-        var msg = JSON.parse(ev.data);
-        if(!msg.k) return;
-        var k = msg.k;
-        var ts = Math.floor(k.t / 1000);
-        var bar = {
-          time: isIntra ? ts : new Date(ts*1000).toISOString().slice(0,10),
-          open: +k.o, high: +k.h, low: +k.l, close: +k.c
-        };
-        activeSeries.update(bar);
-        applyRealtimePrice(+k.c, "WS");
-      } catch(e){}
-    };
-  } catch(e){}
+  if(fhKey && p.mkt.finnhub){
+    try {
+      liveWs = new WebSocket("wss://ws.finnhub.io?token=" + encodeURIComponent(fhKey));
+      liveWs.onopen = function(){
+        liveWs.send(JSON.stringify({ type: "subscribe", symbol: p.mkt.finnhub }));
+        var b = document.getElementById("ws-live-badge");
+        if(b) b.innerText = "● OANDA WS (<100ms)";
+      };
+      liveWs.onmessage = function(ev){
+        if(!curPlan || !activeSeries || !liveEnabled) return;
+        try {
+          var msg = JSON.parse(ev.data);
+          if(msg.type === "trade" && Array.isArray(msg.data) && msg.data.length){
+            var lastTrade = msg.data[msg.data.length - 1];
+            var price = +lastTrade.p;
+            var lastBar = curPlan.candles[curPlan.candles.length - 1];
+            if(lastBar){
+              lastBar.close = price;
+              if(price > lastBar.high) lastBar.high = price;
+              if(price < lastBar.low) lastBar.low = price;
+              activeSeries.update(lastBar);
+            }
+            applyRealtimePrice(price, "OANDA");
+          }
+        } catch(e){}
+      };
+      return;
+    } catch(e){}
+  }
+
+  if(p.mkt.binance){
+    var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", "D": "1d", "W": "1w" };
+    var iv = map[curTF] || "4h";
+    var wsSymbol = p.mkt.binance.toLowerCase();
+    var wsUrl = "wss://stream.binance.com:9443/ws/" + wsSymbol + "@kline_" + iv;
+    var isIntra = ["1","5","15","30","60","240"].indexOf(curTF) !== -1;
+
+    try {
+      liveWs = new WebSocket(wsUrl);
+      liveWs.onopen = function(){
+        var b = document.getElementById("ws-live-badge");
+        if(b) b.innerText = "● WS REALTIME (<100ms)";
+      };
+      liveWs.onmessage = function(ev){
+        if(!curPlan || !activeSeries || !liveEnabled) return;
+        try {
+          var msg = JSON.parse(ev.data);
+          if(!msg.k) return;
+          var k = msg.k;
+          var ts = Math.floor(k.t / 1000);
+          var bar = {
+            time: isIntra ? ts : new Date(ts*1000).toISOString().slice(0,10),
+            open: +k.o, high: +k.h, low: +k.l, close: +k.c
+          };
+          activeSeries.update(bar);
+          applyRealtimePrice(+k.c, "WS");
+        } catch(e){}
+      };
+    } catch(e){}
+  }
 }
 
 function startLive(){
   stopLive();
   if(!liveEnabled) return;
-  if(curPlan && curPlan.mkt.binance){
+  if(curPlan){
     startWebSocketForPlan(curPlan);
   }
-  liveTimer = setInterval(tickLive, curPlan && curPlan.mkt.binance ? 5000 : 1500);
+  var hasWs = curPlan && ((getFhKey() && curPlan.mkt.finnhub) || curPlan.mkt.binance);
+  liveTimer = setInterval(tickLive, hasWs ? 6000 : 1500);
 }
 
 function stopLive(){
@@ -677,17 +842,53 @@ function recalc(){ if(curPlan) showPlan(curPlan); }
 function detectMarket(raw){
   var s = raw.replace(/\s+/g, "").toUpperCase();
   if(s === "TECHCOMBANK" || s === "TCBANK") s = "TCB";
+  var hasProKey = !!(getFhKey() || getTdKey());
 
-  if(s.indexOf("XAU") !== -1 || s === "GOLD" || s === "VANG") return { type: "GOLD", display: "XAU/USD", binance: "PAXGUSDT", yahoo: "GC=F", stooq: "xauusd", contract: 100, dec: 2, unitName: "Lot", src: "WebSocket Realtime (<100ms)", newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất", enNewsQuery: "XAUUSD gold price Federal Reserve" };
-  if(s === "USOIL" || s === "WTI" || s === "OIL" || s === "DAU") return { type: "OIL", display: "USOIL", yahoo: "CL=F", yahoo2: "USO", stooq: "cl.f", contract: 1000, dec: 2, unitName: "Lot", src: "WTI Crude Multi-Stream", newsQuery: "giá dầu thô WTI OPEC", enNewsQuery: "WTI crude oil price OPEC" };
-  if(s.indexOf("BTC") !== -1 || s === "BITCOIN") return { type: "CRYPTO", display: "BTC/USD", binance: "BTCUSDT", yahoo: "BTC-USD", contract: 1, dec: 1, unitName: "BTC", src: "WebSocket Realtime (<100ms)", newsQuery: "Bitcoin BTC tiền điện tử ETF", enNewsQuery: "Bitcoin BTC crypto market news" };
+  if(s.indexOf("XAU") !== -1 || s === "GOLD" || s === "VANG"){
+    return {
+      type: "GOLD", display: "XAU/USD",
+      finnhub: "OANDA:XAU_USD", twelveData: "XAU/USD",
+      binance: "PAXGUSDT", yahoo: "GC=F", stooq: "xauusd",
+      contract: 100, dec: 2, unitName: "Lot",
+      src: hasProKey ? "OANDA:XAU_USD (Khớp TradingView)" : "Binance Spot (Thêm API Key để dùng OANDA)",
+      newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất", enNewsQuery: "XAUUSD gold price Federal Reserve"
+    };
+  }
+  if(s === "USOIL" || s === "WTI" || s === "OIL" || s === "DAU"){
+    return {
+      type: "OIL", display: "USOIL",
+      finnhub: "OANDA:WTICO_USD", twelveData: "WTI/USD",
+      yahoo: "CL=F", stooq: "cl.f",
+      contract: 1000, dec: 2, unitName: "Lot",
+      src: hasProKey ? "OANDA:WTI Oil (Khớp TradingView)" : "WTI Crude Multi-Stream",
+      newsQuery: "giá dầu thô WTI OPEC", enNewsQuery: "WTI crude oil price OPEC"
+    };
+  }
+  if(s.indexOf("BTC") !== -1 || s === "BITCOIN"){
+    return {
+      type: "CRYPTO", display: "BTC/USD",
+      finnhub: "BINANCE:BTCUSDT", twelveData: "BTC/USD",
+      binance: "BTCUSDT", yahoo: "BTC-USD",
+      contract: 1, dec: 1, unitName: "BTC",
+      src: "Binance WebSocket (<50ms)",
+      newsQuery: "Bitcoin BTC tiền điện tử ETF", enNewsQuery: "Bitcoin BTC crypto market news"
+    };
+  }
 
   var fxClean = s.replace("/", "");
   var fxPairs = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD"];
   if(fxPairs.indexOf(fxClean) !== -1 || s.indexOf("/") !== -1){
     var disp = fxClean.length === 6 ? (fxClean.slice(0,3) + "/" + fxClean.slice(3)) : s;
     var isJpy = fxClean.indexOf("JPY") !== -1;
-    return { type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3), yahoo: fxClean + "=X", stooq: fxClean.toLowerCase(), contract: isJpy ? 650 : 100000, dec: isJpy ? 3 : 5, unitName: "Lot", src: "Forex Multi-Stream", newsQuery: "tỷ giá " + disp + " ngân hàng trung ương", enNewsQuery: fxClean + " forex central bank news" };
+    var oandaSym = fxClean.length === 6 ? ("OANDA:" + fxClean.slice(0,3) + "_" + fxClean.slice(3)) : "";
+    return {
+      type: "FOREX", display: disp, fxBase: fxClean.slice(0,3), fxQuote: fxClean.slice(3),
+      finnhub: oandaSym, twelveData: disp,
+      yahoo: fxClean + "=X", stooq: fxClean.toLowerCase(),
+      contract: isJpy ? 650 : 100000, dec: isJpy ? 3 : 5, unitName: "Lot",
+      src: hasProKey ? (oandaSym + " Stream") : "Forex Multi-Stream",
+      newsQuery: "tỷ giá " + disp + " ngân hàng trung ương", enNewsQuery: fxClean + " forex central bank news"
+    };
   }
   var vnSym = s === "VN-INDEX" ? "VNINDEX" : s;
   var vnNames = {
@@ -701,6 +902,52 @@ function detectMarket(raw){
     type: "VN", display: vnSym, vnSym: vnSym, companyName: vnNames[vnSym] || ("Doanh nghiệp niêm yết " + vnSym),
     contract: 1000, dec: 2, unitName: "CP", src: "HOSE/HNX + BCTC Finfo", newsQuery: (vnNames[vnSym] || ("cổ phiếu " + vnSym)) + " báo cáo tài chính"
   };
+}
+
+// --- LẤY DỮ LIỆU NẾN CHUẨN OANDA QUA TWELVE DATA & FINNHUB ---
+async function fetchTwelveDataCandles(symbol, tf){
+  var tdKey = getTdKey();
+  if(!tdKey || !symbol) return null;
+  var map = { "1": "1min", "5": "5min", "15": "15min", "30": "30min", "60": "1h", "240": "4h", "D": "1day", "W": "1week" };
+  var iv = map[tf] || "4h";
+  var url = "https://api.twelvedata.com/time_series?symbol=" + encodeURIComponent(symbol) + "&interval=" + iv + "&outputsize=180&apikey=" + encodeURIComponent(tdKey);
+  try {
+    var j = await fetchWithTimeout(url, 4500);
+    if(j && Array.isArray(j.values) && j.values.length >= 12){
+      var isIntra = ["1","5","15","30","60","240"].indexOf(tf) !== -1;
+      return j.values.slice().reverse().map(function(v){
+        var dtStr = v.datetime;
+        var tVal = isIntra ? Math.floor(new Date(dtStr.replace(" ", "T") + "Z").getTime() / 1000) : dtStr.slice(0, 10);
+        return { time: tVal, open: +v.open, high: +v.high, low: +v.low, close: +v.close };
+      });
+    }
+  } catch(e){}
+  return null;
+}
+
+async function fetchFinnhubCandles(symbol, tf){
+  var fhKey = getFhKey();
+  if(!fhKey || !symbol) return null;
+  var to = Math.floor(Date.now() / 1000);
+  var daysMap = { "1": 2, "5": 5, "15": 10, "30": 15, "60": 35, "240": 90, "D": 240, "W": 900 };
+  var from = to - (daysMap[tf] || 90) * 86400;
+  var url = "https://finnhub.io/api/v1/forex/candle?symbol=" + encodeURIComponent(symbol) + "&resolution=" + tf + "&from=" + from + "&to=" + to + "&token=" + encodeURIComponent(fhKey);
+  try {
+    var j = await fetchWithTimeout(url, 4500);
+    if(j && j.s === "ok" && Array.isArray(j.t) && j.t.length >= 12){
+      var isIntra = ["1","5","15","30","60","240"].indexOf(tf) !== -1;
+      var out = [];
+      for(var i = 0; i < j.t.length; i++){
+        var ts = Number(j.t[i]);
+        out.push({
+          time: isIntra ? ts : new Date(ts * 1000).toISOString().slice(0, 10),
+          open: +j.o[i], high: +j.h[i], low: +j.l[i], close: +j.c[i]
+        });
+      }
+      return out;
+    }
+  } catch(e){}
+  return null;
 }
 
 // --- THẨM ĐỊNH BÁO CÁO TÀI CHÍNH CHỨNG KHOÁN VIỆT NAM ---
@@ -945,6 +1192,14 @@ async function fetchSpotCandles(symbol, tf){
 }
 
 async function fetchGlobalCandles(mkt, tf){
+  if(mkt.type !== "CRYPTO"){
+    var td = await fetchTwelveDataCandles(mkt.twelveData, tf);
+    if(td && td.length >= 12) return td;
+
+    var fh = await fetchFinnhubCandles(mkt.finnhub, tf);
+    if(fh && fh.length >= 12) return fh;
+  }
+
   if(mkt.binance){
     var spot = await fetchSpotCandles(mkt.binance, tf);
     if(spot && spot.length >= 15) return spot;
@@ -1122,7 +1377,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   var techProb = Math.max(55, passed * 10);
   var prob = (bctc && bctc.score) ? Math.round(techProb * 0.65 + bctc.score * 0.35) : Math.max(60, passed * 10);
 
-  var entry, sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason;
+  var entry, sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason, isLimitOrder = false;
   var minRisk = isFx ? curr * 0.003 : curr * 0.015;
 
   if(isLong){
@@ -1142,18 +1397,21 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
       orderType = "CHỈ THĂM DÒ NHỎ TẠI " + entry;
       cardBorder = "card p-5 border-2 border-amber-500";
       actionBadge = "bg-amber-950 text-amber-300 border-amber-500";
+      isLimitOrder = distPct > 1.5;
       reason = "Kỹ thuật giữ xu hướng nhưng điểm BCTC thấp (" + bctc.score + "/100đ). Chỉ cân nhắc thăm dò tỷ trọng thấp tại " + entry + ", cắt lỗ chặt dưới " + sl + ".";
     } else if(distPct <= (isFx ? 0.45 : 1.5)){
       action = "VÀO LỆNH MUA NGAY (LONG)";
       orderType = "MARKET BUY NGAY TẠI " + entry;
       cardBorder = "card p-5 border-2 border-emerald-500";
       actionBadge = "bg-emerald-600 text-white border-emerald-400";
+      isLimitOrder = false;
       reason = "Thuận trục xu hướng chủ đạo 1D+4H (" + prob + "%" + bctcTag + "). Giá nằm ngay vùng Cầu chuẩn tại " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
     } else {
       action = "KÊ LỆNH CHỜ MUA (BUY LIMIT)";
       orderType = "BUY LIMIT VÙNG CẦU " + entry;
       cardBorder = "card p-5 border-2 border-emerald-500/80";
       actionBadge = "bg-emerald-950 text-emerald-300 border-emerald-500";
+      isLimitOrder = true;
       reason = "Thuận trục xu hướng chủ đạo 1D+4H (" + prob + "%" + bctcTag + "). Kiên nhẫn kê sẵn BUY LIMIT đón nhịp chỉnh tại " + entry + ".";
     }
     entryWhy = "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Hỗ trợ cấu trúc.";
@@ -1174,12 +1432,14 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
       orderType = "MARKET SELL NGAY TẠI " + entry;
       cardBorder = "card p-5 border-2 border-rose-500";
       actionBadge = "bg-rose-600 text-white border-rose-400";
+      isLimitOrder = false;
       reason = "Thuận trục GIẢM chủ đạo 1D+4H (" + prob + "%). Giá chạm vùng Cung chuẩn tại " + entry + ", đặt cắt lỗ cứng tại " + sl + ".";
     } else {
       action = "KÊ LỆNH CHỜ BÁN (SELL LIMIT)";
       orderType = "SELL LIMIT VÙNG CUNG " + entry;
       cardBorder = "card p-5 border-2 border-rose-500/80";
       actionBadge = "bg-rose-950 text-rose-300 border-rose-500";
+      isLimitOrder = true;
       reason = "Thuận trục GIẢM chủ đạo 1D+4H (" + prob + "%). Cấm bắt đáy Buy ngược xu hướng — kê sẵn SELL LIMIT tại vùng Cung " + entry + ".";
     }
     entryWhy = "Khóa cứng tại giao điểm vùng Chuyển đổi Cung Cầu & Kháng cự cấu trúc.";
@@ -1187,7 +1447,8 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   }
 
   return {
-    sym: mkt.display, mkt: mkt, isFx: isFx, isLong: isLong, isIntraday: isIntraday, curr: +curr.toFixed(dec),
+    sym: mkt.display, mkt: mkt, isFx: isFx, isLong: isLong, isIntraday: isIntraday, isLimitOrder: isLimitOrder,
+    curr: +curr.toFixed(dec), atr14: atr14,
     bias: bias, bctc: bctc, prob: prob, passed: passed, checks: checks, action: action, orderType: orderType, cardBorder: cardBorder, actionBadge: actionBadge, reason: reason,
     entry: entry, sl: sl, tp1: tp1, tp2: tp2, candles: candles, entryWhy: entryWhy, slWhy: slWhy
   };
@@ -1241,11 +1502,78 @@ async function analyze(){
   startLive();
 }
 
+// --- CẬP NHẬT BỘ CHIA VỐN & GỢI Ý KHUNG THỜI GIAN PHÙ HỢP ---
+function updateCapitalAllocatorUI(p, totalCap, splitN, riskPct, dist){
+  var capPerOrder = totalCap / splitN;
+  var riskPerOrder = totalCap * riskPct; // Rủi ro tính trên tổng vốn hoặc theo từng lệnh
+  var fitBadge = document.getElementById("cap-tf-fit-badge");
+
+  if(p.isFx){
+    var minStep = p.mkt.type === "CRYPTO" ? 0.001 : 0.01;
+    var minLossCurrentTF = dist * p.mkt.contract * minStep;
+    var reqCapCurrentTF = Math.ceil((minLossCurrentTF / riskPct) * splitN);
+
+    document.getElementById("cap-alloc-summary").innerHTML =
+      "Tổng vốn: <b class='text-white'>$" + totalCap.toLocaleString("en-US") + "</b> • Chia <b>" + splitN + " lệnh</b> (<b class='text-sky-300'>$" + capPerOrder.toFixed(2) + "/lệnh</b>) • Rủi ro chuẩn/lệnh: <b class='text-amber-300'>$" + riskPerOrder.toFixed(2) + "</b> (" + (riskPct*100).toFixed(1) + "%).";
+
+    if(totalCap >= reqCapCurrentTF){
+      fitBadge.innerText = "✅ ĐỦ VỐN ĐÁNH KHUNG " + tfName(curTF) + " (Tối thiểu $" + reqCapCurrentTF + ")";
+      fitBadge.className = "px-3 py-1 rounded-lg text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-700";
+    } else {
+      fitBadge.innerText = "⚠️ KHUNG " + tfName(curTF) + " CẦN TỐI THIỂU $" + reqCapCurrentTF + " — NÊN CHUYỂN KHUNG NHỎ HƠN";
+      fitBadge.className = "px-3 py-1 rounded-lg text-xs font-black bg-rose-950 text-rose-300 border border-rose-700";
+    }
+
+    // Ước tính khoảng SL tiêu chuẩn của 4 nhóm khung theo từng loại tài sản
+    var slStd = p.mkt.type === "GOLD" ? { m15: 2.5, h1: 6.0, h4: 18.0, d1: 45.0 }
+              : (p.mkt.type === "OIL" ? { m15: 0.25, h1: 0.60, h4: 1.50, d1: 3.50 }
+              : (p.mkt.type === "CRYPTO" ? { m15: 250, h1: 650, h4: 1800, d1: 4500 }
+              : { m15: 0.0015, h1: 0.0035, h4: 0.0080, d1: 0.0180 }));
+
+    function calcMinCap(slVal){
+      var lossMinLot = slVal * p.mkt.contract * minStep;
+      return Math.max(20, Math.ceil(lossMinLot / riskPct));
+    }
+
+    var c15 = calcMinCap(slStd.m15), c1h = calcMinCap(slStd.h1), c4h = calcMinCap(slStd.h4), cd1 = calcMinCap(slStd.d1);
+    document.getElementById("tf-req-15m").innerText = "Vốn tối thiểu: $" + c15 + " (0.01 " + p.mkt.unitName + ")";
+    document.getElementById("tf-note-15m").innerText = (totalCap >= c15 ? "✅ Phù hợp vốn hiện tại ($" + totalCap + ")" : "❌ Thiếu vốn") + " • SL chuẩn ~" + slStd.m15 + " giá";
+
+    document.getElementById("tf-req-1h").innerText = "Vốn tối thiểu: $" + c1h + " (0.01 " + p.mkt.unitName + ")";
+    document.getElementById("tf-note-1h").innerText = (totalCap >= c1h ? "✅ Phù hợp vốn hiện tại ($" + totalCap + ")" : "⚠️ Cần thêm vốn") + " • SL chuẩn ~" + slStd.h1 + " giá";
+
+    document.getElementById("tf-req-4h").innerText = "Vốn tối thiểu: $" + c4h + " (0.01 " + p.mkt.unitName + ")";
+    document.getElementById("tf-note-4h").innerText = (totalCap >= c4h ? "✅ Phù hợp vốn hiện tại ($" + totalCap + ")" : "⚠️ Vốn $" + totalCap + " chịu SL rộng") + " • SL chuẩn ~" + slStd.h4 + " giá";
+
+    document.getElementById("tf-req-1d").innerText = "Vốn tối thiểu: $" + cd1 + " (0.01 " + p.mkt.unitName + ")";
+    document.getElementById("tf-note-1d").innerText = (totalCap >= cd1 ? "✅ Phù hợp vốn hiện tại ($" + totalCap + ")" : "⚠️ Dành cho tài khoản lớn") + " • SL chuẩn ~" + slStd.d1 + " giá";
+  } else {
+    var unitVnd = p.entry < 1000 ? 1000 : 1;
+    var minLot100Cost = p.entry * unitVnd * 100;
+    document.getElementById("cap-alloc-summary").innerHTML =
+      "Tổng vốn VN: <b class='text-white'>" + totalCap.toLocaleString("vi-VN") + " đ</b> • Chia <b>" + splitN + " mã</b> (<b class='text-sky-300'>" + Math.round(capPerOrder).toLocaleString("vi-VN") + " đ/mã</b>) • Rủi ro tối đa/mã: <b class='text-amber-300'>" + Math.round(riskPerOrder).toLocaleString("vi-VN") + " đ</b>.";
+    fitBadge.innerText = "✅ LÔ TỐI THIỂU 100 CP = " + Math.round(minLot100Cost).toLocaleString("vi-VN") + " đ";
+    fitBadge.className = "px-3 py-1 rounded-lg text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-700";
+
+    document.getElementById("tf-req-15m").innerText = "Tối thiểu: 10 triệu đ";
+    document.getElementById("tf-note-15m").innerText = "Chỉ dùng soi điểm vào trong phiên HOSE/HNX (T+2.5)";
+    document.getElementById("tf-req-1h").innerText = "Tối thiểu: 30 triệu đ";
+    document.getElementById("tf-note-1h").innerText = "Phù hợp chia 2 mã cơ bản (mỗi mã ~15 triệu đ)";
+    document.getElementById("tf-req-4h").innerText = "Tối thiểu: 100 triệu đ";
+    document.getElementById("tf-note-4h").innerText = "Khung chuẩn nhất cho CK Việt Nam (TCB, HPG, MWG, FPT)";
+    document.getElementById("tf-req-1d").innerText = "Tối thiểu: 200+ triệu đ";
+    document.getElementById("tf-note-1d").innerText = "Đánh theo sóng lớn & chu kỳ BCTC quý";
+  }
+}
+
 function showPlan(p){
-  var fxCap = +document.getElementById("cap-fx").value || 10000;
+  var fxCap = +document.getElementById("cap-fx").value || 100;
   var vnCap = +document.getElementById("cap-vn").value || 500000000;
+  var splitN = +document.getElementById("split-orders").value || 2;
   var r = (+document.getElementById("risk-pct").value || 1.5)/100;
   var dist = Math.abs(p.entry - p.sl) || 0.0001;
+
+  updateCapitalAllocatorUI(p, p.isFx ? fxCap : vnCap, splitN, r, dist);
 
   var qty = 0, volText = "", mult = 1;
   if(p.isFx){
@@ -1263,7 +1591,9 @@ function showPlan(p){
     qty = 1; volText = "Chỉ số"; mult = 1000;
   } else {
     var unitVnd = p.entry < 1000 ? 1000 : 1;
-    qty = Math.max(100, Math.floor((vnCap * r)/(dist * unitVnd)/100)*100);
+    var maxSharesByCap = Math.floor((vnCap / splitN) / (p.entry * unitVnd) / 100) * 100;
+    var riskShares = Math.floor((vnCap * r)/(dist * unitVnd)/100)*100;
+    qty = Math.max(100, Math.min(maxSharesByCap || 100, riskShares || 100));
     volText = qty.toLocaleString("vi-VN") + " CP";
     mult = qty * unitVnd;
   }
@@ -1329,6 +1659,7 @@ function showPlan(p){
   document.getElementById("r-tp2").innerText = p.tp2;
   document.getElementById("r-rr2").innerText = "R:R 1:" + (Math.abs(p.tp2-p.entry)/dist).toFixed(1);
   document.getElementById("r-vol").innerText = volText;
+  document.getElementById("r-vol-note").innerHTML = "Chia " + splitN + " lệnh<br>Rủi ro " + (r*100).toFixed(1) + "%/lệnh";
 
   var nowEl = document.getElementById("pnl-now");
   nowEl.innerText = fmt(nowPnl, p.isFx);
@@ -1374,19 +1705,20 @@ function drawChart(p){
   activeChart.timeScale().fitContent();
 }
 
-// --- KHỚP LỆNH THỬ NGHIỆM + ĐỒNG BỘ SUPABASE + GỬI TELEGRAM ---
+// --- KHỚP LỆNH THỬ NGHIỆM (PHÂN BIỆT RÕ LỆNH CHỜ PENDING VÀ LỆNH KHỚP NGAY OPEN) ---
 async function executeAndNotify(){
   if(!curPlan) return;
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
 
   var duplicate = logs.some(function(x){
-    return x.status === "OPEN" && x.sym === curPlan.sym && x.entry === curPlan.entry && x.isLong === curPlan.isLong;
+    return (x.status === "OPEN" || x.status === "PENDING") && x.sym === curPlan.sym && x.entry === curPlan.entry && x.isLong === curPlan.isLong;
   });
   if(duplicate){
-    alert("⚠️ Lệnh " + curPlan.sym + " tại điểm vào " + curPlan.entry + " đã có trong sổ đang chạy rồi (hệ thống tự chặn lưu trùng).");
+    alert("⚠️ Lệnh " + curPlan.sym + " tại điểm vào " + curPlan.entry + " đã có trong sổ đang theo dõi rồi.");
     return;
   }
 
+  var initialStatus = curPlan.isLimitOrder ? "PENDING" : "OPEN";
   var order = {
     id: "ORD_" + Date.now(),
     time: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
@@ -1402,7 +1734,7 @@ async function executeAndNotify(){
     tp1: curPlan.tp1,
     tp2: curPlan.tp2,
     curr: curPlan.curr,
-    status: "OPEN",
+    status: initialStatus,
     tp1Notified: false,
     beMoved: false
   };
@@ -1411,7 +1743,6 @@ async function executeAndNotify(){
   localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
   renderLogs();
 
-  // Đẩy bản ghi lên đám mây Supabase để lưu trữ lịch sử dài hạn
   if(db){
     try {
       await db.from("analysis_reports").insert([{
@@ -1425,8 +1756,9 @@ async function executeAndNotify(){
     } catch(e){}
   }
 
-  var icon = order.isLong ? "🟢" : "🔴";
-  var msg = icon + " <b>[VÀO LỆNH THỬ NGHIỆM] " + order.sym + " (" + order.tf + ")</b>\n" +
+  var icon = initialStatus === "PENDING" ? "⏳" : (order.isLong ? "🟢" : "🔴");
+  var titleTag = initialStatus === "PENDING" ? "[ĐẶT LỆNH CHỜ LIMIT]" : "[VÀO LỆNH THỊ TRƯỜNG]";
+  var msg = icon + " <b>" + titleTag + " " + order.sym + " (" + order.tf + ")</b>\n" +
             "• Hướng: <b>" + (order.isLong ? "MUA (LONG)" : "BÁN (SHORT)") + "</b>\n" +
             "• Điểm vào (Entry): <code>" + order.entry + "</code>\n" +
             "• Cắt lỗ (SL): <code>" + order.sl + "</code>\n" +
@@ -1435,17 +1767,17 @@ async function executeAndNotify(){
             "⏰ Lúc: " + order.time;
 
   var sent = await sendTelegramMessage(msg);
-  alert(sent
-    ? "✅ Đã khớp lệnh thử nghiệm " + order.sym + ", lưu báo cáo & GỬI TELEGRAM thành công!"
-    : "✅ Đã lưu lệnh thử nghiệm " + order.sym + " vào Sổ Theo Dõi Lãi/Lỗ!");
+  alert(initialStatus === "PENDING"
+    ? "⏳ Đã lưu LỆNH CHỜ (" + order.entry + ") ở trạng thái PENDING ($0.00). Lệnh chỉ kích hoạt tính lãi/lỗ khi giá chạy chạm đúng Entry!"
+    : (sent ? "✅ Đã khớp lệnh " + order.sym + " & GỬI TELEGRAM!" : "✅ Đã khớp lệnh " + order.sym + " vào sổ!"));
 }
 
 async function closeOrderManually(id){
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   var target = null;
   logs.forEach(function(o){
-    if(o.id === id && o.status === "OPEN"){
-      o.status = "CLOSED_MANUAL";
+    if(o.id === id && (o.status === "OPEN" || o.status === "PENDING")){
+      o.status = o.status === "PENDING" ? "CANCELLED" : "CLOSED_MANUAL";
       o.closedAt = new Date().toLocaleTimeString("vi-VN");
       target = o;
     }
@@ -1453,7 +1785,7 @@ async function closeOrderManually(id){
   localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
   renderLogs();
 
-  if(target){
+  if(target && target.status === "CLOSED_MANUAL"){
     var pnlTxt = formatPnl(calcNetPnl(target), target.isFx);
     await sendTelegramMessage("🟡 <b>[THOÁT LỆNH CHỦ ĐỘNG] " + target.sym + "</b>\n• Entry: <code>" + target.entry + "</code> → Thoát: <code>" + target.curr + "</code>\n• Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>");
   }
@@ -1467,13 +1799,15 @@ function deleteOrder(id){
 function clearLogs(){ localStorage.removeItem("alphadesk_v10_logs"); renderLogs(); }
 
 function calcNetPnl(o){
+  if(o.status === "PENDING" || o.status === "CANCELLED") return 0;
   var dirSign = (o.isLong === false) ? -1 : 1;
   var feeRate = o.isFx ? 0.0004 : 0.0025;
   var fee = o.entry * o.mult * feeRate;
   return ((o.curr - o.entry) * dirSign) * o.mult - fee;
 }
 function formatPnl(val, isFx){
-  var s = val >= 0 ? "+" : "-", a = Math.abs(val);
+  if(val === 0) return isFx ? "$0.00" : "0 đ";
+  var s = val > 0 ? "+" : "-", a = Math.abs(val);
   return isFx ? (s + "$" + a.toFixed(2)) : (s + Math.round(a).toLocaleString("vi-VN") + " đ");
 }
 
@@ -1520,7 +1854,7 @@ function exportReportCSV(){
   URL.revokeObjectURL(url);
 }
 
-// --- CẬP NHẬT GIÁ LIVE & ĐỐI SOÁT LỆNH ---
+// --- CẬP NHẬT GIÁ LIVE, TỰ ĐỘNG KHỚP LỆNH CHỜ PENDING & ĐỐI SOÁT LỆNH ---
 async function applyRealtimePrice(rawClose, srcTag){
   if(!curPlan) return;
   var prev = curPlan.curr;
@@ -1535,12 +1869,23 @@ async function applyRealtimePrice(rawClose, srcTag){
   var updated = false;
   for(var i = 0; i < logs.length; i++){
     var o = logs[i];
-    if(o.sym === curPlan.sym && o.status === "OPEN"){
+    if(o.sym === curPlan.sym && (o.status === "OPEN" || o.status === "PENDING")){
       o.curr = curPlan.curr;
       updated = true;
-      var pnlTxt = formatPnl(calcNetPnl(o), o.isFx);
       var isLong = (o.isLong !== false);
 
+      // 1. Nếu là lệnh chờ PENDING: kiểm tra giá đã chạm đúng vùng Entry chưa
+      if(o.status === "PENDING"){
+        var triggered = isLong ? (o.curr <= o.entry) : (o.curr >= o.entry);
+        if(triggered){
+          o.status = "OPEN";
+          await sendTelegramMessage("⚡ <b>[KHỚP LỆNH CHỜ LIMIT] " + o.sym + "</b>\n• Giá thị trường đã chạm điểm vào <code>" + o.entry + "</code>!\n• Bắt đầu kích hoạt theo dõi SL (<code>" + o.sl + "</code>) & TP1 (<code>" + o.tp1 + "</code>).");
+        }
+        continue;
+      }
+
+      // 2. Nếu lệnh đang OPEN: kiểm tra SL, TP1 (dời SL hòa vốn) và TP2
+      var pnlTxt = formatPnl(calcNetPnl(o), o.isFx);
       var hitSL = isLong ? (o.curr <= o.sl) : (o.curr >= o.sl);
       var hitTP2 = isLong ? (o.curr >= o.tp2) : (o.curr <= o.tp2);
       var hitTP1 = isLong ? (o.curr >= o.tp1) : (o.curr <= o.tp1);
@@ -1576,7 +1921,8 @@ async function tickLive(){
 
     var lastBar = candles[candles.length - 1];
     try { activeSeries.update(lastBar); } catch(e){}
-    await applyRealtimePrice(lastBar.close, curPlan.mkt.binance ? "WS" : "Live");
+    var tag = (getFhKey() && curPlan.mkt.finnhub) ? "OANDA" : (curPlan.mkt.binance ? "WS" : "Live");
+    await applyRealtimePrice(lastBar.close, tag);
   } finally {
     isTicking = false;
   }
@@ -1590,12 +1936,13 @@ async function syncFromSupabase(){
   res.data.forEach(function(r){
     if(!logs.some(function(x){ return x.id === "SB_" + r.id; })){
       var isFx = ["XAU/USD","BTC/USD","USOIL"].indexOf(r.symbol) !== -1;
+      var isLimit = (r.recommendation || "").indexOf("LIMIT") !== -1;
       logs.unshift({
         id: "SB_" + r.id, time: new Date(r.created_at).toLocaleTimeString("vi-VN"),
         sym: r.symbol, tf: "4H", isLong: true, signal: r.recommendation, isFx: isFx,
         mult: isFx ? 1 : 100000, volText: isFx ? "0.01 Lot" : "100 CP",
         entry: +r.entry_price, sl: +r.stop_loss, tp1: +r.take_profit, tp2: +(r.take_profit * 1.05).toFixed(2),
-        curr: +r.current_price, status: "OPEN", tp1Notified: false, beMoved: false
+        curr: +r.current_price, status: isLimit ? "PENDING" : "OPEN", tp1Notified: false, beMoved: false
       });
     }
   });
@@ -1607,7 +1954,7 @@ function renderLogs(){
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   var tbody = document.getElementById("log-tbody");
   tbody.innerHTML = "";
-  var sumFx = 0, sumVn = 0, wins = 0, closedTotal = 0, openCount = 0;
+  var sumFx = 0, sumVn = 0, wins = 0, closedTotal = 0, activeCount = 0;
 
   if(!logs.length){
     tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-500">Chưa có lệnh thử nghiệm nào. Bấm "🔔 Khớp Lệnh Thử Nghiệm + Lưu Báo Cáo" ở phía trên để ghi nhận và xuất file CSV.</td></tr>';
@@ -1615,15 +1962,21 @@ function renderLogs(){
 
   logs.forEach(function(o){
     var pnl = calcNetPnl(o);
-    if(o.isFx) sumFx += pnl; else sumVn += pnl;
-    if(o.status === "OPEN"){ openCount++; } else { closedTotal++; if(pnl > 0) wins++; }
+    if(o.status !== "PENDING" && o.status !== "CANCELLED"){
+      if(o.isFx) sumFx += pnl; else sumVn += pnl;
+    }
+    if(o.status === "OPEN" || o.status === "PENDING"){ activeCount++; }
+    else if(o.status !== "CANCELLED"){ closedTotal++; if(pnl > 0) wins++; }
 
-    var badge = o.status === "OPEN"
-      ? (o.beMoved ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🔒 ĐÃ DỜI SL HÒA VỐN</span>' : '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>')
-      : (o.status === "CLOSED_TP2" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">🎯 ĐẠT TP2</span>'
-      : (o.status === "CLOSED_BE" ? '<span class="px-2 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700 font-bold">🛡️ THOÁT HÒA VỐN</span>'
-      : (o.status === "CLOSED_SL" ? '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHẠM SL</span>'
-      : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ THOÁT TAY</span>')));
+    var badge = o.status === "PENDING"
+      ? '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">⏳ CHỜ KHỚP GIÁ</span>'
+      : (o.status === "OPEN"
+        ? (o.beMoved ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🔒 ĐÃ DỜI SL HÒA VỐN</span>' : '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>')
+        : (o.status === "CLOSED_TP2" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">🎯 ĐẠT TP2</span>'
+        : (o.status === "CLOSED_BE" ? '<span class="px-2 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700 font-bold">🛡️ THOÁT HÒA VỐN</span>'
+        : (o.status === "CLOSED_SL" ? '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHẠM SL</span>'
+        : (o.status === "CANCELLED" ? '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-bold">✕ ĐÃ HỦY CHỜ</span>'
+        : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ THOÁT TAY</span>')))));
 
     var dirBadge = (o.isLong !== false)
       ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">LONG • ' + o.signal + '</span>'
@@ -1633,7 +1986,11 @@ function renderLogs(){
       ? '<span class="font-mono text-emerald-400 font-bold">' + o.sl + ' (BE)</span>'
       : '<span class="font-mono text-rose-400 font-bold">' + o.sl + '</span>';
 
-    var actionBtns = (o.status === "OPEN" ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">Thoát Lệnh</button>' : '')
+    var pnlColor = pnl > 0 ? 'text-emerald-400' : (pnl < 0 ? 'text-rose-400' : 'text-slate-400');
+
+    var actionBtns = ((o.status === "OPEN" || o.status === "PENDING")
+      ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">' + (o.status === "PENDING" ? "Hủy Chờ" : "Thoát Lệnh") + '</button>'
+      : '')
       + '<button onclick="deleteOrder(\'' + o.id + '\')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900 text-slate-400 hover:text-white cursor-pointer">✕</button>';
 
     tbody.innerHTML += '<tr class="hover:bg-slate-900/70">' +
@@ -1645,7 +2002,7 @@ function renderLogs(){
       '<td class="py-2.5 px-2 font-mono text-emerald-400">' + o.tp1 + ' / ' + o.tp2 + '</td>' +
       '<td class="py-2.5 px-2 text-amber-400 font-semibold">' + o.volText + '</td>' +
       '<td class="py-2.5 px-2 font-mono text-white">' + o.curr + '</td>' +
-      '<td class="py-2.5 px-2 font-mono font-black ' + (pnl >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + formatPnl(pnl, o.isFx) + '</td>' +
+      '<td class="py-2.5 px-2 font-mono font-black ' + pnlColor + '">' + formatPnl(pnl, o.isFx) + '</td>' +
       '<td class="py-2.5 px-2">' + badge + '</td>' +
       '<td class="py-2.5 px-2 text-right whitespace-nowrap">' + actionBtns + '</td>' +
     '</tr>';
@@ -1661,9 +2018,10 @@ function renderLogs(){
 
   var wr = closedTotal > 0 ? Math.round((wins / closedTotal) * 100) : 0;
   document.getElementById("stat-winrate").innerText = wr + "% (" + wins + "/" + closedTotal + ")";
-  document.getElementById("stat-active").innerText = openCount + " lệnh mở";
+  document.getElementById("stat-active").innerText = activeCount + " lệnh";
 }
 
+loadMarketApiKeys();
 loadTgConfig();
 renderLogs();
 analyze();
