@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.13 — Hybrid Chart (TradingView Global + HOSE/HNX Live), $100 Allocator & Cloud Sync</title>
+  <title>AlphaDeskPro V10.14 — Cloud-First Multi-Device Sync, Hybrid Chart & $100 Allocator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://s3.tradingview.com/tv.js"></script>
@@ -30,10 +30,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.13 HYBRID REALTIME (TV + HOSE/HNX)
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.14 CLOUD-FIRST MULTI-DEVICE SYNC
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Biểu Đồ Gốc TradingView (Quốc Tế) + HOSE/HNX Live (CK Việt) • Bộ Chia Vốn $100 • Thẩm Định BCTC • Đồng Bộ PC ↔ ĐT</p>
+        <p class="text-[11px] text-slate-400">Biểu Đồ TradingView + HOSE/HNX • Bộ Chia Vốn $100 • Thẩm Định BCTC • Hợp Nhất 100% 2 PC & Điện Thoại</p>
       </div>
     </div>
 
@@ -452,7 +452,7 @@
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
         <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Nghiệm (Paper Trading) & Xuất Báo Cáo Kiểm Chứng</h2>
-        <p class="text-xs text-slate-400">Tự động đồng bộ 2 chiều giữa PC và Điện thoại qua Supabase. Lệnh chờ (Limit) chỉ bắt đầu tính lãi/lỗ sau khi chạm đúng điểm Entry.</p>
+        <p class="text-xs text-slate-400">Hợp nhất 100% dữ liệu giữa cả 2 màn hình PC và Điện thoại qua Supabase (tự động đồng bộ mỗi 15 giây).</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button onclick="exportReportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer shadow">📥 Xuất Báo Cáo Excel (CSV)</button>
@@ -556,7 +556,7 @@ setInterval(updateClockAndSession, 1000);
 updateClockAndSession();
 
 var curPlan = null, curTF = "15", liveEnabled = true, liveTimer = null, liveWs = null;
-var activeChart = null, activeSeries = null, reqToken = 0, isTicking = false;
+var activeChart = null, activeSeries = null, reqToken = 0, isTicking = false, isSyncingCloud = false;
 var masterBiasCache = {}, highImpactEvents = [];
 
 var db = null;
@@ -682,6 +682,11 @@ setInterval(function(){
   }
 }, 60000);
 
+// Tự động đồng bộ Cloud giữa 2 PC và Điện thoại mỗi 15 giây
+setInterval(function(){
+  if(liveEnabled) twoWayCloudSync(false);
+}, 15000);
+
 // --- TELEGRAM ---
 function loadTgConfig(){
   document.getElementById("tg-token").value = localStorage.getItem("alphadesk_tg_token") || "";
@@ -721,7 +726,7 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.13</b>\nKết nối Telegram & Biểu đồ Hybrid (TradingView Quốc Tế + HOSE/HNX Việt Nam) đã sẵn sàng!");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.14</b>\nHợp nhất 100% lệnh giữa 2 PC & Điện thoại đã sẵn sàng!");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
@@ -1695,14 +1700,13 @@ function showPlan(p){
   });
 }
 
-// --- HYBRID CHART: TRADINGVIEW GỐC CHO QUỐC TẾ + LIGHTWEIGHT CHARTS (HOSE/HNX) CHO CK VIỆT NAM ---
+// --- HYBRID CHART ---
 function drawChart(p){
   var box = document.getElementById("chart-box");
   box.innerHTML = "";
   activeChart = null;
   activeSeries = null;
 
-  // 1. Chứng khoán Việt Nam: Dùng LightweightCharts lấy nến trực tiếp từ HOSE/HNX (VNDirect/EntradeX)
   if(p.mkt.type === "VN"){
     if(!p.candles.length || !window.LightweightCharts) return;
     activeChart = LightweightCharts.createChart(box, {
@@ -1725,7 +1729,6 @@ function drawChart(p){
     return;
   }
 
-  // 2. Tài sản Quốc tế (Vàng, Bitcoin, Dầu, Forex): Dùng Biểu đồ gốc TradingView Realtime (0ms)
   box.innerHTML = '<div id="tv_native_chart" style="width:100%;height:500px;"></div>';
   if(window.TradingView){
     new TradingView.widget({
@@ -1762,7 +1765,8 @@ async function executeAndNotify(){
 
   var initialStatus = curPlan.isLimitOrder ? "PENDING" : "OPEN";
   var order = {
-    id: "ORD_" + Date.now(),
+    id: "ORD_" + Date.now() + "_" + Math.floor(Math.random()*1000),
+    createdMs: Date.now(),
     time: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
     sym: curPlan.sym,
     tf: tfName(curTF),
@@ -1778,15 +1782,14 @@ async function executeAndNotify(){
     curr: curPlan.curr,
     status: initialStatus,
     tp1Notified: false,
-    beMoved: false,
-    syncedCloud: false
+    beMoved: false
   };
 
   logs.unshift(order);
   localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
   renderLogs();
 
-  await pushSingleOrderToCloud(order);
+  await upsertOrderToCloud(order);
 
   var icon = initialStatus === "PENDING" ? "⏳" : (order.isLong ? "🟢" : "🔴");
   var titleTag = initialStatus === "PENDING" ? "[ĐẶT LỆNH CHỜ LIMIT]" : "[VÀO LỆNH THỊ TRƯỜNG]";
@@ -1800,8 +1803,8 @@ async function executeAndNotify(){
 
   var sent = await sendTelegramMessage(msg);
   alert(initialStatus === "PENDING"
-    ? "⏳ Đã lưu LỆNH CHỜ (" + order.entry + ") ở trạng thái PENDING ($0.00) & đồng bộ đám mây!"
-    : (sent ? "✅ Đã khớp lệnh " + order.sym + ", đồng bộ đám mây & GỬI TELEGRAM!" : "✅ Đã khớp lệnh " + order.sym + " & đồng bộ đám mây!"));
+    ? "⏳ Đã lưu LỆNH CHỜ (" + order.entry + ") & đồng bộ lên tất cả thiết bị!"
+    : (sent ? "✅ Đã khớp lệnh " + order.sym + ", đồng bộ tất cả thiết bị & GỬI TELEGRAM!" : "✅ Đã khớp lệnh " + order.sym + " & đồng bộ tất cả thiết bị!"));
 }
 
 async function closeOrderManually(id){
@@ -1817,16 +1820,24 @@ async function closeOrderManually(id){
   localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
   renderLogs();
 
-  if(target && target.status === "CLOSED_MANUAL"){
-    var pnlTxt = formatPnl(calcNetPnl(target), target.isFx);
-    await sendTelegramMessage("🟡 <b>[THOÁT LỆNH CHỦ ĐỘNG] " + target.sym + "</b>\n• Entry: <code>" + target.entry + "</code> → Thoát: <code>" + target.curr + "</code>\n• Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>");
+  if(target){
+    await upsertOrderToCloud(target);
+    if(target.status === "CLOSED_MANUAL"){
+      var pnlTxt = formatPnl(calcNetPnl(target), target.isFx);
+      await sendTelegramMessage("🟡 <b>[THOÁT LỆNH CHỦ ĐỘNG] " + target.sym + "</b>\n• Entry: <code>" + target.entry + "</code> → Thoát: <code>" + target.curr + "</code>\n• Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>");
+    }
   }
 }
 
-function deleteOrder(id){
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]").filter(function(o){ return o.id !== id; });
-  localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
+async function deleteOrder(id){
+  var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
+  var target = logs.find(function(o){ return o.id === id; });
+  var next = logs.filter(function(o){ return o.id !== id; });
+  localStorage.setItem("alphadesk_v10_logs", JSON.stringify(next));
   renderLogs();
+  if(target && db && target.cloudId){
+    try { await db.from("analysis_reports").delete().eq("id", target.cloudId); } catch(e){}
+  }
 }
 function clearLogs(){ localStorage.removeItem("alphadesk_v10_logs"); renderLogs(); }
 
@@ -1898,7 +1909,7 @@ async function applyRealtimePrice(rawClose, srcTag){
   showPlan(curPlan);
 
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-  var updated = false;
+  var updated = false, stateChangedOrders = [];
   for(var i = 0; i < logs.length; i++){
     var o = logs[i];
     if(o.sym === curPlan.sym && (o.status === "OPEN" || o.status === "PENDING")){
@@ -1910,6 +1921,7 @@ async function applyRealtimePrice(rawClose, srcTag){
         var triggered = isLong ? (o.curr <= o.entry) : (o.curr >= o.entry);
         if(triggered){
           o.status = "OPEN";
+          stateChangedOrders.push(o);
           await sendTelegramMessage("⚡ <b>[KHỚP LỆNH CHỜ LIMIT] " + o.sym + "</b>\n• Giá thị trường đã chạm điểm vào <code>" + o.entry + "</code>!\n• Bắt đầu kích hoạt theo dõi SL (<code>" + o.sl + "</code>) & TP1 (<code>" + o.tp1 + "</code>).");
         }
         continue;
@@ -1922,15 +1934,18 @@ async function applyRealtimePrice(rawClose, srcTag){
 
       if(hitSL){
         o.status = o.beMoved ? "CLOSED_BE" : "CLOSED_SL";
+        stateChangedOrders.push(o);
         var reasonTxt = o.beMoved ? "THOÁT HÒA VỐN (SL ĐÃ DỜI VỀ ENTRY)" : "THOÁT LỆNH - CHẠM SL";
         await sendTelegramMessage((o.beMoved ? "🛡️" : "🔴") + " <b>[" + reasonTxt + "] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Kết quả ròng: <b>" + pnlTxt + "</b>");
       } else if(hitTP2){
         o.status = "CLOSED_TP2";
+        stateChangedOrders.push(o);
         await sendTelegramMessage("🎯 <b>[THOÁT LỆNH - ĐẠT TP2] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP2: <code>" + o.tp2 + "</code>\n• Lãi ròng: <b>" + pnlTxt + "</b>");
       } else if(hitTP1 && !o.tp1Notified){
         o.tp1Notified = true;
         o.beMoved = true;
         o.sl = o.entry;
+        stateChangedOrders.push(o);
         await sendTelegramMessage("💰 <b>[CHẠM TP1 & TỰ DỜI SL HÒA VỐN] " + o.sym + "</b>\n• Giá chạm TP1 (<code>" + o.tp1 + "</code>). Hệ thống đã tự động khóa SL về hòa vốn tại <code>" + o.entry + "</code>!\n• Lãi tạm tính: <b>" + pnlTxt + "</b>");
       }
     }
@@ -1938,6 +1953,9 @@ async function applyRealtimePrice(rawClose, srcTag){
   if(updated){
     localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
     renderLogs();
+    for(var s = 0; s < stateChangedOrders.length; s++){
+      await upsertOrderToCloud(stateChangedOrders[s]);
+    }
   }
 }
 
@@ -1960,119 +1978,184 @@ async function tickLive(){
   }
 }
 
-// --- ĐỒNG BỘ 2 CHIỀU TỰ ĐỘNG GIỮA PC VÀ ĐIỆN THOẠI QUA SUPABASE ---
-async function pushSingleOrderToCloud(o){
+// --- CLOUD-FIRST TWO-WAY SYNC (HỢP NHẤT 100% LỆNH GIỮA 2 PC VÀ ĐIỆN THOẠI) ---
+function encodeOrderMeta(o){
+  var meta = {
+    uid: o.id,
+    time: o.time,
+    tf: o.tf || "15m",
+    isLong: o.isLong !== false,
+    isFx: o.isFx !== false,
+    mult: o.mult || 1,
+    volText: o.volText || "",
+    tp2: o.tp2,
+    status: o.status || "OPEN",
+    beMoved: !!o.beMoved,
+    tp1Notified: !!o.tp1Notified,
+    signal: o.signal || ""
+  };
+  return "V14|" + JSON.stringify(meta);
+}
+
+function decodeOrderRow(r){
+  var recRaw = r.recommendation || "";
+  if(recRaw.indexOf("V14|") === 0){
+    try {
+      var m = JSON.parse(recRaw.slice(4));
+      return {
+        id: m.uid || ("SB_" + r.id),
+        cloudId: r.id,
+        time: m.time || new Date(r.created_at).toLocaleTimeString("vi-VN") + " " + new Date(r.created_at).toLocaleDateString("vi-VN"),
+        sym: r.symbol,
+        tf: m.tf || "15m",
+        isLong: m.isLong !== false,
+        signal: m.signal || "",
+        isFx: m.isFx !== false,
+        mult: +m.mult || 1,
+        volText: m.volText || "0.01 Lot",
+        entry: +r.entry_price,
+        sl: +r.stop_loss,
+        tp1: +r.take_profit,
+        tp2: +(m.tp2 || r.take_profit),
+        curr: +r.current_price,
+        status: m.status || "OPEN",
+        tp1Notified: !!m.tp1Notified,
+        beMoved: !!m.beMoved
+      };
+    } catch(e){}
+  }
+
+  // Tương thích ngược với các lệnh đã lưu từ bản cũ
+  var isFx = ["XAU/USD","BTC/USD","USOIL","EUR/USD","GBP/USD","USD/JPY"].indexOf(r.symbol) !== -1 || (r.symbol || "").indexOf("/") !== -1;
+  var isLong = recRaw.indexOf("SHORT") === -1 && recRaw.indexOf("BÁN") === -1;
+  var isLimit = recRaw.indexOf("LIMIT") !== -1 || recRaw.indexOf("CHỜ") !== -1;
+  var parsedTf = "15m", parsedVol = isFx ? "0.01 Lot" : "100 CP", parsedStatus = isLimit ? "PENDING" : "OPEN";
+  var metaMatch = recRaw.match(/\[(.*?)\|(.*?)\|(.*?)\]/);
+  if(metaMatch){
+    parsedTf = metaMatch[1] || "15m";
+    parsedVol = metaMatch[2] || parsedVol;
+    parsedStatus = metaMatch[3] || parsedStatus;
+  }
+  var cleanSignal = recRaw.replace(/^(LONG|SHORT)\s*\[.*?\]\s*/, "");
+  var mult = isFx ? (r.symbol === "XAU/USD" ? 1 : (r.symbol === "USOIL" ? 10 : (r.symbol === "BTC/USD" ? 0.01 : 1000))) : 100000;
+  var dt = new Date(r.created_at);
+  var timeFmt = !isNaN(dt.getTime()) ? (dt.toLocaleTimeString("vi-VN") + " " + dt.toLocaleDateString("vi-VN")) : "";
+
+  return {
+    id: "SB_" + r.id,
+    cloudId: r.id,
+    time: timeFmt,
+    sym: r.symbol,
+    tf: parsedTf,
+    isLong: isLong,
+    signal: cleanSignal,
+    isFx: isFx,
+    mult: mult,
+    volText: parsedVol,
+    entry: +r.entry_price,
+    sl: +r.stop_loss,
+    tp1: +r.take_profit,
+    tp2: +(isLong ? (+r.take_profit + Math.abs(+r.entry_price - +r.stop_loss)) : (+r.take_profit - Math.abs(+r.entry_price - +r.stop_loss))).toFixed(2),
+    curr: +r.current_price,
+    status: parsedStatus,
+    tp1Notified: false,
+    beMoved: false
+  };
+}
+
+async function upsertOrderToCloud(o){
   if(!db || !o) return false;
   try {
-    var dirPrefix = (o.isLong === false ? "SHORT" : "LONG") + " [" + (o.tf || "15m") + "|" + (o.volText || "") + "|" + (o.status || "OPEN") + "] ";
-    var ins = await db.from("analysis_reports").insert([{
+    var payload = {
       symbol: o.sym,
-      recommendation: dirPrefix + (o.signal || ""),
+      recommendation: encodeOrderMeta(o),
       entry_price: +o.entry,
       stop_loss: +o.sl,
       take_profit: +o.tp1,
       current_price: +o.curr
-    }]);
-    return !ins.error;
-  } catch(e){ return false; }
+    };
+    if(o.cloudId){
+      var upd = await db.from("analysis_reports").update(payload).eq("id", o.cloudId);
+      if(!upd.error) return true;
+    }
+    var ins = await db.from("analysis_reports").insert([payload]).select();
+    if(!ins.error && ins.data && ins.data[0]){
+      o.cloudId = ins.data[0].id;
+      var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
+      logs.forEach(function(item){ if(item.id === o.id) item.cloudId = o.cloudId; });
+      localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+function orderFingerprint(o){
+  return (o.sym || "") + "|" + (o.time || "") + "|" + (+o.entry).toFixed(2);
 }
 
 async function twoWayCloudSync(manualNotify){
-  if(!db) return;
+  if(!db || isSyncingCloud) return;
+  isSyncingCloud = true;
   var btn = document.getElementById("btn-cloud-sync");
-  if(btn) btn.innerText = "⏳ Đang đồng bộ...";
+  if(btn) btn.innerText = "⏳ Đang hợp nhất...";
 
   try {
-    var res = await db.from("analysis_reports").select("*").order("created_at", { ascending: false }).limit(200);
-    if(res.error || !res.data){
-      if(btn) btn.innerText = "☁️ Đồng Bộ 2 Chiều (PC ↔ ĐT)";
-      return;
-    }
+    var res = await db.from("analysis_reports").select("*").order("created_at", { ascending: false }).limit(1000);
+    if(res.error || !res.data) return;
 
     var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-    var cloudRows = res.data;
+    var cloudDecoded = res.data.map(decodeOrderRow);
 
+    var mergedMap = {};
+    // 1. Nạp toàn bộ bản ghi từ Cloud trước
+    cloudDecoded.forEach(function(c){
+      var key = c.id.indexOf("ORD_") === 0 ? c.id : orderFingerprint(c);
+      mergedMap[key] = c;
+    });
+
+    // 2. Gộp các bản ghi từ Local (nếu Local chưa có trên Cloud thì đẩy lên; nếu đã có thì đồng bộ trạng thái đóng/mở mới nhất)
     var pushedCount = 0;
     for(var i = 0; i < logs.length; i++){
-      var localItem = logs[i];
-      var existsOnCloud = cloudRows.some(function(c){
-        return c.symbol === localItem.sym && Math.abs(+c.entry_price - +localItem.entry) < 0.0001 && Math.abs(+c.stop_loss - +localItem.sl) < 0.0001;
-      });
-      if(!existsOnCloud && !localItem.syncedCloud){
-        var ok = await pushSingleOrderToCloud(localItem);
-        if(ok){
-          localItem.syncedCloud = true;
-          pushedCount++;
-        }
+      var loc = logs[i];
+      var key = loc.id.indexOf("ORD_") === 0 ? loc.id : orderFingerprint(loc);
+      var existing = mergedMap[key];
+      if(!existing){
+        mergedMap[key] = loc;
+        var ok = await upsertOrderToCloud(loc);
+        if(ok) pushedCount++;
       } else {
-        localItem.syncedCloud = true;
+        // Ưu tiên trạng thái đã kết thúc (CLOSED_*) hoặc đã dời SL hòa vốn
+        var locClosed = loc.status && loc.status.indexOf("CLOSED") === 0;
+        var cloudClosed = existing.status && existing.status.indexOf("CLOSED") === 0;
+        if(locClosed && !cloudClosed){
+          loc.cloudId = existing.cloudId;
+          mergedMap[key] = loc;
+          await upsertOrderToCloud(loc);
+        } else if(!locClosed && cloudClosed){
+          mergedMap[key] = existing;
+        } else {
+          existing.curr = loc.curr || existing.curr;
+          mergedMap[key] = existing;
+        }
       }
     }
 
-    var pulledCount = 0;
-    cloudRows.forEach(function(r){
-      var alreadyLocal = logs.some(function(x){
-        return x.id === "SB_" + r.id || (x.sym === r.symbol && Math.abs(+x.entry - +r.entry_price) < 0.0001 && Math.abs(+x.sl - +r.stop_loss) < 0.0001);
-      });
-      if(!alreadyLocal){
-        var isFx = ["XAU/USD","BTC/USD","USOIL","EUR/USD","GBP/USD","USD/JPY"].indexOf(r.symbol) !== -1 || (r.symbol || "").indexOf("/") !== -1;
-        var recRaw = r.recommendation || "";
-        var isLong = recRaw.indexOf("SHORT") === -1 && recRaw.indexOf("BÁN") === -1;
-        var isLimit = recRaw.indexOf("LIMIT") !== -1 || recRaw.indexOf("CHỜ") !== -1;
-
-        var parsedTf = "15m", parsedVol = isFx ? "0.01 Lot" : "100 CP", parsedStatus = isLimit ? "PENDING" : "OPEN";
-        var metaMatch = recRaw.match(/\[(.*?)\|(.*?)\|(.*?)\]/);
-        if(metaMatch){
-          parsedTf = metaMatch[1] || "15m";
-          parsedVol = metaMatch[2] || parsedVol;
-          parsedStatus = metaMatch[3] || parsedStatus;
-        }
-        var cleanSignal = recRaw.replace(/^(LONG|SHORT)\s*\[.*?\]\s*/, "");
-
-        var mult = 1;
-        if(isFx){
-          if(r.symbol === "XAU/USD") mult = 1;
-          else if(r.symbol === "USOIL") mult = 10;
-          else if(r.symbol === "BTC/USD") mult = 0.01;
-          else mult = 1000;
-        } else {
-          mult = 100000;
-        }
-
-        var dt = new Date(r.created_at);
-        var timeFmt = !isNaN(dt.getTime()) ? (dt.toLocaleTimeString("vi-VN") + " " + dt.toLocaleDateString("vi-VN")) : "";
-
-        logs.push({
-          id: "SB_" + r.id,
-          time: timeFmt,
-          sym: r.symbol,
-          tf: parsedTf,
-          isLong: isLong,
-          signal: cleanSignal,
-          isFx: isFx,
-          mult: mult,
-          volText: parsedVol,
-          entry: +r.entry_price,
-          sl: +r.stop_loss,
-          tp1: +r.take_profit,
-          tp2: +(isLong ? (+r.take_profit + Math.abs(+r.entry_price - +r.stop_loss)) : (+r.take_profit - Math.abs(+r.entry_price - +r.stop_loss))).toFixed(2),
-          curr: +r.current_price,
-          status: parsedStatus,
-          tp1Notified: false,
-          beMoved: false,
-          syncedCloud: true
-        });
-        pulledCount++;
-      }
+    var finalList = Object.keys(mergedMap).map(function(k){ return mergedMap[k]; });
+    finalList.sort(function(a, b){
+      var ta = a.createdMs || (a.cloudId ? +a.cloudId : 0);
+      var tb = b.createdMs || (b.cloudId ? +b.cloudId : 0);
+      return tb - ta;
     });
 
-    localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
+    localStorage.setItem("alphadesk_v10_logs", JSON.stringify(finalList));
     renderLogs();
 
     if(manualNotify){
-      alert("✅ Đồng bộ hoàn tất!\n• Đã đẩy lên đám mây: " + pushedCount + " lệnh\n• Đã tải về máy này: " + pulledCount + " lệnh\n• Tổng cộng sổ lệnh: " + logs.length + " lệnh.");
+      alert("✅ Đã hợp nhất đồng bộ toàn bộ thiết bị!\n• Đẩy mới lên Cloud: " + pushedCount + " lệnh\n• Tổng số lệnh hiển thị đồng nhất trên cả 2 PC & Điện thoại: " + finalList.length + " lệnh.");
     }
   } finally {
+    isSyncingCloud = false;
     if(btn) btn.innerText = "☁️ Đồng Bộ 2 Chiều (PC ↔ ĐT)";
   }
 }
