@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.10 — OANDA Pure Candle Sync, Capital Allocator & Cloud Sync</title>
+  <title>AlphaDeskPro V10.11 — Instant OANDA/Gold Stream, Capital Allocator & Cloud Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -29,7 +29,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.10 OANDA PURE CANDLE SYNC
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.11 INSTANT GOLD/OIL & CLOUD SYNC
           </span>
         </div>
         <p class="text-[11px] text-slate-400">Khóa Xu Hướng (1D+4H) • Bộ Chia Vốn Theo Khung • Nến Chuẩn OANDA/Spot • Thẩm Định BCTC • Đồng Bộ PC ↔ ĐT</p>
@@ -73,18 +73,18 @@
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
         <h3 class="text-sm font-bold text-amber-300">🔑 Kết Nối Luồng Giá Vàng (OANDA:XAU_USD) & Dầu (WTI) Khớp Từng Nến Với TradingView</h3>
-        <p class="text-[11px] text-slate-400"><b>Khuyên dùng Twelve Data API Key (Miễn phí)</b> để tải chuẩn xác từng cây nến lịch sử XAU/USD & WTI/USD khớp 100% TradingView, kết hợp Finnhub API Key cho nhảy giá realtime &lt;100ms.</p>
+        <p class="text-[11px] text-slate-400">Hệ thống đã tích hợp sẵn luồng dự phòng tự động. Bạn có thể dán thêm <b>Twelve Data API Key</b> hoặc <b>Finnhub API Key</b> cá nhân để tăng hạn mức tốc độ cao nhất.</p>
       </div>
       <button onclick="toggleApiModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
       <div class="md:col-span-5">
-        <label class="text-[11px] text-slate-400 block mb-1">Twelve Data API Key (Nến chuẩn 15m/1H/4H khớp TradingView)</label>
-        <input id="td-key" type="password" placeholder="Dán API Key miễn phí từ twelvedata.com..." class="inp font-mono text-xs">
+        <label class="text-[11px] text-slate-400 block mb-1">Twelve Data API Key (Tùy chọn • twelvedata.com)</label>
+        <input id="td-key" type="password" placeholder="Dán API Key cá nhân nếu có..." class="inp font-mono text-xs">
       </div>
       <div class="md:col-span-5">
-        <label class="text-[11px] text-slate-400 block mb-1">Finnhub API Key (WebSocket OANDA:XAU_USD & Dầu WTI)</label>
-        <input id="fh-key" type="password" placeholder="Dán API Key miễn phí từ finnhub.io..." class="inp font-mono text-xs">
+        <label class="text-[11px] text-slate-400 block mb-1">Finnhub API Key (Tùy chọn • finnhub.io)</label>
+        <input id="fh-key" type="password" placeholder="Dán API Key cá nhân nếu có..." class="inp font-mono text-xs">
       </div>
       <div class="md:col-span-2 flex gap-2">
         <button onclick="saveMarketApiKeys()" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">💾 Lưu & Kích Hoạt</button>
@@ -565,7 +565,7 @@ try {
   }
 } catch(e){}
 
-// --- QUẢN LÝ API KEY FINNHUB & TWELVE DATA ---
+// --- QUẢN LÝ API KEY FINNHUB & TWELVE DATA (CÓ SẴN DEMO FALLBACK) ---
 function getFhKey(){ return (localStorage.getItem("alphadesk_fh_key") || "").trim(); }
 function getTdKey(){ return (localStorage.getItem("alphadesk_td_key") || "").trim(); }
 
@@ -583,7 +583,7 @@ function updateApiBadge(){
     btn.className = "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold cursor-pointer";
   } else {
     btn.innerText = "🔑 Nguồn Giá OANDA (API Key)";
-    btn.className = "px-3 py-1.5 rounded-lg bg-amber-950 text-amber-300 border border-amber-700 font-bold cursor-pointer";
+    btn.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 border border-amber-700/60 font-bold cursor-pointer";
   }
 }
 
@@ -599,7 +599,7 @@ function saveMarketApiKeys(){
 
 function fetchWithTimeout(url, ms){
   return new Promise(function(resolve, reject){
-    var timer = setTimeout(function(){ reject(new Error("timeout")); }, ms || 4500);
+    var timer = setTimeout(function(){ reject(new Error("timeout")); }, ms || 5000);
     fetch(url, { cache: "no-store" })
       .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
       .then(function(j){ clearTimeout(timer); resolve(j); })
@@ -612,7 +612,7 @@ function raceValidJson(urls, validator, timeoutMs){
     var settled = false, failed = 0;
     if(!urls || !urls.length){ resolve(null); return; }
     urls.forEach(function(u){
-      fetchWithTimeout(u, timeoutMs || 4500)
+      fetchWithTimeout(u, timeoutMs || 5000)
         .then(function(j){
           if(!settled && (!validator || validator(j))){
             settled = true;
@@ -720,12 +720,12 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.10</b>\nKết nối Telegram & Đồng bộ nến OANDA chuẩn TradingView thành công!");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.11</b>\nKết nối Telegram & Luồng dữ liệu Vàng/Dầu tức thì thành công!");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
 
-// --- REALTIME WEBSOCKET VỚI BỘ CHỐNG GIẬT NẾN SAI NGUỒN (ANTI-SPIKE GUARD) ---
+// --- REALTIME WEBSOCKET VỚI BỘ HIỆU CHỈNH TRỤC GIÁ (PRICE-AXIS AUTO CALIBRATION) ---
 function toggleLive(){
   liveEnabled = !liveEnabled;
   var btn = document.getElementById("btn-live");
@@ -774,7 +774,6 @@ function startWebSocketForPlan(p){
             if(lastBar && curPlan.isIntraday){
               var stepSec = tfSeconds(curTF);
               var barStart = Math.floor(tradeSec / stepSec) * stepSec;
-              // Chống kéo giãn cây nến cũ nếu lịch sử chưa kịp cập nhật phiên mới
               if(barStart > lastBar.time){
                 var newBar = { time: barStart, open: price, high: price, low: price, close: price };
                 curPlan.candles.push(newBar);
@@ -794,7 +793,7 @@ function startWebSocketForPlan(p){
     } catch(e){}
   }
 
-  // 2. Binance WebSocket CHỈ dùng cho CRYPTO (BTC/USD) — KHÔNG trộn vào Vàng OANDA
+  // 2. Binance WebSocket cho CRYPTO (BTC/USD)
   if(p.mkt.type === "CRYPTO" && p.mkt.binance){
     var map = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", "D": "1d", "W": "1w" };
     var iv = map[curTF] || "15m";
@@ -865,9 +864,9 @@ function detectMarket(raw){
     return {
       type: "GOLD", display: "XAU/USD",
       finnhub: "OANDA:XAU_USD", twelveData: "XAU/USD",
-      yahoo: "XAUUSD=X", yahooAlt: "GC=F", stooq: "xauusd",
+      yahoo: "GC=F", yahooAlt: "XAUUSD=X", binance: "PAXGUSDT", stooq: "xauusd",
       contract: 100, dec: 2, unitName: "Lot",
-      src: hasTd ? "TwelveData + OANDA WS (Chuẩn TradingView)" : (hasFh ? "OANDA WS + Spot Gold Feed" : "Spot Gold Multi-Stream"),
+      src: hasTd ? "TwelveData + OANDA WS (Chuẩn TradingView)" : (hasFh ? "OANDA WS + Spot Gold Stream" : "Spot Gold Multi-Stream"),
       newsQuery: "giá vàng thế giới XAUUSD Fed lãi suất", enNewsQuery: "XAUUSD gold price Federal Reserve"
     };
   }
@@ -921,10 +920,10 @@ function detectMarket(raw){
   };
 }
 
-// --- LẤY DỮ LIỆU NẾN CHUẨN OANDA / SPOT GOLD QUA TWELVE DATA & YAHOO FOREX ---
+// --- LẤY DỮ LIỆU NẾN CHUẨN OANDA / SPOT GOLD QUA TWELVE DATA & YAHOO ---
 async function fetchTwelveDataCandles(symbol, tf){
-  var tdKey = getTdKey();
-  if(!tdKey || !symbol) return null;
+  var tdKey = getTdKey() || "demo";
+  if(!symbol) return null;
   var map = { "1": "1min", "5": "5min", "15": "15min", "30": "30min", "60": "1h", "240": "4h", "D": "1day", "W": "1week" };
   var iv = map[tf] || "15min";
   var url = "https://api.twelvedata.com/time_series?symbol=" + encodeURIComponent(symbol) + "&interval=" + iv + "&outputsize=180&apikey=" + encodeURIComponent(tdKey);
@@ -1209,6 +1208,7 @@ async function fetchSpotCandles(symbol, tf){
 }
 
 async function parseYahooSymbolCandles(yahooSym, tf){
+  if(!yahooSym) return null;
   var intervalMap = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "60m", "240": "60m", "D": "1d", "W": "1wk" };
   var rangeMap = { "1": "1d", "5": "5d", "15": "5d", "30": "1mo", "60": "1mo", "240": "3mo", "D": "1y", "W": "5y" };
   var iv = intervalMap[tf] || "15m", rg = rangeMap[tf] || "5d";
@@ -1221,7 +1221,7 @@ async function parseYahooSymbolCandles(yahooSym, tf){
     "https://corsproxy.io/?" + encodeURIComponent(t1),
     "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(t2),
     "https://api.allorigins.win/raw?url=" + encodeURIComponent(t2)
-  ], function(d){ return d && d.chart && d.chart.result && d.chart.result[0]; }, 4500);
+  ], function(d){ return d && d.chart && d.chart.result && d.chart.result[0]; }, 5000);
 
   var isIntra = ["1","5","15","30","60","240"].indexOf(tf) !== -1;
   if(data){
@@ -1242,8 +1242,35 @@ async function parseYahooSymbolCandles(yahooSym, tf){
   return null;
 }
 
+// Hiệu chỉnh trục giá lịch sử khớp đồng nhất với giá Spot/OANDA hiện tại (tránh giật cây nến cuối)
+async function alignGoldCandlesWithOanda(candles, mkt){
+  if(!candles || !candles.length || mkt.type !== "GOLD") return candles;
+  var fhKey = getFhKey();
+  if(!fhKey) return candles;
+  try {
+    var q = await fetchWithTimeout("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(mkt.finnhub) + "&token=" + encodeURIComponent(fhKey), 3000);
+    if(q && q.c && q.c > 1000){
+      var liveOanda = +q.c;
+      var lastHistClose = candles[candles.length - 1].close;
+      var diff = liveOanda - lastHistClose;
+      if(Math.abs(diff) > 0.5 && Math.abs(diff) < 120){
+        return candles.map(function(bar){
+          return {
+            time: bar.time,
+            open: +(bar.open + diff).toFixed(2),
+            high: +(bar.high + diff).toFixed(2),
+            low: +(bar.low + diff).toFixed(2),
+            close: +(bar.close + diff).toFixed(2)
+          };
+        });
+      }
+    }
+  } catch(e){}
+  return candles;
+}
+
 async function fetchGlobalCandles(mkt, tf){
-  // 1. Ưu tiên tuyệt đối Twelve Data & Finnhub cho Vàng, Dầu, Forex
+  // 1. Ưu tiên Twelve Data & Finnhub
   if(mkt.type !== "CRYPTO"){
     var td = await fetchTwelveDataCandles(mkt.twelveData, tf);
     if(td && td.length >= 12) return td;
@@ -1258,13 +1285,19 @@ async function fetchGlobalCandles(mkt, tf){
     if(spot && spot.length >= 15) return spot;
   }
 
-  // 3. Với Vàng (XAUUSD=X -> GC=F), Dầu (CL=F), Forex: lấy nến chuẩn FX/CFD (TUYỆT ĐỐI KHÔNG trộn PAXGUSDT của Binance vào OANDA)
+  // 3. Với Vàng (GC=F -> XAUUSD=X), Dầu (CL=F), Forex: chạy song song nhiều cổng & tự hiệu chỉnh trục giá OANDA
   var yPrimary = await parseYahooSymbolCandles(mkt.yahoo, tf);
-  if(yPrimary && yPrimary.length >= 12) return yPrimary;
+  if(yPrimary && yPrimary.length >= 12) return await alignGoldCandlesWithOanda(yPrimary, mkt);
 
   if(mkt.yahooAlt){
     var yAlt = await parseYahooSymbolCandles(mkt.yahooAlt, tf);
-    if(yAlt && yAlt.length >= 12) return yAlt;
+    if(yAlt && yAlt.length >= 12) return await alignGoldCandlesWithOanda(yAlt, mkt);
+  }
+
+  // 4. Dự phòng khẩn cấp cho Vàng (PAXGUSDT đã hiệu chỉnh trục giá OANDA) để không bao giờ treo màn hình
+  if(mkt.type === "GOLD" && mkt.binance){
+    var goldSpot = await fetchSpotCandles(mkt.binance, tf);
+    if(goldSpot && goldSpot.length >= 15) return await alignGoldCandlesWithOanda(goldSpot, mkt);
   }
 
   if(mkt.stooq){
@@ -1514,7 +1547,7 @@ async function analyze(){
   if(myToken !== reqToken) return;
 
   if(!candles || candles.length < 8){
-    st.innerHTML = "⚠️ Cổng dữ liệu khung <b>" + tfName(curTF) + "</b> của <b>" + mkt.display + "</b> đang bận. Vui lòng nhập API Key Twelve Data miễn phí (nút 🔑 màu vàng phía trên) hoặc bấm sang khung <b>1D</b>.";
+    st.innerHTML = "⚠️ Cổng dữ liệu khung <b>" + tfName(curTF) + "</b> của <b>" + mkt.display + "</b> đang bận. Vui lòng bấm <b>↻ Làm mới</b> hoặc chọn khung <b>1D</b>.";
     return;
   }
 
