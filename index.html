@@ -1,9 +1,9 @@
-  <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDeskPro V10.16 — Auto-Telegram ≥80% (5x Alert), Scalp SL $100 & Cloud Sync</title>
+  <title>AlphaDeskPro V10.17 — Zero-Click Auto-Telegram ≥80% (5x), Cloud Config & Multi-Device Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://s3.tradingview.com/tv.js"></script>
@@ -30,7 +30,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.16 AUTO-TELEGRAM ≥80% (5X)
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.17 ZERO-CLICK AUTO-TELEGRAM & CLOUD SYNC
           </span>
         </div>
         <p class="text-[11px] text-slate-400">Tự Động Bắn Telegram ≥80% (Nhắc 5 Lần) • SL Chuẩn Vốn $100 • TradingView + HOSE/HNX • Đồng Bộ 2 PC & ĐT</p>
@@ -66,15 +66,15 @@
       <span class="font-bold text-amber-400">📅 LỊCH TIN ĐỎ (HIGH-IMPACT):</span>
       <span id="red-news-status" class="text-slate-300">Đang đồng bộ lịch kinh tế quốc tế 24/24...</span>
     </div>
-    <span id="auto-tg-status-line" class="font-semibold text-emerald-400">✓ Chế độ tự động: Chỉ báo MUA NGAY / BÁN NGAY khi hợp lưu ≥ 80% (nhắc 5 lần, mỗi 20s)</span>
+    <span id="auto-tg-status-line" class="font-semibold text-emerald-400">✓ Tự động: Bắn Telegram MUA NGAY / BÁN NGAY khi hợp lưu ≥ 80% (nhắc 5 lần, mỗi 20s) • Đồng bộ Cloud</span>
   </div>
 
   <!-- CẤU HÌNH NGUỒN GIÁ OANDA / FINNHUB / TWELVE DATA -->
   <div id="api-panel" class="hidden card p-4 mb-4 border-amber-700/70 bg-amber-950/20">
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
-        <h3 class="text-sm font-bold text-amber-300">🔑 Kết Nối API Key Bộ Tính Toán Điểm Chốt (Vàng/Dầu/Forex)</h3>
-        <p class="text-[11px] text-slate-400">Bạn có thể dán thêm <b>Twelve Data API Key</b> hoặc <b>Finnhub API Key</b> (miễn phí) để bộ máy quét điểm Entry/SL tự động khớp chính xác tuyệt đối theo OANDA.</p>
+        <h3 class="text-sm font-bold text-amber-300">🔑 Kết Nối API Key Bộ Tính Toán Điểm Chốt (Tự Động Đồng Bộ Toàn Bộ PC & Điện Thoại)</h3>
+        <p class="text-[11px] text-slate-400">Chỉ cần lưu 1 lần trên 1 máy, tất cả các PC và điện thoại khác mở lên sẽ tự động nhận cấu hình từ Cloud.</p>
       </div>
       <button onclick="toggleApiModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
     </div>
@@ -88,7 +88,7 @@
         <input id="fh-key" type="password" placeholder="Dán API Key cá nhân nếu có..." class="inp font-mono text-xs">
       </div>
       <div class="md:col-span-2 flex gap-2">
-        <button onclick="saveMarketApiKeys()" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">💾 Lưu & Kích Hoạt</button>
+        <button onclick="saveMarketApiKeys()" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">💾 Lưu & Đồng Bộ</button>
       </div>
     </div>
   </div>
@@ -98,7 +98,7 @@
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
         <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu MUA NGAY / BÁN NGAY (Nhắc 5 Lần Khi ≥ 80%)</h3>
-        <p class="text-[11px] text-slate-400">Lưu cục bộ trên trình duyệt của bạn. Tự động bắn chuỗi 5 tin nhắn cách nhau 20 giây khi đạt hợp lưu ≥ 80% và tự động báo chốt lời / cắt lỗ.</p>
+        <p class="text-[11px] text-slate-400">Tự động đồng bộ lên Supabase cho mọi PC & Điện thoại. Khi hợp lưu ≥ 80%, tự động bắn 5 lần nhắc liên tiếp (cách nhau 20 giây) và báo chốt lời / cắt lỗ.</p>
       </div>
       <button onclick="toggleTgModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
     </div>
@@ -112,7 +112,7 @@
         <input id="tg-chatid" type="text" placeholder="VD: 123456789 hoặc -1001234567890" class="inp font-mono text-xs">
       </div>
       <div class="md:col-span-3 flex gap-2">
-        <button onclick="saveTgConfig()" class="flex-1 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">💾 Lưu</button>
+        <button onclick="saveTgConfig()" class="flex-1 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">💾 Lưu & Đồng Bộ</button>
         <button onclick="testTgAlert()" class="py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">🔔 Test</button>
       </div>
     </div>
@@ -321,7 +321,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="bg-sky-950/30 p-4 rounded-xl border-2 border-sky-500/80">
           <div class="flex justify-between items-center">
-            <span id="r-entry-label" class="text-xs font-black uppercase text-sky-300">✅ CHỐT ĐIỂM VÀO LỆNH (ENTRY)</span>
+            <span id="r-entry-label" class="text-xs font-black uppercase text-sky-300">✅ CHỐT ĐIỂM MUA NGAY (LONG ENTRY)</span>
             <span id="r-order-type" class="text-[10px] px-2 py-0.5 rounded bg-sky-900 text-sky-200 font-bold">--</span>
           </div>
           <div id="r-entry" class="text-3xl font-mono font-black text-white my-1.5">--</div>
@@ -452,11 +452,11 @@
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
         <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Nghiệm (Paper Trading) & Xuất Báo Cáo Kiểm Chứng</h2>
-        <p class="text-xs text-slate-400">Tự động ghi nhận các tín hiệu MUA NGAY / BÁN NGAY đạt hợp lưu ≥ 80% và hợp nhất 100% giữa 2 màn hình PC & Điện thoại.</p>
+        <p class="text-xs text-slate-400">Nguồn chuẩn duy nhất trên Supabase: Tự động đồng bộ 100% lệnh & cấu hình giữa 2 PC và Điện thoại (mỗi 12 giây).</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button onclick="exportReportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer shadow">📥 Xuất Báo Cáo Excel (CSV)</button>
-        <button onclick="twoWayCloudSync(true)" id="btn-cloud-sync" class="px-3 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 font-semibold cursor-pointer">☁️ Đồng Bộ 2 Chiều (PC ↔ ĐT)</button>
+        <button onclick="syncCloudFirst(true)" id="btn-cloud-sync" class="px-3 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 font-semibold cursor-pointer">☁️ Cloud Sync: Đang kết nối...</button>
         <button onclick="clearLogs()" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 font-semibold cursor-pointer">🗑️ Xóa Nhật Ký</button>
       </div>
     </div>
@@ -544,7 +544,7 @@ updateClockAndSession();
 // Mặc định khung 5 phút ("5")
 var curPlan = null, curTF = "5", liveEnabled = true, liveTimer = null, liveWs = null;
 var activeChart = null, activeSeries = null, reqToken = 0, isTicking = false, isSyncingCloud = false;
-var masterBiasCache = {}, highImpactEvents = [], goldAxisOffset = 0;
+var masterBiasCache = {}, highImpactEvents = [], goldAxisOffset = 0, cloudConfigRowId = null;
 
 // Quản lý trạng thái Auto-Telegram ≥80% (gửi 5 lần cách nhau 20 giây)
 var autoTgEnabled = localStorage.getItem("alphadesk_auto_tg") !== "false";
@@ -558,7 +558,7 @@ function updateAutoTgButton(){
   if(autoTgEnabled){
     btn.innerText = "🔔 Auto-Telegram ≥80%: BẬT";
     btn.className = "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold cursor-pointer";
-    if(line) line.innerText = "✓ Chế độ tự động: Bắn Telegram MUA NGAY / BÁN NGAY khi hợp lưu ≥ 80% (nhắc 5 lần, mỗi 20s)";
+    if(line) line.innerText = "✓ Tự động: Bắn Telegram MUA NGAY / BÁN NGAY khi hợp lưu ≥ 80% (nhắc 5 lần, mỗi 20s) • Đồng bộ Cloud";
   } else {
     btn.innerText = "🔕 Auto-Telegram ≥80%: TẮT";
     btn.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-bold cursor-pointer";
@@ -579,9 +579,11 @@ try {
   }
 } catch(e){}
 
-// --- QUẢN LÝ API KEY FINNHUB & TWELVE DATA ---
+// --- QUẢN LÝ & ĐỒNG BỘ CLOUD CẤU HÌNH API KEY + TELEGRAM ---
 function getFhKey(){ return (localStorage.getItem("alphadesk_fh_key") || "").trim(); }
 function getTdKey(){ return (localStorage.getItem("alphadesk_td_key") || "").trim(); }
+function getTgToken(){ return (localStorage.getItem("alphadesk_tg_token") || "").trim(); }
+function getTgChatId(){ return (localStorage.getItem("alphadesk_tg_chatid") || "").trim(); }
 
 function loadMarketApiKeys(){
   document.getElementById("fh-key").value = getFhKey();
@@ -603,10 +605,42 @@ function updateApiBadge(){
 
 function toggleApiModal(){ document.getElementById("api-panel").classList.toggle("hidden"); }
 
-function saveMarketApiKeys(){
+async function pushConfigToCloud(){
+  if(!db) return false;
+  var cfg = {
+    tgToken: getTgToken(),
+    tgChatId: getTgChatId(),
+    fhKey: getFhKey(),
+    tdKey: getTdKey(),
+    updatedAt: Date.now()
+  };
+  var payload = {
+    symbol: "__SYS_CONFIG__",
+    recommendation: "CFG17|" + JSON.stringify(cfg),
+    entry_price: 0,
+    stop_loss: 0,
+    take_profit: 0,
+    current_price: 0
+  };
+  try {
+    if(cloudConfigRowId){
+      var u = await db.from("analysis_reports").update(payload).eq("id", cloudConfigRowId);
+      if(!u.error) return true;
+    }
+    var ins = await db.from("analysis_reports").insert([payload]).select();
+    if(!ins.error && ins.data && ins.data[0]){
+      cloudConfigRowId = ins.data[0].id;
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+async function saveMarketApiKeys(){
   localStorage.setItem("alphadesk_fh_key", document.getElementById("fh-key").value.trim());
   localStorage.setItem("alphadesk_td_key", document.getElementById("td-key").value.trim());
   updateApiBadge();
+  await pushConfigToCloud();
   toggleApiModal();
   analyze();
 }
@@ -695,19 +729,19 @@ setInterval(function(){
   }
 }, 60000);
 
-// Tự động đồng bộ Cloud giữa 2 PC và Điện thoại mỗi 15 giây
+// Tự động đồng bộ Cloud-First giữa 2 PC và Điện thoại mỗi 12 giây
 setInterval(function(){
-  if(liveEnabled) twoWayCloudSync(false);
-}, 15000);
+  if(liveEnabled) syncCloudFirst(false);
+}, 12000);
 
 // --- TELEGRAM ---
 function loadTgConfig(){
-  document.getElementById("tg-token").value = localStorage.getItem("alphadesk_tg_token") || "";
-  document.getElementById("tg-chatid").value = localStorage.getItem("alphadesk_tg_chatid") || "";
+  document.getElementById("tg-token").value = getTgToken();
+  document.getElementById("tg-chatid").value = getTgChatId();
   updateTgBadge();
 }
 function updateTgBadge(){
-  var tok = localStorage.getItem("alphadesk_tg_token"), cid = localStorage.getItem("alphadesk_tg_chatid");
+  var tok = getTgToken(), cid = getTgChatId();
   var btn = document.getElementById("btn-tg-status");
   if(tok && cid){
     btn.innerText = "✈️ Telegram: ĐÃ KẾT NỐI";
@@ -718,14 +752,17 @@ function updateTgBadge(){
   }
 }
 function toggleTgModal(){ document.getElementById("tg-panel").classList.toggle("hidden"); }
-function saveTgConfig(){
+async function saveTgConfig(){
   localStorage.setItem("alphadesk_tg_token", document.getElementById("tg-token").value.trim());
   localStorage.setItem("alphadesk_tg_chatid", document.getElementById("tg-chatid").value.trim());
   updateTgBadge();
-  alert("✅ Đã lưu cấu hình Telegram!");
+  var synced = await pushConfigToCloud();
+  alert(synced
+    ? "✅ Đã lưu cấu hình Telegram & ĐỒNG BỘ LÊN CLOUD cho tất cả PC và Điện thoại!"
+    : "✅ Đã lưu cấu hình Telegram trên máy này!");
 }
 async function sendTelegramMessage(text){
-  var tok = localStorage.getItem("alphadesk_tg_token"), cid = localStorage.getItem("alphadesk_tg_chatid");
+  var tok = getTgToken(), cid = getTgChatId();
   if(!tok || !cid) return false;
   try {
     var res = await fetch("https://api.telegram.org/bot" + encodeURIComponent(tok) + "/sendMessage", {
@@ -738,8 +775,8 @@ async function sendTelegramMessage(text){
   } catch(e){ return false; }
 }
 async function testTgAlert(){
-  saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.16</b>\nKết nối Telegram thành công! Sẵn sàng bắn thông báo <b>MUA NGAY / BÁN NGAY</b> (nhắc 5 lần, mỗi 20s) khi hợp lưu ≥ 80%.");
+  await saveTgConfig();
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.17</b>\nKết nối Telegram & Đồng bộ cấu hình tự động cho tất cả thiết bị thành công! Sẵn sàng bắn <b>MUA NGAY / BÁN NGAY</b> (nhắc 5 lần, mỗi 20s) khi hợp lưu ≥ 80%.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
@@ -1363,7 +1400,7 @@ async function resolveMasterBias(mkt, fallbackCandles){
   return obj;
 }
 
-// --- BỘ TÍNH ĐIỂM CHỐT V10.16: SL CHUẨN LƯỚT SÓNG VỐN $100 (2.0-3.5 GIÁ VÀNG) & CHỈ BÁO MUA NGAY / BÁN NGAY KHI ≥ 80% ---
+// --- BỘ TÍNH ĐIỂM CHỐT V10.17: SL CHUẨN LƯỚT SÓNG VỐN $100 & CHỈ BÁO MUA NGAY / BÁN NGAY KHI ≥ 80% ---
 function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   var isFx = mkt.type !== "VN";
   var isLong = bias.dir === "LONG";
@@ -1479,7 +1516,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
       orderType = "CHƯA BẮN LỆNH • ĐANG THEO DÕI";
       cardBorder = "card p-5 border-2 border-slate-700";
       actionBadge = "bg-slate-800 text-amber-300 border-amber-700/60";
-      reason = "Mới đạt " + prob + "% (< 80% yêu cầu). Hệ thống đang canh trực tiếp, chỉ báo MUA NGAY vào Telegram khi đạt từ 80% trở lên.";
+      reason = "Mới đạt " + prob + "% (< 80% yêu cầu). Hệ thống đang canh trực tiếp, tự động bắn MUA NGAY vào Telegram (5 lần) khi đạt từ 80% trở lên.";
     }
     entryWhy = "Khớp trực tiếp theo giá thị trường thực tế khi độ hợp lưu đạt từ 80% trở lên.";
     slWhy = isShortScalp ? "Siết SL chuẩn lướt sóng khung " + tfName(curTF) + " (an toàn cho tài khoản $100)." : "Khóa cắt lỗ dưới đáy bảo vệ & đệm ATR(14).";
@@ -1509,7 +1546,7 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
       orderType = "CHƯA BẮN LỆNH • ĐANG THEO DÕI";
       cardBorder = "card p-5 border-2 border-slate-700";
       actionBadge = "bg-slate-800 text-amber-300 border-amber-700/60";
-      reason = "Mới đạt " + prob + "% (< 80% yêu cầu). Hệ thống đang canh trực tiếp, chỉ báo BÁN NGAY vào Telegram khi đạt từ 80% trở lên.";
+      reason = "Mới đạt " + prob + "% (< 80% yêu cầu). Hệ thống đang canh trực tiếp, tự động bắn BÁN NGAY vào Telegram (5 lần) khi đạt từ 80% trở lên.";
     }
     entryWhy = "Khớp trực tiếp theo giá thị trường thực tế khi độ hợp lưu đạt từ 80% trở lên.";
     slWhy = isShortScalp ? "Siết SL chuẩn lướt sóng khung " + tfName(curTF) + " (an toàn cho tài khoản $100)." : "Khóa cắt lỗ trên đỉnh bảo vệ & đệm ATR(14).";
@@ -1579,24 +1616,18 @@ async function analyze(){
   document.getElementById("live-tick-info").innerText = "• Chốt lúc " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
   drawChart(curPlan);
-  checkAndTriggerAutoTelegram(curPlan);
+  await checkAndTriggerAutoTelegram(curPlan);
   startLive();
 }
 
-// --- TỰ ĐỘNG KÍCH HOẠT KHI ĐẠT ≥ 80%: LƯU SỔ & BẮN 5 LẦN VÀO TELEGRAM ---
+// --- ZERO-CLICK AUTO-TELEGRAM KHI ĐẠT ≥ 80%: KHÔNG BỊ CHẶN BỞI LỆNH CŨ, TỰ BẮN 5 LẦN & LƯU SỔ ---
 async function checkAndTriggerAutoTelegram(p){
   if(!autoTgEnabled || !p || p.prob < 80) return;
 
   var sigKey = p.sym + "|" + tfName(curTF) + "|" + (p.isLong ? "LONG" : "SHORT");
   var now = Date.now();
-  // Chống bắn trùng lặp cùng 1 kèo trong vòng 15 phút
+  // Chống spam lặp lại cùng một nhịp sóng trong 15 phút
   if(lastBroadcastSignature === sigKey && (now - lastBroadcastTime) < 15 * 60 * 1000) return;
-
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-  var alreadyOpen = logs.some(function(x){
-    return x.status === "OPEN" && x.sym === p.sym && x.isLong === p.isLong;
-  });
-  if(alreadyOpen) return;
 
   lastBroadcastSignature = sigKey;
   lastBroadcastTime = now;
@@ -1617,7 +1648,7 @@ function updateCapitalAllocatorUI(p, totalCap, splitN, riskPct, dist){
     document.getElementById("cap-alloc-summary").innerHTML =
       "Tổng vốn: <b class='text-white'>$" + totalCap.toLocaleString("en-US") + "</b> • Chia <b>" + splitN + " lệnh</b> (<b class='text-sky-300'>$" + capPerOrder.toFixed(2) + "/lệnh</b>) • Rủi ro chuẩn/lệnh: <b class='text-amber-300'>$" + riskPerOrder.toFixed(2) + "</b> (" + (riskPct*100).toFixed(1) + "%).";
 
-    if(totalCap >= reqCapCurrentTF || (curTF === "5" || curTF === "15") && totalCap >= 100){
+    if(totalCap >= reqCapCurrentTF || ((curTF === "5" || curTF === "15") && totalCap >= 100)){
       fitBadge.innerText = "✅ ĐỦ VỐN ĐÁNH KHUNG " + tfName(curTF) + " (Lỗ SL ~$" + minLossCurrentTF.toFixed(2) + ")";
       fitBadge.className = "px-3 py-1 rounded-lg text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-700";
     } else {
@@ -1842,15 +1873,6 @@ async function executeAndNotify(isAutoTriggered){
     if(!confirmLow) return;
   }
 
-  var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-  var duplicate = logs.some(function(x){
-    return x.status === "OPEN" && x.sym === curPlan.sym && x.isLong === curPlan.isLong && Math.abs(+x.entry - +curPlan.curr) < 0.05;
-  });
-  if(duplicate){
-    if(!isAutoTriggered) alert("⚠️ Lệnh " + curPlan.sym + " (" + (curPlan.isLong ? "MUA NGAY" : "BÁN NGAY") + ") đang chạy trong sổ rồi.");
-    return;
-  }
-
   var actionLabel = curPlan.isLong ? "MUA NGAY (LONG)" : "BÁN NGAY (SHORT)";
   var order = {
     id: "ORD_" + Date.now() + "_" + Math.floor(Math.random()*1000),
@@ -1873,6 +1895,7 @@ async function executeAndNotify(isAutoTriggered){
     beMoved: false
   };
 
+  var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   logs.unshift(order);
   localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
   renderLogs();
@@ -1916,7 +1939,15 @@ async function deleteOrder(id){
     try { await db.from("analysis_reports").delete().eq("id", target.cloudId); } catch(e){}
   }
 }
-function clearLogs(){ localStorage.removeItem("alphadesk_v10_logs"); renderLogs(); }
+
+async function clearLogs(){
+  if(!confirm("⚠️ Xóa toàn bộ nhật ký lệnh trên cả trình duyệt và Cloud Supabase?")) return;
+  localStorage.removeItem("alphadesk_v10_logs");
+  renderLogs();
+  if(db){
+    try { await db.from("analysis_reports").delete().neq("symbol", "__SYS_CONFIG__"); } catch(e){}
+  }
+}
 
 function calcNetPnl(o){
   if(o.status === "PENDING" || o.status === "CANCELLED") return 0;
@@ -1980,7 +2011,6 @@ async function applyRealtimePrice(rawClose, srcTag){
   var prev = curPlan.curr;
   curPlan.curr = +rawClose.toFixed(curPlan.mkt.dec);
 
-  // Cập nhật nến cuối cùng & tính lại hợp lưu theo thời gian thực
   if(curPlan.candles && curPlan.candles.length){
     var lastBar = curPlan.candles[curPlan.candles.length - 1];
     lastBar.close = curPlan.curr;
@@ -1994,7 +2024,7 @@ async function applyRealtimePrice(rawClose, srcTag){
   priceEl.className = "text-2xl font-mono font-extrabold px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800 " + (curPlan.curr >= prev ? "text-emerald-400" : "text-rose-400");
   document.getElementById("live-tick-info").innerText = "• " + (srcTag || "Live") + " " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
-  checkAndTriggerAutoTelegram(curPlan);
+  await checkAndTriggerAutoTelegram(curPlan);
 
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   var updated = false, stateChangedOrders = [];
@@ -2058,7 +2088,7 @@ async function tickLive(){
   }
 }
 
-// --- CLOUD-FIRST TWO-WAY SYNC ---
+// --- CLOUD-FIRST SINGLE SOURCE OF TRUTH (ĐỒNG BỘ CẤU HÌNH + TOÀN BỘ LỆNH TRÊN MỌI THIẾT BỊ) ---
 function encodeOrderMeta(o){
   var meta = {
     uid: o.id,
@@ -2172,18 +2202,53 @@ function orderFingerprint(o){
   return (o.sym || "") + "|" + (o.time || "") + "|" + (+o.entry).toFixed(2);
 }
 
-async function twoWayCloudSync(manualNotify){
+async function syncCloudFirst(manualNotify){
   if(!db || isSyncingCloud) return;
   isSyncingCloud = true;
   var btn = document.getElementById("btn-cloud-sync");
-  if(btn) btn.innerText = "⏳ Đang hợp nhất...";
+  if(btn) btn.innerText = "⏳ Đang đồng bộ Cloud...";
 
   try {
     var res = await db.from("analysis_reports").select("*").order("created_at", { ascending: false }).limit(1000);
-    if(res.error || !res.data) return;
+    if(res.error || !res.data){
+      if(btn){
+        btn.innerText = "⚠️ Lỗi kết nối Cloud";
+        btn.className = "px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 border border-rose-700 font-semibold cursor-pointer";
+      }
+      return;
+    }
 
+    // 1. Tách & đồng bộ cấu hình hệ thống (__SYS_CONFIG__)
+    var cfgRows = res.data.filter(function(r){ return r.symbol === "__SYS_CONFIG__"; });
+    if(cfgRows.length){
+      cloudConfigRowId = cfgRows[0].id;
+      var rawCfg = cfgRows[0].recommendation || "";
+      if(rawCfg.indexOf("CFG17|") === 0){
+        try {
+          var parsedCfg = JSON.parse(rawCfg.slice(6));
+          if(parsedCfg.tgToken && !getTgToken()){
+            localStorage.setItem("alphadesk_tg_token", parsedCfg.tgToken);
+            localStorage.setItem("alphadesk_tg_chatid", parsedCfg.tgChatId || "");
+            loadTgConfig();
+          }
+          if(parsedCfg.fhKey && !getFhKey()){
+            localStorage.setItem("alphadesk_fh_key", parsedCfg.fhKey);
+            loadMarketApiKeys();
+          }
+          if(parsedCfg.tdKey && !getTdKey()){
+            localStorage.setItem("alphadesk_td_key", parsedCfg.tdKey);
+            loadMarketApiKeys();
+          }
+        } catch(e){}
+      }
+    } else if(getTgToken() || getFhKey() || getTdKey()){
+      await pushConfigToCloud();
+    }
+
+    // 2. Đồng bộ danh sách lệnh (Supabase làm nguồn chuẩn duy nhất)
+    var orderRows = res.data.filter(function(r){ return r.symbol !== "__SYS_CONFIG__"; });
+    var cloudDecoded = orderRows.map(decodeOrderRow);
     var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-    var cloudDecoded = res.data.map(decodeOrderRow);
 
     var mergedMap = {};
     cloudDecoded.forEach(function(c){
@@ -2226,12 +2291,16 @@ async function twoWayCloudSync(manualNotify){
     localStorage.setItem("alphadesk_v10_logs", JSON.stringify(finalList));
     renderLogs();
 
+    if(btn){
+      btn.innerText = "☁️ Cloud: ĐÃ ĐỒNG BỘ (" + finalList.length + ")";
+      btn.className = "px-3 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 font-semibold cursor-pointer";
+    }
+
     if(manualNotify){
-      alert("✅ Đã hợp nhất đồng bộ toàn bộ thiết bị!\n• Đẩy mới lên Cloud: " + pushedCount + " lệnh\n• Tổng số lệnh hiển thị đồng nhất trên cả 2 PC & Điện thoại: " + finalList.length + " lệnh.");
+      alert("✅ Đồng bộ Cloud-First hoàn tất!\n• Cấu hình Telegram & API Key: Đã đồng bộ\n• Tổng số lệnh chuẩn trên mọi PC & Điện thoại: " + finalList.length + " lệnh.");
     }
   } finally {
     isSyncingCloud = false;
-    if(btn) btn.innerText = "☁️ Đồng Bộ 2 Chiều (PC ↔ ĐT)";
   }
 }
 
@@ -2303,12 +2372,14 @@ function renderLogs(){
   document.getElementById("stat-active").innerText = activeCount + " lệnh";
 }
 
-updateAutoTgButton();
-loadMarketApiKeys();
-loadTgConfig();
-renderLogs();
-twoWayCloudSync(false);
-analyze();
+(async function initApp(){
+  updateAutoTgButton();
+  loadMarketApiKeys();
+  loadTgConfig();
+  renderLogs();
+  await syncCloudFirst(false);
+  analyze();
+})();
 </script>
 </body>
 </html>
