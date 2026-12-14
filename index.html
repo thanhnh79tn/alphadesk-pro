@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AlphaDeskPro V10.18 — 90% High-Winrate Auto-Telegram, TP1 Full Profit & PWA App</title>
+  <title>AlphaDeskPro V10.19 — 90% Smart Limit (Kê Lệnh Chờ Ngay), Auto-Telegram 5x & PWA App</title>
   <!-- PWA & Standalone App Config cho iOS / Android / Windows / Mac -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -38,10 +38,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-sky-400">Pro</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.18 HIGH-WINRATE ≥90% & PWA APP
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.19 SMART LIMIT ≥90% & PWA APP
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Tự Động Bắn Telegram ≥90% (Nhắc 5 Lần) • Chốt Lời Trọn Vẹn TP1 • Khóa Chống Trùng Lệnh • App PC & ĐT</p>
+        <p class="text-[11px] text-slate-400">Kê Lệnh Chờ Ngay ≥90% (Nổ 5 Chuông Telegram) • Tự Hủy Kèo Quá Hạn • Chốt Lời Trọn TP1 • App PC & ĐT</p>
       </div>
     </div>
 
@@ -74,7 +74,7 @@
       <span class="font-bold text-amber-400">📅 LỊCH TIN ĐỎ (HIGH-IMPACT):</span>
       <span id="red-news-status" class="text-slate-300">Đang đồng bộ lịch kinh tế quốc tế 24/24...</span>
     </div>
-    <span id="auto-tg-status-line" class="font-semibold text-emerald-400">✓ Chế độ chuẩn xác: Bắn Telegram MUA NGAY / BÁN NGAY khi hợp lưu ≥ 90% (nhắc 5 lần) • Chốt lời trọn TP1</span>
+    <span id="auto-tg-status-line" class="font-semibold text-emerald-400">✓ Chế độ Kê Lệnh Chờ: Nổ 5 chuông Telegram KÊ LỆNH CHỜ NGAY khi hợp lưu ≥ 90% • Tự hủy sau 45p/90p nếu chưa đón</span>
   </div>
 
   <!-- CẤU HÌNH NGUỒN GIÁ OANDA / FINNHUB / TWELVE DATA -->
@@ -105,8 +105,8 @@
   <div id="tg-panel" class="hidden card p-4 mb-4 border-sky-700/70 bg-sky-950/20">
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <div>
-        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu MUA NGAY / BÁN NGAY (Nhắc 5 Lần Khi ≥ 90%)</h3>
-        <p class="text-[11px] text-slate-400">Tự động đồng bộ lên Supabase cho mọi PC & Điện thoại. Khi hợp lưu ≥ 90% trong khung giờ thanh khoản chuẩn, tự động bắn 5 lần nhắc liên tiếp (cách nhau 20 giây) và báo chốt lời TP1 / cắt lỗ.</p>
+        <h3 class="text-sm font-bold text-sky-300">✈️ Kết Nối Bot Telegram Nhận Tín Hiệu KÊ LỆNH CHỜ NGAY (Nổ 5 Chuông Khi ≥ 90%)</h3>
+        <p class="text-[11px] text-slate-400">Tự động đồng bộ lên Supabase cho mọi PC & Điện thoại. Khi hợp lưu ≥ 90%, nổ 5 tin nhắn KÊ LỆNH CHỜ NGAY (cách nhau 20 giây), báo khớp lệnh tự động, hủy kèo quá hạn và báo chốt lời TP1 / cắt lỗ.</p>
       </div>
       <button onclick="toggleTgModal()" class="text-xs text-slate-400 hover:text-white">✕ Đóng</button>
     </div>
@@ -117,7 +117,7 @@
       </div>
       <div class="md:col-span-4">
         <label class="text-[11px] text-slate-400 block mb-1">Telegram Chat ID (từ @userinfobot)</label>
-        <input id="tg-chatid" type="text" placeholder="VD: 123456789" class="inp font-mono text-xs">
+        <input id="tg-chatid" type="text" placeholder="VD: 5129710979" class="inp font-mono text-xs">
       </div>
       <div class="md:col-span-3 flex gap-2">
         <button onclick="saveTgConfig()" class="flex-1 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">💾 Lưu & Đồng Bộ</button>
@@ -220,7 +220,7 @@
             <div id="r-score" class="text-xl font-black text-emerald-400">--%</div>
           </div>
           <button onclick="executeAndNotify(false)" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer shadow-lg">
-            🔔 Khớp Lệnh + Báo 5 Lần Telegram
+            🔔 Kê Lệnh Chờ + Nổ 5 Chuông Telegram
           </button>
         </div>
       </div>
@@ -239,7 +239,7 @@
           <div id="tf-guide-15m" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
             <div class="flex justify-between items-center font-bold text-sky-300 mb-1">
               <span>⚡ Khung 5m – 15m (Chuẩn vốn nhỏ)</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL ngắn</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">Hủy 45p</span>
             </div>
             <div id="tf-req-15m" class="font-mono font-bold text-white">--</div>
             <div id="tf-note-15m" class="text-[10px] text-slate-400 mt-1">--</div>
@@ -248,7 +248,7 @@
           <div id="tf-guide-1h" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
             <div class="flex justify-between items-center font-bold text-emerald-300 mb-1">
               <span>🔥 Khung 1H (Trong ngày)</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL trung bình</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">Hủy 90p</span>
             </div>
             <div id="tf-req-1h" class="font-mono font-bold text-white">--</div>
             <div id="tf-note-1h" class="text-[10px] text-slate-400 mt-1">--</div>
@@ -257,7 +257,7 @@
           <div id="tf-guide-4h" class="p-3 rounded-lg bg-slate-900 border border-slate-800">
             <div class="flex justify-between items-center font-bold text-amber-300 mb-1">
               <span>🛡️ Khung 4H (Swing chuẩn)</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">SL rộng</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">Hủy 90p</span>
             </div>
             <div id="tf-req-4h" class="font-mono font-bold text-white">--</div>
             <div id="tf-note-4h" class="text-[10px] text-slate-400 mt-1">--</div>
@@ -325,11 +325,11 @@
         </div>
       </div>
 
-      <!-- CHỐT CỨNG ENTRY & SL -->
+      <!-- CHỐT CỨNG ENTRY LIMIT & SL -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="bg-sky-950/30 p-4 rounded-xl border-2 border-sky-500/80">
           <div class="flex justify-between items-center">
-            <span id="r-entry-label" class="text-xs font-black uppercase text-sky-300">✅ CHỐT ĐIỂM MUA NGAY (LONG ENTRY)</span>
+            <span id="r-entry-label" class="text-xs font-black uppercase text-sky-300">⏳ ĐIỂM KÊ LỆNH CHỜ (BUY LIMIT)</span>
             <span id="r-order-type" class="text-[10px] px-2 py-0.5 rounded bg-sky-900 text-sky-200 font-bold">--</span>
           </div>
           <div id="r-entry" class="text-3xl font-mono font-black text-white my-1.5">--</div>
@@ -364,7 +364,7 @@
         </div>
         <div class="bg-slate-950 p-3 rounded-xl border border-amber-900/60 flex justify-between items-center">
           <div>
-            <div class="text-[10px] text-amber-400 font-bold">KHỐI LƯỢNG VÀO CHUẨN (1 LỆNH)</div>
+            <div class="text-[10px] text-amber-400 font-bold">KHỐI LƯỢNG KÊ LỆNH CHUẨN (1 LỆNH)</div>
             <div id="r-vol" class="text-lg font-mono font-bold text-amber-400">--</div>
           </div>
           <span id="r-vol-note" class="text-[10px] text-slate-400 text-right">Đã chia theo<br>số lệnh & % rủi ro</span>
@@ -373,10 +373,10 @@
 
       <!-- DỰ TOÁN LÃI / LỖ -->
       <div class="bg-slate-950/90 border border-indigo-900/60 rounded-xl p-3.5 mb-4">
-        <div class="text-[11px] font-bold text-indigo-300 uppercase mb-2">💰 Dự Toán Lãi / Lỗ Mỗi Lệnh Nếu Khớp Đúng Điểm Chốt (Đã Trừ Phí/Spread Sàn)</div>
+        <div class="text-[11px] font-bold text-indigo-300 uppercase mb-2">💰 Dự Toán Lãi / Lỗ Mỗi Lệnh Sau Khi Khớp Điểm Kê Lệnh Chờ (Đã Trừ Phí/Spread Sàn)</div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-            <div class="text-slate-400 text-[11px]">Lãi/Lỗ nếu khớp tại giá hiện tại:</div>
+            <div class="text-slate-400 text-[11px]">Khoảng cách chờ khớp từ giá hiện tại:</div>
             <div id="pnl-now" class="text-base font-mono font-bold mt-0.5">--</div>
           </div>
           <div class="p-2.5 rounded-lg bg-rose-950/30 border border-rose-900/50">
@@ -397,14 +397,14 @@
       <!-- BẢNG SOI X-RAY 10 TẦNG KIỂM ĐỊNH HỢP LƯU -->
       <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
         <div class="flex justify-between items-center mb-2.5">
-          <span class="text-[11px] font-bold text-sky-300 uppercase">🔬 BẢNG SOI X-RAY 10 TẦNG KIỂM ĐỊNH HỢP LƯU (CONFLUENCE & T+3 MATRIX)</span>
+          <span class="text-[11px] font-bold text-sky-300 uppercase">🔬 BẢNG SOI X-RAY 10 TẦNG KIỂM ĐỊNH HỢP LƯU (CONFLUENCE & SMART LIMIT MATRIX)</span>
           <span id="xray-count" class="text-[11px] text-slate-400 font-semibold">--</span>
         </div>
         <div id="xray-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
       </div>
     </div>
 
-    <!-- KHU VỰC BIỂU ĐỒ HYBRID (TRADINGVIEW GỐC CHO QUỐC TẾ + HOSE/HNX LIVE CHO CK VIỆT) + TIN TỨC 24/24 -->
+    <!-- KHU VỰC BIỂU ĐỒ HYBRID + TIN TỨC 24/24 -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="card p-4 lg:col-span-8">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
@@ -459,8 +459,8 @@
   <div class="card p-5 mt-5 overflow-x-auto border-indigo-900/60">
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
-        <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ Thực Nghiệm (Paper Trading) & Xuất Báo Cáo Kiểm Chứng</h2>
-        <p class="text-xs text-slate-400">Nguồn chuẩn duy nhất trên Supabase: Tự động lọc trùng lệnh, chốt lời trọn vẹn TP1 & đồng bộ 100% giữa PC và Điện thoại.</p>
+        <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Kèo Chờ Limit & Lãi / Lỗ Thực Nghiệm (Paper Trading)</h2>
+        <p class="text-xs text-slate-400">Nguồn chuẩn duy nhất trên Supabase: Tự động kích hoạt khi chạm Entry Limit, tự hủy kèo quá hạn 45p/90p, chốt lời trọn TP1 & đồng bộ 100% giữa PC và Điện thoại.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button onclick="exportReportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer shadow">📥 Xuất Báo Cáo Excel (CSV)</button>
@@ -483,7 +483,7 @@
         <div id="stat-winrate" class="text-xl font-mono font-black text-sky-400 mt-1">0% (0/0)</div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="text-slate-400">Trạng Thái Lệnh Đang Chạy</div>
+        <div class="text-slate-400">Trạng Thái Kèo Chờ & Đang Chạy</div>
         <div id="stat-active" class="text-xl font-mono font-black text-amber-400 mt-1">0 lệnh</div>
       </div>
     </div>
@@ -493,8 +493,8 @@
         <tr class="border-b border-slate-800 uppercase text-slate-400">
           <th class="py-3 px-2">Thời Gian</th>
           <th class="py-3 px-2">Mã / Khung</th>
-          <th class="py-3 px-2">Hướng & Tín Hiệu</th>
-          <th class="py-3 px-2">Entry</th>
+          <th class="py-3 px-2">Loại Lệnh & Tín Hiệu</th>
+          <th class="py-3 px-2">Entry Limit</th>
           <th class="py-3 px-2">Stop Loss</th>
           <th class="py-3 px-2">TP1 / TP2</th>
           <th class="py-3 px-2">Khối Lượng</th>
@@ -523,7 +523,6 @@ function isWeekendMarketClosed(){
 function isOptimalTradingHour(){
   var now = new Date();
   var h = now.getHours() + now.getMinutes() / 60;
-  // Khung giờ thanh khoản tốt: 09:00 sáng đến 23:30 đêm (tránh giãn spread & quét râu 00:00 - 08:59)
   return h >= 9.0 && h <= 23.5;
 }
 
@@ -561,7 +560,7 @@ var curPlan = null, curTF = "5", liveEnabled = true, liveTimer = null, liveWs = 
 var activeChart = null, activeSeries = null, reqToken = 0, isTicking = false, isSyncingCloud = false, isOpeningOrder = false;
 var masterBiasCache = {}, highImpactEvents = [], goldAxisOffset = 0, cloudConfigRowId = null;
 
-// Quản lý trạng thái Auto-Telegram ≥90% (gửi 5 lần cách nhau 20 giây)
+// Quản lý trạng thái Auto-Telegram ≥90% (nổ 5 chuông cách nhau 20 giây)
 var autoTgEnabled = localStorage.getItem("alphadesk_auto_tg") !== "false";
 var activeBroadcastTimers = [];
 var lastBroadcastSignature = "";
@@ -573,11 +572,11 @@ function updateAutoTgButton(){
   if(autoTgEnabled){
     btn.innerText = "🔔 Auto-Telegram ≥90%: BẬT";
     btn.className = "px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold cursor-pointer";
-    if(line) line.innerText = "✓ Chế độ chuẩn xác: Bắn Telegram MUA NGAY / BÁN NGAY khi hợp lưu ≥ 90% (nhắc 5 lần) • Chốt lời trọn TP1";
+    if(line) line.innerText = "✓ Chế độ Kê Lệnh Chờ: Nổ 5 chuông Telegram KÊ LỆNH CHỜ NGAY khi hợp lưu ≥ 90% • Tự hủy sau 45p/90p nếu chưa đón";
   } else {
     btn.innerText = "🔕 Auto-Telegram ≥90%: TẮT";
     btn.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-bold cursor-pointer";
-    if(line) line.innerText = "⏸ Đã tắt tự động bắn Telegram — Chỉ gửi khi bạn bấm nút Khớp Lệnh thủ công";
+    if(line) line.innerText = "⏸ Đã tắt tự động bắn Telegram — Chỉ gửi khi bạn bấm nút Kê Lệnh Chờ thủ công";
   }
 }
 
@@ -720,7 +719,7 @@ async function loadHighImpactCalendar(){
         var nextEv = upcoming[0];
         var diffMin = Math.round((nextEv.ts - now) / 60000);
         if(Math.abs(diffMin) <= 30){
-          statusEl.innerHTML = '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-600 font-black">🚨 ĐANG / SẮP RA TIN ĐỎ (' + nextEv.country + '): ' + nextEv.title + ' lúc ' + nextEv.timeVn + ' — HẠN CHẾ VÀO LỆNH MỚI!</span>';
+          statusEl.innerHTML = '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-600 font-black">🚨 ĐANG / SẮP RA TIN ĐỎ (' + nextEv.country + '): ' + nextEv.title + ' lúc ' + nextEv.timeVn + ' — HẠN CHẾ KÊ LỆNH MỚI!</span>';
         } else {
           statusEl.innerHTML = '<span class="text-amber-300 font-bold">[' + nextEv.country + '] ' + nextEv.title + '</span> lúc <b class="text-white">' + nextEv.timeVn + '</b> (còn ' + diffMin + ' phút)';
         }
@@ -791,33 +790,35 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   await saveTgConfig();
-  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.18</b>\nKết nối Telegram & Đồng bộ cấu hình tự động thành công! Hệ thống chỉ bắn <b>MUA NGAY / BÁN NGAY</b> khi đạt siêu hợp lưu <b>≥ 90%</b> (nhắc 5 lần, mỗi 20s) và chốt lời trọn TP1.");
+  var ok = await sendTelegramMessage("🔔 <b>AlphaDeskPro V10.19 (SMART LIMIT)</b>\nKết nối Telegram thành công! Khi đạt siêu hợp lưu <b>≥ 90%</b>, hệ thống sẽ nổ <b>5 tiếng chuông (LẦN 1/5 → 5/5)</b> báo <b>KÊ LỆNH CHỜ NGAY (BUY LIMIT / SELL LIMIT)</b> kèm Entry Limit, SL và TP1.");
   if(ok) alert("✅ Đã gửi tin nhắn thử nghiệm tới Telegram!");
   else alert("⚠️ Gửi thất bại! Kiểm tra lại Bot Token, Chat ID và bấm /start với Bot.");
 }
 
-// --- CHUỖI BÁO CÁO 5 LẦN VÀO TELEGRAM (MỖI 20 GIÂY / LẦN) ---
+// --- NỔ 5 TIẾNG CHUÔNG TELEGRAM: KÊ LỆNH CHỜ NGAY (BUY LIMIT / SELL LIMIT) ---
 function broadcastSignalFiveTimes(order, probScore){
   activeBroadcastTimers.forEach(function(t){ clearTimeout(t); });
   activeBroadcastTimers = [];
 
-  var actionWord = order.isLong ? "MUA NGAY" : "BÁN NGAY";
+  var limitType = order.isLong ? "BUY LIMIT" : "SELL LIMIT";
   var icon = order.isLong ? "🟢" : "🔴";
   var tierLabel = probScore >= 100 ? "💎 TUYỆT ĐỐI 100%" : ("🔥 SIÊU HỢP LƯU " + probScore + "%");
+  var expMin = order.expiryMinutes || 45;
 
   for(var step = 1; step <= 5; step++){
     (function(attempt){
       var delayMs = (attempt - 1) * 20000;
       var tid = setTimeout(async function(){
         var livePx = curPlan && curPlan.sym === order.sym ? curPlan.curr : order.curr;
-        var msg = icon + " <b>[" + actionWord + " • " + tierLabel + " • LẦN " + attempt + "/5]</b>\n" +
+        var msg = icon + " <b>[KÊ LỆNH CHỜ NGAY • " + limitType + " • " + tierLabel + " • LẦN " + attempt + "/5]</b>\n" +
                   "• Mã tài sản: <b>" + order.sym + "</b> (Khung <b>" + order.tf + "</b>)\n" +
-                  "• Hành động: <b>" + actionWord + " (" + (order.isLong ? "LONG" : "SHORT") + ")</b>\n" +
-                  "• Giá vào lệnh (Entry): <code>" + order.entry + "</code> (Giá hiện tại: <code>" + livePx + "</code>)\n" +
+                  "• Đặt trên sàn: <b>KÊ LỆNH CHỜ NGAY (" + limitType + ")</b>\n" +
+                  "• Giá kê lệnh (Entry Limit): <code>" + order.entry + "</code> (Giá hiện tại: <code>" + livePx + "</code>)\n" +
                   "• Cắt lỗ (SL): <code>" + order.sl + "</code>\n" +
                   "• Chốt lời trọn vẹn TP1: <code>" + order.tp1 + "</code> (Mở rộng TP2: <code>" + order.tp2 + "</code>)\n" +
                   "• Khối lượng chuẩn: <b>" + order.volText + "</b>\n" +
-                  "⏰ Nhắc lần " + attempt + "/5 lúc " + new Date().toLocaleTimeString("vi-VN");
+                  "⏳ Hiệu lực đón lệnh: <b>" + expMin + " phút</b> (tự hủy nếu chưa khớp)\n" +
+                  "⏰ Nổ chuông lần " + attempt + "/5 lúc " + new Date().toLocaleTimeString("vi-VN");
         await sendTelegramMessage(msg);
       }, delayMs);
       activeBroadcastTimers.push(tid);
@@ -1376,7 +1377,7 @@ async function resolveMasterBias(mkt, fallbackCandles){
   if(!dCandles || dCandles.length < 20) dCandles = fallbackCandles;
 
   if(!dCandles || dCandles.length < 10){
-    var defObj = { dir: "LONG", ts: now, lockedUntil: new Date(now + 30*60000).toLocaleTimeString("vi-VN"), label: "KHÓA CHIỀU MUA (LONG ONLY)", note: "Thuận xu hướng chủ đạo 1D+4H, cấm phát lệnh Sell ngược sóng." };
+    var defObj = { dir: "LONG", ts: now, lockedUntil: new Date(now + 30*60000).toLocaleTimeString("vi-VN"), label: "KHÓA CHIỀU BUY LIMIT (LONG ONLY)", note: "Thuận xu hướng chủ đạo 1D+4H, chỉ canh kê Buy Limit tại vùng Cầu." };
     masterBiasCache[key] = defObj;
     return defObj;
   }
@@ -1406,16 +1407,16 @@ async function resolveMasterBias(mkt, fallbackCandles){
     dir: dir,
     ts: now,
     lockedUntil: new Date(now + 30*60000).toLocaleTimeString("vi-VN"),
-    label: dir === "LONG" ? "KHÓA CHIỀU MUA (LONG ONLY)" : "KHÓA CHIỀU BÁN (SHORT ONLY)",
+    label: dir === "LONG" ? "KHÓA CHIỀU BUY LIMIT (LONG ONLY)" : "KHÓA CHIỀU SELL LIMIT (SHORT ONLY)",
     note: dir === "LONG"
-      ? "Khung lớn 1D+4H đang giữ cấu trúc Tăng — Mọi khung nhỏ CHỈ canh MUA tại vùng Cầu, cấm phát lệnh Sell ngược sóng."
-      : "Khung lớn 1D+4H đã phá đáy cấu trúc Giảm — Mọi khung nhỏ CHỈ canh BÁN tại vùng Cung, cấm bắt đáy."
+      ? "Khung lớn 1D+4H đang giữ cấu trúc Tăng — Mọi khung nhỏ CHỈ kê lệnh chờ BUY LIMIT tại vùng Cầu, cấm bắt đỉnh."
+      : "Khung lớn 1D+4H đã phá đáy cấu trúc Giảm — Mọi khung nhỏ CHỈ kê lệnh chờ SELL LIMIT tại vùng Cung, cấm bắt đáy."
   };
   masterBiasCache[key] = obj;
   return obj;
 }
 
-// --- BỘ TÍNH ĐIỂM CHỐT V10.18: YÊU CẦU ≥ 90% HỢP LƯU, SL CHUẨN LƯỚT SÓNG VỐN $100 & CHỐT LỜI TRỌN VẸN TP1 ---
+// --- BỘ TÍNH ĐIỂM CHỐT V10.19: SMART LIMIT (BUY LIMIT / SELL LIMIT) ≥ 90%, SL CHUẨN $100 & CHỐT LỜI TRỌN TP1 ---
 function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   var isFx = mkt.type !== "VN";
   var isLong = bias.dir === "LONG";
@@ -1489,24 +1490,41 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
   var techProb = Math.max(55, passed * 10);
   var prob = (bctc && bctc.score) ? Math.round(techProb * 0.65 + bctc.score * 0.35) : Math.max(60, passed * 10);
 
-  // Siết biên độ SL chuẩn lướt sóng cho khung 5m / 15m để vừa vốn $100 (0.01 Lot chịu lỗ ~$2.50 - $3.50)
+  // Biên độ lùi điểm kê lệnh Limit & SL chuẩn lướt sóng khung ngắn (45 phút) và khung lớn (90 phút)
   var isShortScalp = (curTF === "1" || curTF === "5" || curTF === "15");
+  var expiryMinutes = isShortScalp ? 45 : 90;
+
+  var limitPullback = atr14 * 0.45;
   var maxScalpDist = null, minScalpDist = null;
-  if(isFx && isShortScalp){
-    if(mkt.type === "GOLD"){ minScalpDist = 2.4; maxScalpDist = 3.5; }
-    else if(mkt.type === "OIL"){ minScalpDist = 0.22; maxScalpDist = 0.35; }
-    else if(mkt.type === "CRYPTO"){ minScalpDist = 200; maxScalpDist = 340; }
-    else { minScalpDist = 0.0014; maxScalpDist = 0.0025; }
+  if(isFx){
+    if(mkt.type === "GOLD"){
+      limitPullback = isShortScalp ? Math.max(1.4, Math.min(2.3, atr14 * 0.45)) : Math.max(2.5, Math.min(5.0, atr14 * 0.45));
+      minScalpDist = 2.4; maxScalpDist = 3.5;
+    } else if(mkt.type === "OIL"){
+      limitPullback = isShortScalp ? Math.max(0.12, Math.min(0.22, atr14 * 0.45)) : Math.max(0.25, Math.min(0.45, atr14 * 0.45));
+      minScalpDist = 0.22; maxScalpDist = 0.35;
+    } else if(mkt.type === "CRYPTO"){
+      limitPullback = isShortScalp ? Math.max(120, Math.min(220, atr14 * 0.45)) : Math.max(250, Math.min(550, atr14 * 0.45));
+      minScalpDist = 200; maxScalpDist = 340;
+    } else {
+      limitPullback = isShortScalp ? Math.max(0.0008, Math.min(0.0014, atr14 * 0.45)) : Math.max(0.0015, Math.min(0.0030, atr14 * 0.45));
+      minScalpDist = 0.0014; maxScalpDist = 0.0025;
+    }
+  } else {
+    limitPullback = Math.max(minTick, Math.min(curr * 0.008, atr14 * 0.35));
   }
 
-  var entry = +curr.toFixed(dec);
-  var sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason;
+  var entry, sl, tp1, tp2, entryWhy, slWhy, action, orderType, cardBorder, actionBadge, reason;
   var minRisk = isFx ? (minScalpDist || (isIntraday ? curr * 0.0005 : curr * 0.003)) : curr * 0.015;
   var isReadyExecute = (prob >= 90);
 
   if(isLong){
+    // Kê lệnh chờ BUY LIMIT thấp hơn giá hiện tại để đón nhịp hồi về mép vùng Cầu / FLIP
+    var idealBuyLimit = scobFound ? Math.max(scobLow + atr14 * 0.15, curr - limitPullback) : (curr - limitPullback);
+    entry = +Math.min(curr - minTick, idealBuyLimit).toFixed(dec);
+
     var rawSlAnchor = scobFound ? Math.min(scobLow, recentLow) : recentLow;
-    var rawDist = entry - rawSlAnchor + atr14 * 0.25;
+    var rawDist = entry - rawSlAnchor + atr14 * 0.2;
     if(isShortScalp && minScalpDist && maxScalpDist){
       rawDist = Math.max(minScalpDist, Math.min(maxScalpDist, rawDist));
     } else {
@@ -1516,29 +1534,32 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
     if(sl >= entry - minTick) sl = +(entry - minRisk).toFixed(dec);
 
     var rk = entry - sl;
-    // TP1 chốt lời trọn vẹn tỷ lệ R:R 1:1.6 để tối đa hóa tỷ lệ thắng ~80%
     tp1 = +(entry + rk * 1.6).toFixed(dec);
     tp2 = +(entry + rk * 2.8).toFixed(dec);
 
     var bctcTag = bctc ? (" • BCTC " + bctc.score + "/100đ") : "";
     if(isReadyExecute){
-      action = "MUA NGAY (LONG)";
-      orderType = "MUA NGAY TẠI " + entry + " (" + prob + "%)";
+      action = "KÊ LỆNH CHỜ NGAY: BUY LIMIT";
+      orderType = "BUY LIMIT TẠI " + entry + " (" + prob + "%)";
       cardBorder = "card p-5 border-2 border-emerald-500";
       actionBadge = "bg-emerald-600 text-white border-emerald-400";
-      reason = "Đạt siêu hợp lưu " + prob + "% (≥ 90%" + bctcTag + ") thuận trục 1D+4H. Kích hoạt MUA NGAY tại " + entry + ", cắt lỗ chặt tại " + sl + ", chốt lời trọn vẹn tại TP1 " + tp1 + ".";
+      reason = "Đạt siêu hợp lưu " + prob + "% (≥ 90%" + bctcTag + ") thuận trục 1D+4H. Đặt sẵn BUY LIMIT tại " + entry + " (đón nhịp hồi -" + (curr - entry).toFixed(dec) + " giá), SL " + sl + ", chốt lời trọn vẹn TP1 " + tp1 + " (hiệu lực " + expiryMinutes + " phút).";
     } else {
       action = "CHỜ ĐỦ 90% (HIỆN " + prob + "%)";
-      orderType = "CHƯA BẮN LỆNH • LỌC NHIỄU < 90%";
+      orderType = "CHƯA KÊ LỆNH • LỌC NHIỄU < 90%";
       cardBorder = "card p-5 border-2 border-slate-700";
       actionBadge = "bg-slate-800 text-amber-300 border-amber-700/60";
-      reason = "Mới đạt " + prob + "% (< 90% yêu cầu). Hệ thống đang canh trực tiếp, chỉ bắn MUA NGAY vào Telegram (5 lần) khi đạt từ 90% trở lên.";
+      reason = "Mới đạt " + prob + "% (< 90% yêu cầu). Hệ thống đang canh trực tiếp, chỉ nổ 5 chuông Telegram KÊ LỆNH CHỜ NGAY (BUY LIMIT) khi đạt từ 90% trở lên.";
     }
-    entryWhy = "Khớp trực tiếp theo giá thị trường thực tế khi độ hợp lưu đạt từ 90% trở lên.";
-    slWhy = isShortScalp ? "Siết SL chuẩn lướt sóng khung " + tfName(curTF) + " (chống quét râu & vừa vốn $100)." : "Khóa cắt lỗ dưới đáy bảo vệ & đệm ATR(14).";
+    entryWhy = "Kê sẵn lệnh chờ BUY LIMIT tại vùng chiết khấu Cầu / FLIP để không bị trượt giá khi mở app sàn.";
+    slWhy = isShortScalp ? "SL đặt ngay sau chân vùng Cầu khung " + tfName(curTF) + " (an toàn cho vốn $100, hiệu lực " + expiryMinutes + "p)." : "Khóa cắt lỗ dưới đáy bảo vệ & đệm ATR(14).";
   } else {
+    // Kê lệnh chờ SELL LIMIT cao hơn giá hiện tại để đón nhịp hồi lên mép vùng Cung / FLIP
+    var idealSellLimit = scobFound ? Math.min(scobHigh - atr14 * 0.15, curr + limitPullback) : (curr + limitPullback);
+    entry = +Math.max(curr + minTick, idealSellLimit).toFixed(dec);
+
     var rawSlTop = scobFound ? Math.max(scobHigh, recentHigh) : recentHigh;
-    var rawDistS = rawSlTop - entry + atr14 * 0.25;
+    var rawDistS = rawSlTop - entry + atr14 * 0.2;
     if(isShortScalp && minScalpDist && maxScalpDist){
       rawDistS = Math.max(minScalpDist, Math.min(maxScalpDist, rawDistS));
     } else {
@@ -1552,24 +1573,25 @@ function buildPlanV10(mkt, candles, isIntraday, bias, bctc){
     tp2 = +(entry - rkS * 2.8).toFixed(dec);
 
     if(isReadyExecute){
-      action = "BÁN NGAY (SHORT)";
-      orderType = "BÁN NGAY TẠI " + entry + " (" + prob + "%)";
+      action = "KÊ LỆNH CHỜ NGAY: SELL LIMIT";
+      orderType = "SELL LIMIT TẠI " + entry + " (" + prob + "%)";
       cardBorder = "card p-5 border-2 border-rose-500";
       actionBadge = "bg-rose-600 text-white border-rose-400";
-      reason = "Đạt siêu hợp lưu " + prob + "% (≥ 90%) thuận trục GIẢM 1D+4H. Kích hoạt BÁN NGAY tại " + entry + ", cắt lỗ chặt tại " + sl + ", chốt lời trọn vẹn tại TP1 " + tp1 + ".";
+      reason = "Đạt siêu hợp lưu " + prob + "% (≥ 90%) thuận trục GIẢM 1D+4H. Đặt sẵn SELL LIMIT tại " + entry + " (đón nhịp hồi +" + (entry - curr).toFixed(dec) + " giá), SL " + sl + ", chốt lời trọn vẹn TP1 " + tp1 + " (hiệu lực " + expiryMinutes + " phút).";
     } else {
       action = "CHỜ ĐỦ 90% (HIỆN " + prob + "%)";
-      orderType = "CHƯA BẮN LỆNH • LỌC NHIỄU < 90%";
+      orderType = "CHƯA KÊ LỆNH • LỌC NHIỄU < 90%";
       cardBorder = "card p-5 border-2 border-slate-700";
       actionBadge = "bg-slate-800 text-amber-300 border-amber-700/60";
-      reason = "Mới đạt " + prob + "% (< 90% yêu cầu). Hệ thống đang canh trực tiếp, chỉ bắn BÁN NGAY vào Telegram (5 lần) khi đạt từ 90% trở lên.";
+      reason = "Mới đạt " + prob + "% (< 90% yêu cầu). Hệ thống đang canh trực tiếp, chỉ nổ 5 chuông Telegram KÊ LỆNH CHỜ NGAY (SELL LIMIT) khi đạt từ 90% trở lên.";
     }
-    entryWhy = "Khớp trực tiếp theo giá thị trường thực tế khi độ hợp lưu đạt từ 90% trở lên.";
-    slWhy = isShortScalp ? "Siết SL chuẩn lướt sóng khung " + tfName(curTF) + " (chống quét râu & vừa vốn $100)." : "Khóa cắt lỗ trên đỉnh bảo vệ & đệm ATR(14).";
+    entryWhy = "Kê sẵn lệnh chờ SELL LIMIT tại vùng kháng cự Cung / FLIP để không bị trượt giá khi mở app sàn.";
+    slWhy = isShortScalp ? "SL đặt ngay trên đỉnh vùng Cung khung " + tfName(curTF) + " (an toàn cho vốn $100, hiệu lực " + expiryMinutes + "p)." : "Khóa cắt lỗ trên đỉnh bảo vệ & đệm ATR(14).";
   }
 
   return {
-    sym: mkt.display, mkt: mkt, isFx: isFx, isLong: isLong, isIntraday: isIntraday, isLimitOrder: false, isReadyExecute: isReadyExecute,
+    sym: mkt.display, mkt: mkt, isFx: isFx, isLong: isLong, isIntraday: isIntraday, isLimitOrder: true, isReadyExecute: isReadyExecute,
+    expiryMinutes: expiryMinutes,
     curr: +curr.toFixed(dec), atr14: atr14,
     bias: bias, bctc: bctc, prob: prob, passed: passed, checks: checks, action: action, orderType: orderType, cardBorder: cardBorder, actionBadge: actionBadge, reason: reason,
     entry: entry, sl: sl, tp1: tp1, tp2: tp2, candles: candles, entryWhy: entryWhy, slWhy: slWhy
@@ -1590,7 +1612,7 @@ async function analyze(){
   st.classList.remove("hidden");
   st.innerHTML = mkt.type === "VN"
     ? "⏳ Đang thẩm định BCTC & tải biểu đồ trực tiếp từ HOSE/HNX cho <b>" + mkt.display + "</b> (" + tfName(curTF) + ")..."
-    : "⏳ Đang tải biểu đồ trực tuyến TradingView & quét siêu hợp lưu ≥ 90% cho <b>" + mkt.display + "</b> (" + tfName(curTF) + ")...";
+    : "⏳ Đang tải biểu đồ trực tuyến TradingView & tính điểm kê lệnh chờ ≥ 90% cho <b>" + mkt.display + "</b> (" + tfName(curTF) + ")...";
 
   fetchMarketNews(mkt, myToken, false);
 
@@ -1629,30 +1651,28 @@ async function analyze(){
     document.getElementById("chart-title").innerText = mkt.tvSymbol + " • Khung " + tfName(curTF) + " (" + bias.dir + ")";
   }
 
-  document.getElementById("live-tick-info").innerText = "• Chốt lúc " + new Date().toLocaleTimeString("vi-VN");
+  document.getElementById("live-tick-info").innerText = "• Cập nhật " + new Date().toLocaleTimeString("vi-VN");
   showPlan(curPlan);
   drawChart(curPlan);
   await checkAndTriggerAutoTelegram(curPlan);
   startLive();
 }
 
-// --- ZERO-CLICK AUTO-TELEGRAM KHI ĐẠT ≥ 90% + KHÓA CHỐNG TRÙNG LỆNH ĐA THIẾT BỊ ---
+// --- ZERO-CLICK AUTO-TELEGRAM KHI ĐẠT ≥ 90% + KHÓA TỐI ĐA 1 LỆNH / MÃ ---
 async function checkAndTriggerAutoTelegram(p){
   if(!autoTgEnabled || !p || p.prob < 90 || isOpeningOrder) return;
   if(p.mkt.type !== "CRYPTO" && !isOptimalTradingHour()) return;
 
-  var sigKey = p.sym + "|" + tfName(curTF) + "|" + (p.isLong ? "LONG" : "SHORT");
+  var sigKey = p.sym + "|" + tfName(curTF) + "|" + (p.isLong ? "BUY_LIMIT" : "SELL_LIMIT");
   var now = Date.now();
-  // Khóa chống lặp lại trên máy cục bộ trong vòng 30 phút
   if(lastBroadcastSignature === sigKey && (now - lastBroadcastTime) < 30 * 60 * 1000) return;
 
-  // Kiểm tra trên sổ Cloud xem thiết bị khác đã mở lệnh cùng mã trong 30 phút gần nhất chưa
+  // Khóa an toàn: Không phát kèo mới nếu mã này đang có lệnh PENDING hoặc OPEN
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-  var recentSameOrder = logs.some(function(x){
-    var created = x.createdMs || 0;
-    return x.sym === p.sym && x.isLong === p.isLong && (x.status === "OPEN" || (now - created) < 30 * 60 * 1000);
+  var hasActiveOrPending = logs.some(function(x){
+    return x.sym === p.sym && (x.status === "OPEN" || x.status === "PENDING");
   });
-  if(recentSameOrder) return;
+  if(hasActiveOrPending) return;
 
   lastBroadcastSignature = sigKey;
   lastBroadcastTime = now;
@@ -1755,13 +1775,12 @@ function showPlan(p){
   }
   p.qty = qty; p.volText = volText; p.mult = mult;
 
-  var dirSign = p.isLong ? 1 : -1;
   var feeRate = p.isFx ? 0.0004 : 0.0025;
   var fee = p.entry * mult * feeRate;
   var lossAmt = -(dist * mult + fee);
   var profit1 = Math.abs(p.tp1 - p.entry) * mult - fee;
   var profit2 = Math.abs(p.tp2 - p.entry) * mult - fee;
-  var nowPnl = ((p.curr - p.entry) * dirSign) * mult - fee;
+  var gapToLimit = Math.abs(p.curr - p.entry);
 
   function fmt(val, isFx){
     if(val === 0) return isFx ? "$0.00" : "0 đ";
@@ -1804,7 +1823,7 @@ function showPlan(p){
   document.getElementById("r-score").innerText = p.prob + "%";
   document.getElementById("r-score").className = "text-xl font-black " + (p.prob >= 90 ? "text-emerald-400" : "text-amber-400");
 
-  document.getElementById("r-entry-label").innerText = p.isLong ? "✅ CHỐT ĐIỂM MUA NGAY (LONG ENTRY)" : "✅ CHỐT ĐIỂM BÁN NGAY (SHORT ENTRY)";
+  document.getElementById("r-entry-label").innerText = p.isLong ? "⏳ ĐIỂM KÊ LỆNH CHỜ (BUY LIMIT)" : "⏳ ĐIỂM KÊ LỆNH CHỜ (SELL LIMIT)";
   document.getElementById("r-order-type").innerText = p.orderType;
   document.getElementById("r-entry").innerText = p.entry;
   document.getElementById("r-entry-why").innerText = p.entryWhy;
@@ -1817,16 +1836,16 @@ function showPlan(p){
   document.getElementById("r-tp2").innerText = p.tp2;
   document.getElementById("r-rr2").innerText = "R:R 1:" + (Math.abs(p.tp2-p.entry)/dist).toFixed(1);
   document.getElementById("r-vol").innerText = volText;
-  document.getElementById("r-vol-note").innerHTML = "Chia " + splitN + " lệnh<br>Rủi ro " + (r*100).toFixed(1) + "%/lệnh";
+  document.getElementById("r-vol-note").innerHTML = "Hiệu lực: " + p.expiryMinutes + " phút<br>Rủi ro " + (r*100).toFixed(1) + "%/lệnh";
 
   var nowEl = document.getElementById("pnl-now");
-  nowEl.innerText = fmt(nowPnl, p.isFx);
-  nowEl.className = "text-base font-mono font-bold mt-0.5 " + (nowPnl >= 0 ? "text-emerald-400" : "text-rose-400");
+  nowEl.innerText = gapToLimit.toFixed(p.mkt.dec) + " giá (" + (p.isLong ? "chờ hồi giảm" : "chờ hồi tăng") + ")";
+  nowEl.className = "text-sm font-mono font-bold mt-0.5 text-sky-400";
   document.getElementById("pnl-sl").innerText = fmt(lossAmt, p.isFx);
   document.getElementById("pnl-tp1").innerText = fmt(profit1, p.isFx);
   document.getElementById("pnl-tp2").innerText = fmt(profit2, p.isFx);
 
-  document.getElementById("xray-count").innerText = "Đạt: " + p.passed + "/10 tiêu chí (" + (p.isLong ? "LONG" : "SHORT") + ")";
+  document.getElementById("xray-count").innerText = "Đạt: " + p.passed + "/10 tiêu chí (" + (p.isLong ? "BUY LIMIT" : "SELL LIMIT") + ")";
   var xGrid = document.getElementById("xray-grid");
   xGrid.innerHTML = "";
   p.checks.forEach(function(item){
@@ -1860,7 +1879,7 @@ function drawChart(p){
       priceFormat: { type: "price", precision: p.mkt.dec, minMove: Math.pow(10, -p.mkt.dec) }
     });
     activeSeries.setData(p.candles);
-    activeSeries.createPriceLine({ price: p.entry, color: "#38bdf8", lineWidth: 2, lineStyle: 0, title: p.isLong ? "MUA NGAY" : "BÁN NGAY" });
+    activeSeries.createPriceLine({ price: p.entry, color: "#38bdf8", lineWidth: 2, lineStyle: 2, title: p.isLong ? "BUY LIMIT" : "SELL LIMIT" });
     activeSeries.createPriceLine({ price: p.sl, color: "#f43f5e", lineWidth: 2, lineStyle: 0, title: "SL" });
     activeSeries.createPriceLine({ price: p.tp1, color: "#10b981", lineWidth: 2, lineStyle: 2, title: "TP1" });
     activeSeries.createPriceLine({ price: p.tp2, color: "#34d399", lineWidth: 1, lineStyle: 3, title: "TP2" });
@@ -1889,52 +1908,53 @@ function drawChart(p){
   }
 }
 
-// --- KHỚP LỆNH MUA NGAY / BÁN NGAY + KHÓA CHỐNG TRÙNG CLOUD + BẮN 5 LẦN TELEGRAM ---
+// --- KÊ LỆNH CHỜ LIMIT + KHÓA CHỐNG TRÙNG CLOUD + NỔ 5 CHUÔNG TELEGRAM ---
 async function executeAndNotify(isAutoTriggered){
   if(!curPlan || isOpeningOrder) return;
 
   if(!isAutoTriggered && curPlan.prob < 90){
-    var confirmLow = confirm("⚠️ Độ tin cậy hợp lưu hiện tại mới đạt " + curPlan.prob + "% (chưa đủ chuẩn siêu hợp lưu ≥ 90%). Bạn vẫn muốn khớp lệnh thủ công và báo 5 lần vào Telegram?");
+    var confirmLow = confirm("⚠️ Độ tin cậy hợp lưu hiện tại mới đạt " + curPlan.prob + "% (chưa đủ chuẩn siêu hợp lưu ≥ 90%). Bạn vẫn muốn kê lệnh chờ thủ công và nổ 5 chuông Telegram?");
     if(!confirmLow) return;
   }
 
   isOpeningOrder = true;
   try {
-    // Khóa cứng chống trùng đa thiết bị: Kiểm tra trực tiếp Cloud trước khi ghi
     if(db){
       var checkRes = await db.from("analysis_reports").select("*").eq("symbol", curPlan.sym).order("created_at", { ascending: false }).limit(5);
       if(!checkRes.error && Array.isArray(checkRes.data)){
         var hasDuplicateCloud = checkRes.data.some(function(r){
           var dec = decodeOrderRow(r);
-          var ageMs = Date.now() - new Date(r.created_at).getTime();
-          return dec.isLong === curPlan.isLong && (dec.status === "OPEN" || ageMs < 15 * 60 * 1000);
+          return dec.status === "OPEN" || dec.status === "PENDING";
         });
         if(hasDuplicateCloud){
           await syncCloudFirst(false);
-          if(!isAutoTriggered) alert("⚠️ Lệnh " + curPlan.sym + " đã được một thiết bị khác mở trên Cloud rồi (đã tự động chống trùng).");
+          if(!isAutoTriggered) alert("⚠️ Mã " + curPlan.sym + " hiện đang có 1 kèo chờ hoặc lệnh đang chạy trên Cloud (khóa tối đa 1 lệnh/mã để bảo vệ vốn $100).");
           return;
         }
       }
     }
 
-    var actionLabel = curPlan.isLong ? "MUA NGAY (LONG)" : "BÁN NGAY (SHORT)";
+    var actionLabel = curPlan.isLong ? "BUY LIMIT" : "SELL LIMIT";
+    var expMin = curPlan.expiryMinutes || 45;
     var order = {
       id: "ORD_" + Date.now() + "_" + Math.floor(Math.random()*1000),
       createdMs: Date.now(),
+      expiryMinutes: expMin,
+      expiresAt: Date.now() + expMin * 60 * 1000,
       time: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
       sym: curPlan.sym,
       tf: tfName(curTF),
       isLong: curPlan.isLong,
-      signal: actionLabel + " • " + curPlan.prob + "%",
+      signal: "KÊ LỆNH CHỜ " + actionLabel + " • " + curPlan.prob + "%",
       isFx: curPlan.isFx,
       mult: curPlan.mult,
       volText: curPlan.volText,
-      entry: curPlan.curr,
+      entry: curPlan.entry,
       sl: curPlan.sl,
       tp1: curPlan.tp1,
       tp2: curPlan.tp2,
       curr: curPlan.curr,
-      status: "OPEN",
+      status: "PENDING",
       tp1Notified: false,
       beMoved: false
     };
@@ -1948,7 +1968,7 @@ async function executeAndNotify(isAutoTriggered){
     broadcastSignalFiveTimes(order, curPlan.prob);
 
     if(!isAutoTriggered){
-      alert("✅ Đã chốt lệnh " + actionLabel + " tại " + order.entry + " & kích hoạt gửi 5 lần vào Telegram (mỗi 20 giây)!");
+      alert("✅ Đã ghi nhận kèo KÊ LỆNH CHỜ NGAY (" + actionLabel + ") tại " + order.entry + " & kích hoạt nổ 5 tiếng chuông Telegram!");
     }
   } finally {
     isOpeningOrder = false;
@@ -1959,8 +1979,9 @@ async function closeOrderManually(id){
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   var target = null;
   logs.forEach(function(o){
-    if(o.id === id && o.status === "OPEN"){
-      o.status = "CLOSED_MANUAL";
+    if(o.id === id && (o.status === "OPEN" || o.status === "PENDING")){
+      var wasPending = o.status === "PENDING";
+      o.status = wasPending ? "CANCELLED" : "CLOSED_MANUAL";
       o.closedAt = new Date().toLocaleTimeString("vi-VN");
       target = o;
     }
@@ -1970,9 +1991,13 @@ async function closeOrderManually(id){
 
   if(target){
     await upsertOrderToCloud(target);
-    var actionWord = (target.isLong !== false) ? "MUA NGAY" : "BÁN NGAY";
-    var pnlTxt = formatPnl(calcNetPnl(target), target.isFx);
-    await sendTelegramMessage("🟡 <b>[CHỐT LỆNH " + actionWord + " - THOÁT CHỦ ĐỘNG] " + target.sym + "</b>\n• Entry: <code>" + target.entry + "</code> → Chốt tại: <code>" + target.curr + "</code>\n• Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>");
+    var actionWord = (target.isLong !== false) ? "BUY LIMIT" : "SELL LIMIT";
+    if(target.status === "CANCELLED"){
+      await sendTelegramMessage("🚫 <b>[HỦY KÈO CHỜ " + actionWord + "] " + target.sym + "</b>\n• Đã hủy kèo chờ tại <code>" + target.entry + "</code> theo thao tác của bạn.");
+    } else {
+      var pnlTxt = formatPnl(calcNetPnl(target), target.isFx);
+      await sendTelegramMessage("🟡 <b>[CHỐT LỆNH " + actionWord + " - THOÁT CHỦ ĐỘNG] " + target.sym + "</b>\n• Entry: <code>" + target.entry + "</code> → Chốt tại: <code>" + target.curr + "</code>\n• Lãi/Lỗ ròng: <b>" + pnlTxt + "</b>");
+    }
   }
 }
 
@@ -2016,7 +2041,7 @@ function exportReportCSV(){
     alert("⚠️ Chưa có lệnh nào trong sổ để xuất báo cáo.");
     return;
   }
-  var headers = ["Thoi_Gian","Ma_Tai_San","Khung","Huong","Tin_Hieu","Entry","Stop_Loss","TP1","TP2","Khoi_Luong","Gia_Hien_Tai","Lai_Lo_Rong","Trang_Thai"];
+  var headers = ["Thoi_Gian","Ma_Tai_San","Khung","Loai_Lenh","Tin_Hieu","Entry_Limit","Stop_Loss","TP1","TP2","Khoi_Luong","Gia_Hien_Tai","Lai_Lo_Rong","Trang_Thai"];
   var rows = [headers.join(",")];
 
   logs.forEach(function(o){
@@ -2026,7 +2051,7 @@ function exportReportCSV(){
       '"' + (o.time || "") + '"',
       '"' + (o.sym || "") + '"',
       '"' + (o.tf || "") + '"',
-      '"' + (o.isLong === false ? "BAN_NGAY" : "MUA_NGAY") + '"',
+      '"' + (o.isLong === false ? "SELL_LIMIT" : "BUY_LIMIT") + '"',
       '"' + (o.signal || "") + '"',
       o.entry,
       o.sl,
@@ -2045,14 +2070,14 @@ function exportReportCSV(){
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
   a.href = url;
-  a.download = "AlphaDeskPro_BaoCao_LaiLo_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.download = "AlphaDeskPro_BaoCao_SmartLimit_" + new Date().toISOString().slice(0,10) + ".csv";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
 
-// --- CẬP NHẬT GIÁ LIVE, TỰ ĐỘNG QUÉT ≥ 90% & CHỐT LỜI TRỌN VẸN TP1 ---
+// --- CẬP NHẬT GIÁ LIVE: TỰ ĐỘNG KHỚP LIMIT, HỦY KÈO QUÁ HẠN 45p/90p & CHỐT LỜI TRỌN TP1 ---
 async function applyRealtimePrice(rawClose, srcTag){
   if(!curPlan) return;
   var prev = curPlan.curr;
@@ -2075,32 +2100,62 @@ async function applyRealtimePrice(rawClose, srcTag){
 
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   var updated = false, stateChangedOrders = [];
+  var now = Date.now();
+
   for(var i = 0; i < logs.length; i++){
     var o = logs[i];
-    if(o.sym === curPlan.sym && o.status === "OPEN"){
-      o.curr = curPlan.curr;
-      updated = true;
+    if(o.sym === curPlan.sym){
       var isLong = (o.isLong !== false);
-      var actionWord = isLong ? "MUA NGAY" : "BÁN NGAY";
+      var actionWord = isLong ? "BUY LIMIT" : "SELL LIMIT";
 
-      var pnlTxt = formatPnl(calcNetPnl(o), o.isFx);
-      var hitSL = isLong ? (o.curr <= o.sl) : (o.curr >= o.sl);
-      var hitTP1 = isLong ? (o.curr >= o.tp1) : (o.curr <= o.tp1);
+      // 1. Xử lý kèo đang chờ khớp (PENDING)
+      if(o.status === "PENDING"){
+        o.curr = curPlan.curr;
+        updated = true;
 
-      if(hitSL){
-        o.status = o.beMoved ? "CLOSED_BE" : "CLOSED_SL";
-        stateChangedOrders.push(o);
-        var reasonTxt = o.beMoved ? ("CHỐT LỆNH " + actionWord + " - THOÁT HÒA VỐN") : ("CHỐT LỆNH " + actionWord + " - CHẠM CẮT LỖ SL");
-        await sendTelegramMessage((o.beMoved ? "🛡️" : "🔴") + " <b>[" + reasonTxt + "] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Kết quả ròng: <b>" + pnlTxt + "</b>");
-      } else if(hitTP1){
-        // Tự động chốt lời trọn vẹn 100% khi chạm TP1 để khóa lãi thật & đạt tỷ lệ thắng cao
-        o.status = "CLOSED_TP1";
-        o.tp1Notified = true;
-        stateChangedOrders.push(o);
-        await sendTelegramMessage("🎯 <b>[CHỐT LỆNH " + actionWord + " - ĐẠT CHỐT LỜI TP1] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP1: <code>" + o.tp1 + "</code>\n• Lãi ròng thực nhận: <b>" + pnlTxt + "</b>");
+        var touchedEntry = isLong ? (o.curr <= o.entry) : (o.curr >= o.entry);
+        var passedTP1WithoutFill = isLong ? (o.curr >= o.tp1) : (o.curr <= o.tp1);
+        var expLimitMs = o.expiresAt || ((o.createdMs || now) + (o.expiryMinutes || 45) * 60 * 1000);
+        var isExpired = now > expLimitMs;
+
+        if(touchedEntry){
+          o.status = "OPEN";
+          o.filledAt = new Date().toLocaleTimeString("vi-VN");
+          stateChangedOrders.push(o);
+          await sendTelegramMessage("✅ <b>[ĐÃ KHỚP LỆNH CHỜ " + actionWord + "] " + o.sym + "</b>\n• Giá khớp chuẩn: <code>" + o.entry + "</code>\n• SL: <code>" + o.sl + "</code> | TP1: <code>" + o.tp1 + "</code>\n• Lệnh chính thức vào guồng theo dõi chốt lời TP1!");
+        } else if(passedTP1WithoutFill || isExpired){
+          o.status = "CANCELLED";
+          stateChangedOrders.push(o);
+          var cancelReason = passedTP1WithoutFill
+            ? "Giá đã chạy thẳng qua TP1 (<code>" + o.tp1 + "</code>) mà chưa quay lại đón"
+            : "Đã quá thời hạn hiệu lực <b>" + (o.expiryMinutes || 45) + " phút</b> chưa khớp";
+          await sendTelegramMessage("🚫 <b>[HỦY KÈO CHỜ " + actionWord + "] " + o.sym + "</b>\n• Lý do: " + cancelReason + ".\n• Bạn hãy hủy lệnh chờ tại <code>" + o.entry + "</code> trên sàn để tránh dính lệnh đuổi!");
+        }
+      }
+      // 2. Xử lý lệnh đã khớp và đang chạy (OPEN)
+      else if(o.status === "OPEN"){
+        o.curr = curPlan.curr;
+        updated = true;
+
+        var pnlTxt = formatPnl(calcNetPnl(o), o.isFx);
+        var hitSL = isLong ? (o.curr <= o.sl) : (o.curr >= o.sl);
+        var hitTP1 = isLong ? (o.curr >= o.tp1) : (o.curr <= o.tp1);
+
+        if(hitSL){
+          o.status = o.beMoved ? "CLOSED_BE" : "CLOSED_SL";
+          stateChangedOrders.push(o);
+          var reasonTxt = o.beMoved ? ("CHỐT LỆNH " + actionWord + " - THOÁT HÒA VỐN") : ("CHỐT LỆNH " + actionWord + " - CHẠM CẮT LỖ SL");
+          await sendTelegramMessage((o.beMoved ? "🛡️" : "🔴") + " <b>[" + reasonTxt + "] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> | SL: <code>" + o.sl + "</code>\n• Kết quả ròng: <b>" + pnlTxt + "</b>");
+        } else if(hitTP1){
+          o.status = "CLOSED_TP1";
+          o.tp1Notified = true;
+          stateChangedOrders.push(o);
+          await sendTelegramMessage("🎯 <b>[CHỐT LỆNH " + actionWord + " - ĐẠT CHỐT LỜI TP1] " + o.sym + "</b>\n• Entry: <code>" + o.entry + "</code> → TP1: <code>" + o.tp1 + "</code>\n• Lãi ròng thực nhận: <b>" + pnlTxt + "</b>");
+        }
       }
     }
   }
+
   if(updated){
     localStorage.setItem("alphadesk_v10_logs", JSON.stringify(logs));
     renderLogs();
@@ -2134,6 +2189,9 @@ async function tickLive(){
 function encodeOrderMeta(o){
   var meta = {
     uid: o.id,
+    createdMs: o.createdMs || Date.now(),
+    expiryMinutes: o.expiryMinutes || 45,
+    expiresAt: o.expiresAt || (Date.now() + 45*60*1000),
     time: o.time,
     tf: o.tf || "5m",
     isLong: o.isLong !== false,
@@ -2141,7 +2199,7 @@ function encodeOrderMeta(o){
     mult: o.mult || 1,
     volText: o.volText || "",
     tp2: o.tp2,
-    status: o.status || "OPEN",
+    status: o.status || "PENDING",
     beMoved: !!o.beMoved,
     tp1Notified: !!o.tp1Notified,
     signal: o.signal || ""
@@ -2157,6 +2215,9 @@ function decodeOrderRow(r){
       return {
         id: m.uid || ("SB_" + r.id),
         cloudId: r.id,
+        createdMs: m.createdMs || new Date(r.created_at).getTime() || Date.now(),
+        expiryMinutes: m.expiryMinutes || 45,
+        expiresAt: m.expiresAt || ((new Date(r.created_at).getTime() || Date.now()) + 45*60*1000),
         time: m.time || new Date(r.created_at).toLocaleTimeString("vi-VN") + " " + new Date(r.created_at).toLocaleDateString("vi-VN"),
         sym: r.symbol,
         tf: m.tf || "5m",
@@ -2178,7 +2239,7 @@ function decodeOrderRow(r){
   }
 
   var isFx = ["XAU/USD","BTC/USD","USOIL","EUR/USD","GBP/USD","USD/JPY"].indexOf(r.symbol) !== -1 || (r.symbol || "").indexOf("/") !== -1;
-  var isLong = recRaw.indexOf("SHORT") === -1 && recRaw.indexOf("BÁN") === -1;
+  var isLong = recRaw.indexOf("SHORT") === -1 && recRaw.indexOf("BÁN") === -1 && recRaw.indexOf("SELL") === -1;
   var parsedTf = "5m", parsedVol = isFx ? "0.01 Lot" : "100 CP", parsedStatus = "OPEN";
   var metaMatch = recRaw.match(/\[(.*?)\|(.*?)\|(.*?)\]/);
   if(metaMatch){
@@ -2194,6 +2255,8 @@ function decodeOrderRow(r){
   return {
     id: "SB_" + r.id,
     cloudId: r.id,
+    createdMs: dt.getTime() || Date.now(),
+    expiryMinutes: 45,
     time: timeFmt,
     sym: r.symbol,
     tf: parsedTf,
@@ -2298,24 +2361,26 @@ async function syncCloudFirst(manualNotify){
       mergedMap[key] = c;
     });
 
-    var pushedCount = 0;
     for(var i = 0; i < logs.length; i++){
       var loc = logs[i];
       var key = loc.id.indexOf("ORD_") === 0 ? loc.id : orderFingerprint(loc);
       var existing = mergedMap[key];
       if(!existing){
         mergedMap[key] = loc;
-        var ok = await upsertOrderToCloud(loc);
-        if(ok) pushedCount++;
+        await upsertOrderToCloud(loc);
       } else {
-        var locClosed = loc.status && loc.status.indexOf("CLOSED") === 0;
-        var cloudClosed = existing.status && existing.status.indexOf("CLOSED") === 0;
-        if(locClosed && !cloudClosed){
+        var locDone = loc.status && (loc.status.indexOf("CLOSED") === 0 || loc.status === "CANCELLED");
+        var cloudDone = existing.status && (existing.status.indexOf("CLOSED") === 0 || existing.status === "CANCELLED");
+        if(locDone && !cloudDone){
           loc.cloudId = existing.cloudId;
           mergedMap[key] = loc;
           await upsertOrderToCloud(loc);
-        } else if(!locClosed && cloudClosed){
+        } else if(!locDone && cloudDone){
           mergedMap[key] = existing;
+        } else if(loc.status === "OPEN" && existing.status === "PENDING"){
+          loc.cloudId = existing.cloudId;
+          mergedMap[key] = loc;
+          await upsertOrderToCloud(loc);
         } else {
           existing.curr = loc.curr || existing.curr;
           mergedMap[key] = existing;
@@ -2353,7 +2418,7 @@ function renderLogs(){
   var sumFx = 0, sumVn = 0, wins = 0, closedTotal = 0, activeCount = 0;
 
   if(!logs.length){
-    tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-500">Chưa có lệnh nào. Hệ thống sẽ tự động bắn Telegram (5 lần) & lưu vào đây khi đạt siêu hợp lưu ≥ 90%.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-500">Chưa có kèo chờ nào. Hệ thống sẽ tự động nổ 5 chuông Telegram (KÊ LỆNH CHỜ NGAY) khi đạt siêu hợp lưu ≥ 90%.</td></tr>';
   }
 
   logs.forEach(function(o){
@@ -2363,32 +2428,36 @@ function renderLogs(){
     }
     if(o.status === "OPEN" || o.status === "PENDING"){ activeCount++; }
     else if(o.status !== "CANCELLED"){
-      // Tính chuẩn xác các lệnh thắng (bao gồm đạt TP1, TP2, hoặc lệnh có lãi dương)
       closedTotal++;
       if(pnl > 0 || o.status === "CLOSED_TP1" || o.status === "CLOSED_TP2") wins++;
     }
 
-    var badge = o.status === "OPEN"
-      ? (o.beMoved ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🔒 ĐÃ DỜI SL HÒA VỐN</span>' : '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>')
-      : (o.status === "CLOSED_TP1" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🎯 CHỐT ĐẠT TP1</span>'
-      : (o.status === "CLOSED_TP2" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">🎯 CHỐT ĐẠT TP2</span>'
-      : (o.status === "CLOSED_BE" ? '<span class="px-2 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700 font-bold">🛡️ CHỐT HÒA VỐN</span>'
-      : (o.status === "CLOSED_SL" ? '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHỐT CHẠM SL</span>'
-      : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ CHỐT THOÁT TAY</span>'))));
+    var badge = o.status === "PENDING"
+      ? '<span class="px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-600 font-bold">⏳ CHỜ KHỚP LIMIT</span>'
+      : (o.status === "OPEN"
+        ? (o.beMoved ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🔒 ĐÃ DỜI SL HÒA VỐN</span>' : '<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-bold">● ĐANG CHẠY</span>')
+        : (o.status === "CLOSED_TP1" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">🎯 CHỐT ĐẠT TP1</span>'
+        : (o.status === "CLOSED_TP2" ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">🎯 CHỐT ĐẠT TP2</span>'
+        : (o.status === "CLOSED_BE" ? '<span class="px-2 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700 font-bold">🛡️ CHỐT HÒA VỐN</span>'
+        : (o.status === "CLOSED_SL" ? '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">🛑 CHỐT CHẠM SL</span>'
+        : (o.status === "CANCELLED" ? '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-bold">🚫 HỦY KÈO CHỜ</span>'
+        : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold">✓ CHỐT THOÁT TAY</span>'))))));
 
     var dirBadge = (o.isLong !== false)
-      ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">MUA NGAY • ' + o.signal + '</span>'
-      : '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold">BÁN NGAY • ' + o.signal + '</span>';
+      ? '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">' + o.signal + '</span>'
+      : '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold">' + o.signal + '</span>';
 
     var slCell = o.beMoved
       ? '<span class="font-mono text-emerald-400 font-bold">' + o.sl + ' (BE)</span>'
       : '<span class="font-mono text-rose-400 font-bold">' + o.sl + '</span>';
 
-    var pnlColor = pnl > 0 ? 'text-emerald-400' : (pnl < 0 ? 'text-rose-400' : 'text-slate-400');
+    var pnlColor = (o.status === "PENDING" || o.status === "CANCELLED") ? 'text-slate-500' : (pnl > 0 ? 'text-emerald-400' : (pnl < 0 ? 'text-rose-400' : 'text-slate-400'));
 
-    var actionBtns = (o.status === "OPEN"
-      ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">Chốt Lệnh</button>'
-      : '')
+    var actionBtns = (o.status === "PENDING"
+      ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-slate-700 hover:bg-rose-800 text-white font-bold mr-1 cursor-pointer">Hủy Chờ</button>'
+      : (o.status === "OPEN"
+        ? '<button onclick="closeOrderManually(\'' + o.id + '\')" class="px-2 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold mr-1 cursor-pointer">Chốt Lệnh</button>'
+        : ''))
       + '<button onclick="deleteOrder(\'' + o.id + '\')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900 text-slate-400 hover:text-white cursor-pointer">✕</button>';
 
     tbody.innerHTML += '<tr class="hover:bg-slate-900/70">' +
