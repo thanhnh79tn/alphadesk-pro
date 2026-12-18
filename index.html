@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AlphaDeskPro V10.21 — Chuyên Biệt XAU/USD (Vàng) Pro & PWA App</title>
+  <title>AlphaDeskPro V10.22 — Chuyên Biệt XAU/USD (Vàng) Pro & PWA App</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="XAU/USD Pro" />
@@ -36,10 +36,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-extrabold text-white">AlphaDesk<span class="text-amber-400">Gold</span></h1>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.21 XAU/USD PRO
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> V10.22 XAU/USD PRO
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Chuyên biệt Vàng (XAU/USD) • Trục 4H+1H • SL ATR 4.0–5.5$ • Spread Chuẩn $0.40/0.01 Lot • App PC & ĐT</p>
+        <p class="text-[11px] text-slate-400">Chuyên biệt Vàng (XAU/USD) • Khóa Cứng 60p/Lệnh • Khớp Đúng Giá SL/TP1 • Spread Chuẩn $0.40/0.01 Lot</p>
       </div>
     </div>
 
@@ -145,7 +145,7 @@
         </div>
         <div>
           <label class="text-[11px] text-slate-400 block mb-1">Giới hạn lệnh / Phiên</label>
-          <input id="max-lot-note" type="text" value="1 Lệnh duy nhất" readonly class="inp font-mono text-xs text-slate-400">
+          <input id="max-lot-note" type="text" value="1 Lệnh / 60 phút" readonly class="inp font-mono text-xs text-slate-400">
         </div>
       </div>
 
@@ -294,7 +294,7 @@
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
       <div>
         <h2 class="text-base font-bold text-white">📒 Sổ Theo Dõi Lãi / Lỗ XAU/USD (Paper Trading)</h2>
-        <p class="text-xs text-slate-400">Đồng bộ Cloud-First Supabase • Tự động giãn cách 60 phút/lệnh • Chốt lời trọn TP1.</p>
+        <p class="text-xs text-slate-400">Khóa cứng 60 phút/lệnh (chống mở đúp kể cả mất Cloud) • Chốt đúng giá SL / TP1.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button onclick="exportReportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">📥 Xuất Excel (CSV)</button>
@@ -328,7 +328,7 @@
           <th class="py-3 px-2">Stop Loss</th>
           <th class="py-3 px-2">TP1 / TP2</th>
           <th class="py-3 px-2">Khối Lượng</th>
-          <th class="py-3 px-2">Giá Live</th>
+          <th class="py-3 px-2">Giá Chốt/Live</th>
           <th class="py-3 px-2">Lãi / Lỗ Ròng</th>
           <th class="py-3 px-2">Trạng Thái</th>
           <th class="py-3 px-2 text-right">Thao Tác</th>
@@ -339,6 +339,17 @@
   </div>
 
 <script>
+// --- KHÓA CHỐNG MỞ ĐÚP 60 PHÚT ĐỘC LẬP (VÁ LỖI V10.22) ---
+var LAST_ENTRY_KEY = "alphadesk_last_gold_entry_ms";
+var COOLDOWN_MS = 60 * 60 * 1000;
+
+function getLastGoldEntryMs(){
+  return Number(localStorage.getItem(LAST_ENTRY_KEY) || "0");
+}
+function setLastGoldEntryMs(ts){
+  localStorage.setItem(LAST_ENTRY_KEY, String(ts || Date.now()));
+}
+
 // --- PHIÊN & KILLZONE ÂU / MỸ ---
 function isKillzoneHour(){
   var now = new Date();
@@ -480,7 +491,7 @@ async function sendTelegramMessage(text){
 }
 async function testTgAlert(){
   await saveTgConfig();
-  var ok = await sendTelegramMessage("🥇 <b>AlphaDeskGold V10.21 (XAU/USD PRO)</b>\nKết nối Telegram thành công! Hệ thống chuyên biệt Vàng, trục xu hướng <b>4H+1H</b>, SL ATR <b>4.0–5.5$</b>, nổ 5 chuông khi đạt <b>≥ 90%</b>.");
+  var ok = await sendTelegramMessage("🥇 <b>AlphaDeskGold V10.22 (XAU/USD PRO)</b>\nKết nối Telegram thành công! Đã vá khóa cứng <b>60 phút/lệnh</b> & chốt đúng giá <b>SL / TP1</b>.");
   alert(ok ? "✅ Đã gửi tin nhắn Test về Telegram!" : "⚠️ Gửi thất bại! Kiểm tra lại Token/Chat ID.");
 }
 
@@ -555,7 +566,7 @@ async function loadRedNews(){
       return;
     }
   }
-  el.innerText = "Lưu ý khung giờ tin Mỹ 19:30 & 21:00 VN.";
+  el.innerText = "Lưu ý khung giờ tin Mỹ 20:30 & 22:00 VN (mùa đông).";
 }
 async function fetchGoldNews(){
   var box = document.getElementById("news-list");
@@ -582,7 +593,6 @@ setInterval(function(){ if(liveEnabled) syncCloudFirst(false); }, 12000);
 async function fetchGoldCandles(tf){
   var srcLabel = document.getElementById("price-src-status");
 
-  // 1. Twelve Data (Chuẩn Spot XAU/USD)
   var tdKey = getTdKey();
   if(tdKey){
     var mapTd = { "1":"1min","5":"5min","15":"15min","30":"30min","60":"1h","240":"4h" };
@@ -597,7 +607,6 @@ async function fetchGoldCandles(tf){
     } catch(e){}
   }
 
-  // 2. Finnhub OANDA:XAU_USD
   var fhKey = getFhKey();
   if(fhKey){
     try {
@@ -615,7 +624,6 @@ async function fetchGoldCandles(tf){
     } catch(e){}
   }
 
-  // 3. Fallback Binance PAXGUSDT (Vàng vật chất 1:1)
   var mapBn = { "1":"1m","5":"5m","15":"15m","30":"30m","60":"1h","240":"4h" };
   var arr = await raceValidJson([
     "https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=" + (mapBn[tf]||"5m") + "&limit=120",
@@ -649,7 +657,7 @@ async function resolveGoldBias(fallbackCandles){
   return masterBiasCache;
 }
 
-// --- LÕI TÍNH TOÁN CHUYÊN BIỆT XAU/USD V10.21 ---
+// --- LÕI TÍNH TOÁN CHUYÊN BIỆT XAU/USD V10.22 ---
 function buildGoldPlan(candles, bias){
   var isLong = bias.dir === "LONG";
   var cl = candles.map(function(x){ return x.close; });
@@ -657,14 +665,12 @@ function buildGoldPlan(candles, bias){
   var lo = candles.map(function(x){ return x.low; });
   var curr = cl[cl.length - 1];
 
-  // EMA20 & EMA50 khung hiện tại
   var ema20 = cl[0], ema50 = cl[0];
   for(var i=1;i<cl.length;i++){
     ema20 = cl[i]*(2/21) + ema20*(1 - 2/21);
     ema50 = cl[i]*(2/51) + ema50*(1 - 2/51);
   }
 
-  // ATR(14) để đặt SL linh hoạt 4.0 – 5.5 giá (không bị quét râu 5m)
   var trSum = 0, trCnt = Math.min(14, candles.length - 1);
   for(var t = candles.length - trCnt; t < candles.length; t++){
     trSum += Math.max(candles[t].high - candles[t].low, Math.abs(candles[t].high - candles[t-1].close), Math.abs(candles[t].low - candles[t-1].close));
@@ -676,7 +682,6 @@ function buildGoldPlan(candles, bias){
   var bearCnt = last3.filter(function(b){ return b.close <= b.open; }).length;
   var distFromEma20 = Math.abs(curr - ema20);
 
-  // Pullback đẹp: giá không chạy quá xa EMA20 (< 4.5 giá) và nến xác nhận thuận chiều
   var nearEma20 = distFromEma20 <= Math.max(4.5, atr14 * 1.6);
   var momentumOk = isLong ? (curr > ema20 && bullCnt >= 2) : (curr < ema20 && bearCnt >= 2);
   var structHigh = Math.max.apply(null, hi.slice(-30));
@@ -701,7 +706,6 @@ function buildGoldPlan(candles, bias){
   var prob = passed * 10;
   var isReady = (prob >= 90 && momentumOk && nearEma20);
 
-  // SL chuẩn Vàng khung 5m/15m: 4.0 – 5.5 giá (khung lớn 1H/4H: 6.0 – 12.0 giá)
   var isShortTF = (curTF === "1" || curTF === "5" || curTF === "15");
   var slDist = isShortTF ? Math.max(4.0, Math.min(5.5, atr14 * 1.4)) : Math.max(6.0, Math.min(12.0, atr14 * 1.6));
   var entry = +curr.toFixed(2);
@@ -728,7 +732,7 @@ function showPlan(p){
   var riskPct = (+document.getElementById("risk-pct").value || 4.5) / 100;
   var fee = getMinLotFee();
   var lot = Math.max(0.01, +(cap * riskPct / (p.slDist * 100)).toFixed(2));
-  var mult = lot * 100; // 0.01 Lot = 1 oz = $1 / 1 giá Vàng
+  var mult = lot * 100;
   p.lot = lot; p.mult = mult; p.volText = lot.toFixed(2) + " Lot (" + mult.toFixed(1) + " oz)";
 
   var totalFee = fee * (lot / 0.01);
@@ -843,16 +847,27 @@ function startLive(){
   }, 5000);
 }
 
+// --- VÁ LỖI 1: KHÓA CỨNG 60 PHÚT ĐỘC LẬP, CHỐNG MỞ ĐÚP 100% ---
 async function checkAutoTelegram(p){
   if(!autoTgEnabled || !p || !p.isReady || isOpeningOrder) return;
   if(killzoneOnly && !isKillzoneHour()) return;
-  var sig = p.sym + "|" + tfName(curTF) + "|" + (p.isLong ? "LONG" : "SHORT");
+
   var now = Date.now();
-  if(lastBroadcastSignature === sig && (now - lastBroadcastTime) < 60*60*1000) return;
+  var lastEntryMs = getLastGoldEntryMs();
+  if((now - lastEntryMs) < COOLDOWN_MS) return;
+
+  var sig = p.sym + "|" + tfName(curTF) + "|" + (p.isLong ? "LONG" : "SHORT");
+  if(lastBroadcastSignature === sig && (now - lastBroadcastTime) < COOLDOWN_MS) return;
 
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
-  if(logs.some(function(x){ return x.sym === "XAU/USD" && (x.status === "OPEN" || (now - (x.closedMs || x.createdMs || 0)) < 60*60*1000); })) return;
-  lastBroadcastSignature = sig; lastBroadcastTime = now;
+  if(logs.some(function(x){
+    return x.sym === "XAU/USD" && (x.status === "OPEN" || (now - (x.closedMs || x.createdMs || 0)) < COOLDOWN_MS);
+  })) return;
+
+  // Khóa mốc thời gian NGAY LẬP TỨC trước khi gọi async
+  setLastGoldEntryMs(now);
+  lastBroadcastSignature = sig;
+  lastBroadcastTime = now;
   await executeAndNotify(true);
 }
 
@@ -863,10 +878,13 @@ async function executeAndNotify(isAuto){
   }
   isOpeningOrder = true;
   try {
+    var now = Date.now();
+    setLastGoldEntryMs(now);
+
     var order = {
-      id: "ORD_" + Date.now() + "_" + Math.floor(Math.random()*999),
-      createdMs: Date.now(),
-      time: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
+      id: "ORD_" + now + "_" + Math.floor(Math.random()*999),
+      createdMs: now,
+      time: new Date(now).toLocaleTimeString("vi-VN") + " " + new Date(now).toLocaleDateString("vi-VN"),
       sym: "XAU/USD", tf: tfName(curTF), isLong: curPlan.isLong, isFx: true,
       signal: (curPlan.isLong ? "MUA NGAY" : "BÁN NGAY") + " • " + curPlan.prob + "%",
       mult: curPlan.mult, volText: curPlan.volText,
@@ -883,6 +901,7 @@ async function executeAndNotify(isAuto){
   } finally { isOpeningOrder = false; }
 }
 
+// --- VÁ LỖI 2: CHỐT ĐÚNG GIÁ SL / TP1 (KHÔNG BỊ TÍNH LỐ DO GIẬT GIÁ 5 GIÂY) ---
 async function updateActiveOrders(livePx){
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]");
   var changed = false, cloudUpdates = [];
@@ -890,15 +909,18 @@ async function updateActiveOrders(livePx){
     var o = logs[i];
     if(o.sym === "XAU/USD" && o.status === "OPEN"){
       o.curr = livePx; changed = true;
-      var pnl = calcNetPnl(o);
       var hitSL = o.isLong ? (livePx <= o.sl) : (livePx >= o.sl);
       var hitTP1 = o.isLong ? (livePx >= o.tp1) : (livePx <= o.tp1);
       if(hitSL){
+        o.curr = o.sl; // Khóa đúng giá SL
         o.status = "CLOSED_SL"; o.closedMs = Date.now(); cloudUpdates.push(o);
-        await sendTelegramMessage("🔴 <b>[CHẠM SL XAU/USD]</b>\n• Entry: " + o.entry + " | SL: " + o.sl + "\n• Lỗ ròng: <b>" + fmtUsd(pnl) + "</b>\n⏳ Nghỉ 60 phút.");
+        var slPnl = calcNetPnl(o);
+        await sendTelegramMessage("🔴 <b>[CHẠM SL XAU/USD]</b>\n• Entry: " + o.entry + " | SL: " + o.sl + "\n• Lỗ ròng: <b>" + fmtUsd(slPnl) + "</b>\n⏳ Nghỉ 60 phút.");
       } else if(hitTP1){
+        o.curr = o.tp1; // Khóa đúng giá TP1
         o.status = "CLOSED_TP1"; o.closedMs = Date.now(); cloudUpdates.push(o);
-        await sendTelegramMessage("🎯 <b>[CHỐT LỜI TP1 XAU/USD]</b>\n• Entry: " + o.entry + " → TP1: " + o.tp1 + "\n• Lãi ròng: <b>" + fmtUsd(pnl) + "</b>");
+        var tpPnl = calcNetPnl(o);
+        await sendTelegramMessage("🎯 <b>[CHỐT LỜI TP1 XAU/USD]</b>\n• Entry: " + o.entry + " → TP1: " + o.tp1 + "\n• Lãi ròng: <b>" + fmtUsd(tpPnl) + "</b>");
       }
     }
   }
@@ -934,13 +956,14 @@ async function deleteOrder(id){
 async function clearLogs(){
   if(!confirm("⚠️ Xóa toàn bộ sổ lệnh XAU/USD?")) return;
   localStorage.removeItem("alphadesk_v10_logs");
+  localStorage.removeItem(LAST_ENTRY_KEY);
   renderLogs();
   if(db){ try{ await db.from("analysis_reports").delete().eq("symbol", "XAU/USD"); }catch(e){} }
 }
 function exportReportCSV(){
   var logs = JSON.parse(localStorage.getItem("alphadesk_v10_logs") || "[]").filter(function(o){ return o.sym === "XAU/USD"; });
   if(!logs.length){ alert("Chưa có lệnh nào."); return; }
-  var rows = ["Thoi_Gian,Khung,Tin_Hieu,Entry,SL,TP1,TP2,Khoi_Luong,Gia_Live,Lai_Lo_USD,Trang_Thai"];
+  var rows = ["Thoi_Gian,Khung,Tin_Hieu,Entry,SL,TP1,TP2,Khoi_Luong,Gia_Chot_Live,Lai_Lo_USD,Trang_Thai"];
   logs.forEach(function(o){ rows.push(['"'+o.time+'"',o.tf,'"'+o.signal+'"',o.entry,o.sl,o.tp1,o.tp2,'"'+o.volText+'"',o.curr,calcNetPnl(o).toFixed(2),o.status].join(",")); });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\uFEFF"+rows.join("\n")], {type:"text/csv;charset=utf-8;"}));
